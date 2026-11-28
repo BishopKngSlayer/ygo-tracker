@@ -3935,7 +3935,6 @@
 <button class="duel-start-btn" id="duelStartBtn" title="Start a new duel">⚔️ DUEL</button>
 <div class="duel-radial-backdrop" id="duelRadialBackdrop" onclick="closeDuelRadial()"></div>
 <div class="duel-radial-ring" id="duelRadialRing">
-  <div class="duel-radial-item" data-accent="gold" onclick="duelRadialPick('quick')"><span class="dri-icon">⚔️</span><span class="dri-label">Quick Duel</span></div>
   <div class="duel-radial-item" data-accent="blue" onclick="duelRadialPick('bestof')"><span class="dri-icon">🎮</span><span class="dri-label">Best of X</span></div>
   <div class="duel-radial-item" data-accent="gold" onclick="duelRadialPick('tournament')"><span class="dri-icon">🏆</span><span class="dri-label">Tournament</span></div>
   <div class="duel-radial-item" data-accent="green" onclick="duelRadialPick('team')"><span class="dri-icon">🤝</span><span class="dri-label">Team Battle</span></div>
@@ -7847,7 +7846,8 @@
     /* position items in a circle centered on screen */
     var isMobile = window.innerWidth <= 480;
     var radius = isMobile ? 130 : 170;
-    var startAngle = -90; /* 12 o'clock */
+    /* 12 o'clock start; with 4 items use the diagonals so none sit beside the wide center pill */
+    var startAngle = (count === 4) ? -135 : -90;
     var angleStep = 360 / count;
 
     items.forEach(function(item, i) {
@@ -7887,9 +7887,6 @@
   function duelRadialPick(type) {
     closeDuelRadial();
     switch (type) {
-      case 'quick':
-        openDuelWizard();
-        break;
       case 'bestof':
         openModeModal();
         switchModeTab('bestof');
