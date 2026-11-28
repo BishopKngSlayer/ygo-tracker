@@ -9230,6 +9230,47 @@
     // other match result, NOT a bye. Byes are resolved once in buildBracket.
   }
 
+  // A player leaves mid-tournament (best of 3 only): their opponent advances on a 0-0 walkover, which Omega does not rate.
+  function tournPlayerLeftMenu() {
+    if (!matchCtx || !matchCtx.rounds || matchCtx.champion) return;
+    if (!matchCtx.bo3) { alert('Walkovers are only supported in best-of-3 tournaments.'); return; }
+    var box = document.getElementById('tournLeftPicker');
+    if (!box) return;
+    var names = [];
+    matchCtx.rounds.forEach(function(r) { r.forEach(function(m) {
+      if (m.p1 && m.p2 && m.winner === null) { names.push(m.p1); names.push(m.p2); }
+    }); });
+    var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    if (!names.length) { box.innerHTML = '<div style="font-size:12px;color:var(--dim);padding:6px;">Nobody can be removed right now: wait until their opponent is decided.</div>'; return; }
+    box.innerHTML = '<div style="font-size:12px;color:var(--dim);padding:4px 0;">Who left?</div>' + names.map(function(n) {
+      return '<button class="tourn-btn view" data-left="' + esc(n) + '" onclick="tournPlayerLeft(this.getAttribute(\'data-left\'))">' + esc(n) + '</button>';
+    }).join(' ');
+  }
+
+  function tournPlayerLeft(name) {
+    if (!matchCtx || !matchCtx.bo3 || matchCtx.champion) return;
+    for (var ri = 0; ri < matchCtx.rounds.length; ri++) {
+      for (var mi = 0; mi < matchCtx.rounds[ri].length; mi++) {
+        var m = matchCtx.rounds[ri][mi];
+        if (!(m.p1 && m.p2) || m.winner !== null) continue;
+        if (m.p1 !== name && m.p2 !== name) continue;
+        var opp = m.p1 === name ? m.p2 : m.p1;
+        var played = (m.scores && (m.scores.p1 || m.scores.p2));
+        if (!confirm(name + ' left. ' + opp + ' advances' + (played ? ' (the games already played still count).' : ' on a walkover (not rated on the ladder).') + ' Continue?')) return;
+        if (!m.scores) m.scores = {p1:0, p2:0};
+        if (played) { if (m.p1 === name) m.scores.p2 = Math.max(m.scores.p2, 2); else m.scores.p1 = Math.max(m.scores.p1, 2); }
+        propagateWinner(matchCtx.rounds, ri, mi, opp);
+        if (ri === matchCtx.rounds.length - 1) matchCtx.champion = opp;
+        if (matchCtx.currentRound === ri && matchCtx.currentMatch === mi) { matchCtx.currentRound = null; matchCtx.currentMatch = null; }
+        tournPublish();
+        renderBracket();
+        updateMatchBanner();
+        if (typeof showToast === 'function') showToast(name + ' left. ' + opp + ' advances.');
+        return;
+      }
+    }
+  }
+
   function findNextTournamentMatch() {
     if (!matchCtx || !matchCtx.rounds) return null;
     for (var ri = 0; ri < matchCtx.rounds.length; ri++) {
@@ -9406,7 +9447,8 @@
       var nxt = findNextTournamentMatch();
       if (nxt) html += '<button class="tourn-btn play" onclick="closeBracketModal();tournamentNextMatch()">&#x25B6; Play Next Match</button>';
     }
-    html += '<button class="tourn-btn view" onclick="closeBracketModal()">&#x2715; Close</button></div>';
+    if (matchCtx.bo3 && !matchCtx.champion) html += '<button class="tourn-btn view" onclick="tournPlayerLeftMenu()">&#x1F6AA; Player left</button>';
+    html += '<button class="tourn-btn view" onclick="closeBracketModal()">&#x2715; Close</button></div><div id="tournLeftPicker" class="tourn-btns"></div>';
     container.innerHTML = html;
   }
 
