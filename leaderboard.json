@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T21:11:54.266Z",
+  "updated": "2026-11-28T22:13:44.783Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -202,6 +202,17 @@
     {
       "rank": null,
       "name": "JPickens",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
+      "name": "KamesCardShop",
       "rating": 1500,
       "points": 100,
       "wins": 0,
