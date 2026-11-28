@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T16:28:45.970Z",
+  "updated": "2026-11-28T17:32:18.652Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -187,6 +187,50 @@
       "tier": null,
       "ranked": false,
       "linked": true
+    },
+    {
+      "rank": null,
+      "name": "D_Brah",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
+      "name": "JPickens",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
+      "name": "Mik3_est95",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
+      "name": "MikeEst95",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
     },
     {
       "rank": null,
