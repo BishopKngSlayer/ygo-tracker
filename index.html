@@ -9271,6 +9271,69 @@
     }
   }
 
+  // Re-pair round 1 by hand: swap any two slots (a player, or a BYE) in matches that haven't been played yet.
+  function _tournSlotOk(ri0, mi) {
+    var m = matchCtx.rounds[0][mi];
+    if (m.p1 && m.p2 && m.winner !== null) return false;                  // a real match already played
+    if (m.p1 && m.p2 && m.scores && (m.scores.p1 || m.scores.p2)) return false;
+    var nx = matchCtx.rounds[1] && matchCtx.rounds[1][Math.floor(mi / 2)];
+    if (nx && nx.winner !== null) return false;                            // the next match already played
+    return true;
+  }
+  function tournEditMenu() {
+    if (!matchCtx || !matchCtx.rounds || matchCtx.champion) return;
+    var box = document.getElementById('tournLeftPicker');
+    if (!box) return;
+    var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    var opts = '';
+    matchCtx.rounds[0].forEach(function(m, mi) {
+      if (!_tournSlotOk(0, mi)) return;
+      ['p1', 'p2'].forEach(function(slot) {
+        var who = m[slot] || 'BYE';
+        opts += '<option value="' + mi + ':' + slot + '">Match ' + (mi + 1) + ': ' + esc(who) + '</option>';
+      });
+    });
+    if (!opts) { box.innerHTML = '<div style="font-size:12px;color:var(--dim);padding:6px;">Nothing can be moved: every first-round match has been played.</div>'; return; }
+    box.innerHTML = '<div style="font-size:12px;color:var(--dim);width:100%;text-align:center;">Swap two spots in the first round</div>'
+      + '<select id="tournSwapA" class="mode-select">' + opts + '</select>'
+      + '<select id="tournSwapB" class="mode-select">' + opts + '</select>'
+      + '<button class="tourn-btn play" onclick="tournSwapSlots(document.getElementById(\'tournSwapA\').value, document.getElementById(\'tournSwapB\').value)">&#x21C4; Swap</button>';
+    var b = document.getElementById('tournSwapB'); if (b && b.options.length > 1) b.selectedIndex = 1;
+  }
+  function tournSwapSlots(a, b) {
+    if (!matchCtx || !matchCtx.rounds || matchCtx.champion || a === b) return;
+    var pa = a.split(':'), pb = b.split(':');
+    var ma = +pa[0], mb = +pb[0];
+    var r0 = matchCtx.rounds[0];
+    if (!_tournSlotOk(0, ma) || !_tournSlotOk(0, mb)) { alert('One of those matches has already been played.'); return; }
+    var va = r0[ma][pa[1]], vb = r0[mb][pb[1]];
+    if (!va && !vb) { alert('That would swap two empty byes.'); return; }
+    // Work out the new pairings for the affected matches first, then check nothing ends up empty.
+    var draft = {};
+    [ma, mb].forEach(function(mi) { draft[mi] = draft[mi] || {p1: r0[mi].p1, p2: r0[mi].p2}; });
+    draft[ma][pa[1]] = vb; draft[mb][pb[1]] = va;
+    var bad = false;
+    Object.keys(draft).forEach(function(k) {
+      var d = draft[k];
+      if (!d.p1 && d.p2) { d.p1 = d.p2; d.p2 = null; }                     // a lone player sits in the first slot (a bye)
+      if (!d.p1) bad = true;
+    });
+    if (bad) { alert('That would leave a match with nobody in it.'); return; }
+    if (!confirm('Swap ' + (va || 'BYE') + ' and ' + (vb || 'BYE') + '? Those matches are re-drawn and their byes recalculated.')) return;
+    Object.keys(draft).forEach(function(k) {
+      var mi = +k, d = draft[k], m = r0[mi];
+      m.p1 = d.p1; m.p2 = d.p2; m.winner = null; m.scores = {p1: 0, p2: 0}; m.game = 1;
+      if (matchCtx.rounds[1]) matchCtx.rounds[1][Math.floor(mi / 2)][mi % 2 === 0 ? 'p1' : 'p2'] = null;
+      if (matchCtx.delayed) delete matchCtx.delayed['0-' + mi];
+      if (matchCtx.currentRound === 0 && matchCtx.currentMatch === mi) { matchCtx.currentRound = null; matchCtx.currentMatch = null; }
+      if (m.p1 && !m.p2) propagateWinner(matchCtx.rounds, 0, mi, m.p1);   // new bye: advances straight away
+    });
+    tournPublish();
+    renderBracket();
+    updateMatchBanner();
+    if (typeof showToast === 'function') showToast('Bracket updated.');
+  }
+
   function findNextTournamentMatch() {
     if (!matchCtx || !matchCtx.rounds) return null;
     var delayed = matchCtx.delayed || {}, later = null;
@@ -9481,6 +9544,7 @@
       var nxt = findNextTournamentMatch();
       if (nxt) html += '<button class="tourn-btn play" onclick="closeBracketModal();tournamentNextMatch()">&#x25B6; Play Next Match</button>';
     }
+    if (!matchCtx.champion) html += '<button class="tourn-btn view" onclick="tournEditMenu()">&#x270F; Edit matchups</button>';
     if (matchCtx.bo3 && !matchCtx.champion) html += '<button class="tourn-btn view" onclick="tournPlayerLeftMenu()">&#x1F6AA; Player left</button>';
     html += '<button class="tourn-btn view" onclick="closeBracketModal()">&#x2715; Close</button></div><div id="tournLeftPicker" class="tourn-btns"></div>';
     container.innerHTML = html;
