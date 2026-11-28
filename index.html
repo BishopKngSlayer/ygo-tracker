@@ -9273,17 +9273,43 @@
 
   function findNextTournamentMatch() {
     if (!matchCtx || !matchCtx.rounds) return null;
+    var delayed = matchCtx.delayed || {}, later = null;
     for (var ri = 0; ri < matchCtx.rounds.length; ri++) {
       for (var mi = 0; mi < matchCtx.rounds[ri].length; mi++) {
         var m = matchCtx.rounds[ri][mi];
-        if (m.p1 && m.p2 && m.winner === null) return {ri:ri, mi:mi, match:m};
+        if (m.p1 && m.p2 && m.winner === null) {
+          if (delayed[ri + '-' + mi]) { if (!later) later = {ri:ri, mi:mi, match:m}; continue; }
+          return {ri:ri, mi:mi, match:m};
+        }
       }
     }
-    return null; // no more matches — tournament over
+    return later; // only delayed matches are left (or none: tournament over)
   }
 
-  function loadNextTournamentMatch() {
-    var next = findNextTournamentMatch();
+  // Delay a match (a player isn't here yet) so others can play first. Local to this device, never published.
+  function tournToggleDelay(ri, mi) {
+    if (!matchCtx || !matchCtx.rounds) return;
+    var m = matchCtx.rounds[ri] && matchCtx.rounds[ri][mi];
+    if (!m || m.winner !== null) return;
+    matchCtx.delayed = matchCtx.delayed || {};
+    var k = ri + '-' + mi;
+    if (matchCtx.delayed[k]) delete matchCtx.delayed[k]; else matchCtx.delayed[k] = true;
+    renderBracket();
+  }
+
+  // Play a specific match now, out of order.
+  function tournPlayMatch(ri, mi) {
+    if (!matchCtx || !matchCtx.rounds) return;
+    var m = matchCtx.rounds[ri] && matchCtx.rounds[ri][mi];
+    if (!m || !m.p1 || !m.p2 || m.winner !== null) return;
+    if (matchCtx.delayed) delete matchCtx.delayed[ri + '-' + mi];
+    closeBracketModal();
+    document.getElementById('summaryOverlay').classList.remove('show');
+    loadNextTournamentMatch({ri:ri, mi:mi, match:m});
+  }
+
+  function loadNextTournamentMatch(chosen) {
+    var next = chosen || findNextTournamentMatch();
     if (!next) {
       // Champion is winner of final round
       var lastRound = matchCtx.rounds[matchCtx.rounds.length - 1];
@@ -9435,7 +9461,15 @@
         }
         html += playerRow(m.p1, false);
         html += playerRow(m.p2, m.p1 && !m.p2 && isDone); // mark as bye if auto-advanced
-        html += '</div></div>';
+        html += '</div>';
+        if (m.p1 && m.p2 && !isDone && !matchCtx.champion) {
+          var isDelayed = !!(matchCtx.delayed && matchCtx.delayed[ri + '-' + mi]);
+          html += '<div style="display:flex;gap:4px;margin-top:3px;">'
+            + (isCurrent ? '' : '<button class="tourn-btn view" style="padding:3px 8px;font-size:10px;" onclick="tournPlayMatch(' + ri + ',' + mi + ')">&#x25B6; Play</button>')
+            + '<button class="tourn-btn view" style="padding:3px 8px;font-size:10px;" onclick="tournToggleDelay(' + ri + ',' + mi + ')">' + (isDelayed ? '&#x23EF; Undelay' : '&#x23F8; Delay') + '</button></div>';
+          if (isDelayed) html += '<div style="font-size:10px;color:var(--dim);">Delayed: plays last</div>';
+        }
+        html += '</div>';
       });
       html += '</div></div>';
       // connector lines between rounds (CSS only, no SVG needed)
