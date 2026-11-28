@@ -4365,6 +4365,11 @@
       <div class="mode-section-title">Single Elimination Tournament</div>
       <p class="mode-info">Choose how many participants, then select each one from the roster. Byes are assigned automatically for non-power-of-2 counts. The bracket posts to Discord as you play.</p>
       <div id="tourn-discord"></div>
+      <details style="margin:0 0 8px;font-size:12px;opacity:.9;">
+        <summary style="cursor:pointer;">&#x1F511; Owner key <span id="tourn-key-state" style="opacity:.7;"></span></summary>
+        <p class="mode-info" style="margin:6px 0;">Owner only. Get it from Discord with <b>/tournament key</b>. Tournaments played on a device with the key post to Discord right away. On any other device, the owner approves each new bracket and its results first.</p>
+        <div style="display:flex;gap:6px;"><input class="mode-select" id="tourn-key" placeholder="Paste key" autocomplete="off" style="flex:1;"><button class="btn btn-dim" onclick="saveTournKey()">Save</button></div>
+      </details>
       <div class="mode-field" style="align-items:center;gap:12px;">
         <label style="flex:none;">Name</label>
         <input class="mode-select" id="tourn-name" maxlength="60" placeholder="Tournament name (optional)" autocomplete="off">
@@ -7565,7 +7570,10 @@
           dLines.push('⚔️ Wager match: game ' + boCtx.duelNum + ' (settled when the match ends)');
         }
       }
-      if (_discordReady()) {
+      var tournSynced = gameMode === 'tournament' && !!(matchCtx && matchCtx.tid && !matchCtx.noSync);
+      if (tournSynced) {
+        // Synced tournament: Omega counts each match on the ladder and posts it (after the owner approves), so don't post it twice.
+      } else if (_discordReady()) {
         discordPostDuelResult('🏆 ' + winner.name + ' wins!', dLines);
       } else if (!viaChallenge && players.length === 2 && gameMode !== 'team' && !(window._wagerDuel && !deciding)) {
         var loserP = players[wi === 0 ? 1 : 0];
@@ -8925,6 +8933,41 @@
   var _TOURN_PATH = 'rooms/TRNACTIVE/tournament';
   var _discordTourn = null, _tournToastId = null, _tournListening = false;
 
+  var _tournHinted = false;
+  function _tournKeyGet() { try { return localStorage.getItem('ygo_tourn_key') || ''; } catch (e) { return ''; } }
+  function saveTournKey() {
+    var el = document.getElementById('tourn-key');
+    var v = (el && el.value || '').trim();
+    try { if (v) localStorage.setItem('ygo_tourn_key', v); else localStorage.removeItem('ygo_tourn_key'); } catch (e) {}
+    if (el) el.value = '';
+    _tournKeyState();
+    showToast(v ? '🔑 Owner key saved on this device.' : 'Owner key removed from this device.', 'info');
+  }
+  function _tournKeyState() {
+    var st = document.getElementById('tourn-key-state');
+    if (st) st.textContent = _tournKeyGet() ? '· saved on this device ✓' : '';
+  }
+  // Same text Omega builds (tournament.js canon): both sides must agree character for character.
+  function _tournCanon(d) {
+    var last = d.rounds[d.rounds.length - 1][0];
+    var champ = d.champion || (last && last.winner) || '';
+    var r = d.rounds.map(function (rd) {
+      return rd.map(function (m) {
+        return [m.p1 || '', m.p2 || '', m.winner || '', Number(m.scores && m.scores.p1) || 0, Number(m.scores && m.scores.p2) || 0].join(',');
+      }).join(';');
+    }).join('/');
+    return [d.id, String(d.name || 'Tournament').slice(0, 60), d.status, d.source === 'omega' ? 'omega' : 'tracker', d.bo3 ? 1 : 0,
+            d.entrants.filter(Boolean).map(String).join('|'), r, champ].join('\n');
+  }
+  function _tournSign(d) {
+    var key = _tournKeyGet();
+    if (!key || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(null);
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, enc.encode(_tournCanon(d))); })
+      .then(function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); })
+      .catch(function () { return null; });
+  }
   function tournRoundLabel(ri, total) {
     var fromEnd = total - 1 - ri;
     if (fromEnd <= 0) return 'Final';
@@ -8950,7 +8993,11 @@
         id: t.tid, name: t.tname || 'Tournament', status: status, source: t.tsource || 'tracker', bo3: !!t.bo3,
         entrants: t.entrants, rounds: t.rounds, champion: t.champion || null, ts: Date.now()
       }));
-      ref.set(data).catch(function () { /* offline or no permission: the tournament still plays normally here */ });
+      _tournSign(data).then(function (sig) {
+        if (sig) data.sig = sig;
+        else if (!_tournHinted) { _tournHinted = true; showToast('🔑 No owner key on this device, so the owner approves this tournament in Discord before it posts.', 'info', 6500); }
+        return ref.set(data);
+      }).catch(function () { /* offline or no permission: the tournament still plays normally here */ });
     };
     if (matchCtx.tid) { send(); return; }
     // First publish of a tracker-started tournament: don't overwrite one that is already running in Discord.
@@ -9025,6 +9072,7 @@
   // ── Tournament ──────────────────────────────
   function renderTournamentSlots() {
     renderDiscordTournCard();
+    _tournKeyState();
     var container = document.getElementById('tourn-slots');
     if (!container) return;
     var count = parseInt(document.getElementById('tourn-count').value) || 4;
