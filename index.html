@@ -8982,6 +8982,21 @@
       return firebase.database().ref(_TOURN_PATH);
     } catch (e) { return null; }
   }
+  var _tournErrHinted = false;
+  function _tournSyncRefresh() { try { var m = document.getElementById('bracketModal'); if (m && m.classList.contains('open')) renderBracket(); } catch (e) {} }
+  function _tournSyncBadge() {
+    if (!matchCtx || !matchCtx.rounds) return '';
+    var st = matchCtx.noSync ? 'local' : matchCtx.syncState;
+    var map = {
+      signed:   ['#66dd88', '&#x1F517; Synced to Omega &middot; posts to Discord and the ladder'],
+      unsigned: ['#ffcc66', '&#x1F511; Sent to Omega &middot; waiting for the owner to approve in Discord (no owner key on this device)'],
+      local:    ['#ff8888', '&#x26A0;&#xFE0F; Not synced &middot; another tournament is running in Discord, this one plays here only'],
+      error:    ['#ff8888', '&#x26A0;&#xFE0F; Not reaching Omega &middot; results are NOT going to Discord or the ladder']
+    };
+    var m = map[st];
+    if (!m) return matchCtx.tid ? '' : '';
+    return '<div class="tourn-sync" style="font-size:12px;color:' + m[0] + ';margin:4px 0 10px;">' + m[1] + '</div>';
+  }
   function tournPublish(forceStatus) {
     if (!matchCtx || !matchCtx.rounds || matchCtx.noSync) return;
     var ref = _tournRef();
@@ -8996,8 +9011,14 @@
       _tournSign(data).then(function (sig) {
         if (sig) data.sig = sig;
         else if (!_tournHinted) { _tournHinted = true; showToast('🔑 No owner key on this device, so the owner approves this tournament in Discord before it posts.', 'info', 6500); }
-        return ref.set(data);
-      }).catch(function () { /* offline or no permission: the tournament still plays normally here */ });
+        t.syncState = sig ? 'signed' : 'unsigned';
+        return ref.set(data).then(function () { _tournSyncRefresh(); });
+      }).catch(function () {
+        /* offline or no permission: the tournament still plays normally here, but say so instead of failing silently */
+        t.syncState = 'error';
+        if (!_tournErrHinted) { _tournErrHinted = true; showToast('⚠️ Could not reach Omega. Results are NOT being sent to Discord or the ladder. Check the connection; the next match will try again.', 'info', 8000); }
+        _tournSyncRefresh();
+      });
     };
     if (matchCtx.tid) { send(); return; }
     // First publish of a tracker-started tournament: don't overwrite one that is already running in Discord.
@@ -9005,12 +9026,12 @@
     ref.once('value').then(function (snap) {
       var v = snap.val();
       if (v && v.id !== matchCtx.tid && (v.status === 'ready' || v.status === 'live') && !v.champion) {
-        matchCtx.noSync = true;
+        matchCtx.noSync = true; _tournSyncRefresh();
         showToast('⚠️ "' + (v.name || 'A tournament') + '" is already running in Discord. This one plays here only.', 'info', 6000);
         return;
       }
       send();
-    }).catch(function () { matchCtx.noSync = true; });
+    }).catch(function () { matchCtx.noSync = true; _tournSyncRefresh(); });
   }
   function _tournNormalize(raw) {
     var list = function (v) { return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; }) : []); };
@@ -9353,12 +9374,9 @@
     } else {
       var firstLine = '<div class="tournament-status">Tournament in Progress</div>';
     }
-    var roundLabels = ['Round 1','Quarterfinals','Semifinals','Finals'];
-    var html = firstLine + '<div class="bracket-rounds">';
+    var html = firstLine + _tournSyncBadge() + '<div class="bracket-rounds">';
     matchCtx.rounds.forEach(function(round, ri) {
-      var label = roundLabels[matchCtx.rounds.length - 1 - (matchCtx.rounds.length - 1 - ri)];
-      if (matchCtx.rounds.length <= 2) label = ri === 0 ? 'Semifinals' : 'Final';
-      if (matchCtx.rounds.length === 1) label = 'Final';
+      var label = tournRoundLabel(ri, matchCtx.rounds.length);   // counted from the final, same names Discord uses
       html += '<div class="bracket-round"><div class="bracket-round-title">' + (label || 'Round '+(ri+1)) + '</div><div class="bracket-matches">';
       round.forEach(function(m, mi) {
         var isCurrent = (matchCtx.currentRound === ri && matchCtx.currentMatch === mi);
