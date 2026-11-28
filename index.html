@@ -2103,8 +2103,8 @@
     display: flex; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; overflow-x: auto;
   }
   .mode-tab {
-    flex: 1; min-width: 80px; padding: 10px 8px; font-family:'Cinzel',serif; font-size:9px;
-    letter-spacing:2px; color:var(--dim); background:none; border:none; cursor:pointer;
+    flex: 1 0 auto; min-width: 60px; padding: 10px 9px; font-family:'Cinzel',serif; font-size:9px;
+    letter-spacing:1.2px; color:var(--dim); background:none; border:none; cursor:pointer;
     transition:all 0.2s; text-transform:uppercase; border-bottom:2px solid transparent;
     white-space: nowrap;
   }
@@ -3519,8 +3519,8 @@
 
 
   /* ── Toast notifications ── */
-  #toastContainer { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
-  .toast { font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; padding:8px 18px; border-radius:4px; border:1px solid; opacity:0; transform:translateY(10px); transition:all 0.3s; white-space:nowrap; }
+  #toastContainer { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:92vw; }
+  .toast { font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; padding:8px 18px; border-radius:4px; border:1px solid; opacity:0; transform:translateY(10px); transition:all 0.3s; white-space:normal; text-align:center; line-height:1.4; max-width:100%; box-sizing:border-box; }
   .toast.show { opacity:1; transform:translateY(0); }
   .toast.damage  { background:rgba(180,30,30,0.92); border-color:rgba(255,80,80,0.5); color:#ffcccc; }
   .toast.heal    { background:rgba(20,130,60,0.92); border-color:rgba(60,220,120,0.5); color:#ccffdd; }
@@ -8726,7 +8726,7 @@
     // Add to roster if not already there
     if (!roster[key]) {
       roster[key] = { name: name, w: 0, l: 0, duels: 0 };
-      localStorage.setItem('yugioh_roster', JSON.stringify(roster));
+      rosterSave(); // same path as every other roster write (localStorage + IndexedDB + folder)
     }
     // Figure out which modal context we're in and re-render
     var kothPanel = document.getElementById('mpanel-koth');
