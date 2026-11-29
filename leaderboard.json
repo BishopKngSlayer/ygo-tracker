@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T04:48:46.954Z",
+  "updated": "2026-11-29T10:21:54.108Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -54,7 +54,7 @@
       "losses": 2,
       "tier": "Gold",
       "ranked": true,
-      "linked": false
+      "linked": true
     },
     {
       "rank": 3,
