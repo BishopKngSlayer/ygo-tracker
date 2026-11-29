@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T02:30:56.297Z",
+  "updated": "2026-11-29T02:36:57.079Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -47,17 +47,28 @@
     },
     {
       "rank": 2,
+      "name": "D_Brah",
+      "rating": 1556,
+      "points": 150,
+      "wins": 5,
+      "losses": 1,
+      "tier": "Gold",
+      "ranked": true,
+      "linked": false
+    },
+    {
+      "rank": 3,
       "name": "MacMetaslayerUDC",
-      "rating": 1471,
-      "points": 165,
-      "wins": 13,
-      "losses": 15,
+      "rating": 1473,
+      "points": 170,
+      "wins": 14,
+      "losses": 16,
       "tier": "Bronze",
       "ranked": true,
       "linked": true
     },
     {
-      "rank": 3,
+      "rank": 4,
       "name": "BishopKngSlayer",
       "rating": 1425,
       "points": 150,
@@ -91,17 +102,6 @@
     },
     {
       "rank": null,
-      "name": "D_Brah",
-      "rating": 1530,
-      "points": 130,
-      "wins": 2,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
       "name": "JD_YGO",
       "rating": 1499,
       "points": 110,
@@ -110,6 +110,17 @@
       "tier": null,
       "ranked": false,
       "linked": true
+    },
+    {
+      "rank": null,
+      "name": "JPickens",
+      "rating": 1469,
+      "points": 100,
+      "wins": 0,
+      "losses": 2,
+      "tier": null,
+      "ranked": false,
+      "linked": false
     },
     {
       "rank": null,
@@ -168,14 +179,14 @@
     },
     {
       "rank": null,
-      "name": "JPickens",
-      "rating": 1485,
-      "points": 105,
+      "name": "KamesCardShop",
+      "rating": 1486,
+      "points": 100,
       "wins": 0,
       "losses": 1,
       "tier": null,
       "ranked": false,
-      "linked": false
+      "linked": true
     },
     {
       "rank": null,
@@ -206,17 +217,6 @@
       "points": 100,
       "wins": 0,
       "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": true
-    },
-    {
-      "rank": null,
-      "name": "KamesCardShop",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
       "tier": null,
       "ranked": false,
       "linked": true
@@ -258,6 +258,46 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "D_Brah defeated KamesCardShop. D_Brah +10 pts, rating ±14. D_Brah has earned from KamesCardShop 1/3 times this month.",
+      "at": "2026-11-29 02:34:46Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±14. D_Brah has earned from MacMetaslayerUDC 2/3 times this month.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±16. D_Brah has earned from MacMetaslayerUDC 1/3 times this month.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "MacMetaslayerUDC defeated D_Brah. MacMetaslayerUDC +10 pts, rating ±18. MacMetaslayerUDC has earned from D_Brah 1/3 times this month.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "D_Brah defeated JPickens. D_Brah +10 pts, rating ±15. D_Brah has earned from JPickens 2/3 times this month.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "D_Brah defeated JPickens. D_Brah +10 pts, rating ±16. D_Brah has earned from JPickens 1/3 times this month.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "undo",
+      "summary": "Duel #50 (D_Brah beat JPickens) was undone by a mod. Rating ±15, D_Brah −10 pts.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "undo",
+      "summary": "Duel #51 (D_Brah beat MacMetaslayerUDC) was undone by a mod. Rating ±15, D_Brah −10 pts.",
+      "at": "2026-11-29 02:30:57Z"
+    },
+    {
+      "kind": "rated",
       "summary": "🏆 XYZ Tournament (2-1): D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts (+5 participation), MacMetaslayerUDC +5 participation, rating ±15.",
       "at": "2026-11-29 02:18:33Z"
     },
@@ -265,46 +305,6 @@
       "kind": "undo",
       "summary": "Duel #47 (MacMetaslayerUDC beat D_Brah) was undone by a mod. Rating ±18, MacMetaslayerUDC −10 pts.",
       "at": "2026-11-29 02:18:33Z"
-    },
-    {
-      "kind": "undo",
-      "summary": "Duel #48 (D_Brah beat MacMetaslayerUDC) was undone by a mod. Rating ±16, D_Brah −10 pts.",
-      "at": "2026-11-29 02:18:33Z"
-    },
-    {
-      "kind": "undo",
-      "summary": "Duel #49 (D_Brah beat MacMetaslayerUDC) was undone by a mod. Rating ±14, D_Brah −10 pts.",
-      "at": "2026-11-29 02:18:32Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "🏆 XYZ Tournament (2-0): D_Brah defeated JPickens. D_Brah +10 pts (+5 participation), JPickens +5 participation, rating ±15.",
-      "at": "2026-11-29 02:18:10Z"
-    },
-    {
-      "kind": "undo",
-      "summary": "Duel #45 (D_Brah beat JPickens) was undone by a mod. Rating ±16, D_Brah −10 pts.",
-      "at": "2026-11-29 02:18:09Z"
-    },
-    {
-      "kind": "undo",
-      "summary": "Duel #46 (D_Brah beat JPickens) was undone by a mod. Rating ±15, D_Brah −10 pts.",
-      "at": "2026-11-29 02:18:09Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±14. D_Brah has earned from MacMetaslayerUDC 2/3 times this month.",
-      "at": "2026-11-29 02:08:11Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±16. D_Brah has earned from MacMetaslayerUDC 1/3 times this month.",
-      "at": "2026-11-29 02:04:08Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated D_Brah. MacMetaslayerUDC +10 pts, rating ±18. MacMetaslayerUDC has earned from D_Brah 1/3 times this month.",
-      "at": "2026-11-29 01:29:35Z"
     }
   ]
 }
