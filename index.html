@@ -9049,15 +9049,16 @@
     var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var n = _tournNormalize(t).entrants.length;
     box.innerHTML = '<div style="border:1px solid rgba(204,136,255,.45);background:rgba(204,136,255,.08);border-radius:8px;padding:10px 12px;margin-bottom:10px;">'
-      + '<div style="font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;color:#cc88ff;">READY FROM DISCORD</div>'
+      + '<div style="font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;color:#cc88ff;">' + (t.status === 'live' ? 'STILL RUNNING FROM DISCORD' : 'READY FROM DISCORD') + '</div>'
       + '<div style="margin:4px 0 8px;font-size:14px;">' + esc(t.name || 'Tournament') + ' &middot; ' + n + ' players &middot; ' + (t.bo3 ? 'Best of 3' : 'Single game') + '</div>'
-      + '<button class="mode-start-btn" onclick="loadDiscordTournament()">&#x1F4E5; Load Discord tournament</button></div>';
+      + '<button class="mode-start-btn" onclick="loadDiscordTournament()">' + (t.status === 'live' ? '&#x25B6; Resume tournament' : '&#x1F4E5; Load Discord tournament') + '</button></div>';
   }
   function loadDiscordTournament() {
     var raw = _discordTourn;
     if (!raw) { showToast('No Discord tournament is waiting.', 'info'); return; }
     var n = _tournNormalize(raw);
     if (!n.rounds.length) { showToast('That tournament looks empty. Ask a mod to start it again.', 'info'); return; }
+    if (raw.status === 'live' && !confirm('Resume "' + (raw.name || 'Tournament') + '" on this device? Only do this if no other device is still running it.')) return;
     gameMode = 'tournament';
     matchCtx = { entrants: n.entrants, rounds: n.rounds, currentRound: null, currentMatch: null, champion: null,
                  bo3: !!raw.bo3, tid: raw.id, tname: raw.name || 'Tournament', tsource: 'omega' };
@@ -9077,11 +9078,15 @@
     _tournListening = true;
     ref.on('value', function (snap) {
       var v = snap.val();
-      _discordTourn = (v && v.source === 'omega' && v.status === 'ready' && v.rounds) ? v : null;
+      var localHas = !!(matchCtx && matchCtx.tid && v && matchCtx.tid === v.id);
+      var resumable = !!(v && v.source === 'omega' && v.status === 'live' && v.rounds && !v.champion && !localHas);
+      _discordTourn = (v && v.source === 'omega' && (v.status === 'ready' || resumable) && v.rounds) ? v : null;
       renderDiscordTournCard();
       if (_discordTourn && _discordTourn.id !== _tournToastId) {
         _tournToastId = _discordTourn.id;
-        showToast('🏆 Tournament ready from Discord: ' + (_discordTourn.name || '') + '. Open ☰ Modes → Tournament to load it.', 'info', 7000);
+        showToast(resumable
+          ? '🏆 A Discord tournament is still running: ' + (_discordTourn.name || '') + '. Open ☰ Modes → Tournament to resume it on this device.'
+          : '🏆 Tournament ready from Discord: ' + (_discordTourn.name || '') + '. Open ☰ Modes → Tournament to load it.', 'info', 9000);
       }
     }, function () { _tournListening = false; });
   }
