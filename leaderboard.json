@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T10:21:54.108Z",
+  "updated": "2026-11-29T18:10:20.357Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -47,17 +47,28 @@
     },
     {
       "rank": 2,
-      "name": "D_Brah",
-      "rating": 1552,
-      "points": 160,
-      "wins": 6,
-      "losses": 2,
+      "name": "JunkRatt",
+      "rating": 1577,
+      "points": 150,
+      "wins": 5,
+      "losses": 0,
       "tier": "Gold",
       "ranked": true,
       "linked": true
     },
     {
       "rank": 3,
+      "name": "D_Brah",
+      "rating": 1521,
+      "points": 160,
+      "wins": 6,
+      "losses": 4,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 4,
       "name": "MacMetaslayerUDC",
       "rating": 1458,
       "points": 170,
@@ -68,7 +79,7 @@
       "linked": true
     },
     {
-      "rank": 4,
+      "rank": 5,
       "name": "BishopKngSlayer",
       "rating": 1425,
       "points": 150,
@@ -99,17 +110,6 @@
       "tier": null,
       "ranked": false,
       "linked": false
-    },
-    {
-      "rank": null,
-      "name": "JunkRatt",
-      "rating": 1546,
-      "points": 130,
-      "wins": 3,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": true
     },
     {
       "rank": null,
@@ -258,6 +258,16 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "JunkRatt defeated D_Brah. JunkRatt +10 pts, rating ±15. JunkRatt has earned from D_Brah 2/3 times this month.",
+      "at": "2026-11-29 18:04:22Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "JunkRatt defeated D_Brah. JunkRatt +10 pts, rating ±16. JunkRatt has earned from D_Brah 1/3 times this month.",
+      "at": "2026-11-29 18:04:19Z"
+    },
+    {
+      "kind": "rated",
       "summary": "KamesCardShop defeated MacMetaslayerUDC. KamesCardShop +10 pts, rating ±15. KamesCardShop has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2026-11-29 04:42:46Z"
     },
@@ -294,16 +304,6 @@
     {
       "kind": "rated",
       "summary": "D_Brah defeated JPickens. D_Brah +10 pts, rating ±15. D_Brah has earned from JPickens 2/3 times this month.",
-      "at": "2026-11-29 02:30:57Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "D_Brah defeated JPickens. D_Brah +10 pts, rating ±16. D_Brah has earned from JPickens 1/3 times this month.",
-      "at": "2026-11-29 02:30:57Z"
-    },
-    {
-      "kind": "undo",
-      "summary": "Duel #50 (D_Brah beat JPickens) was undone by a mod. Rating ±15, D_Brah −10 pts.",
       "at": "2026-11-29 02:30:57Z"
     }
   ]
