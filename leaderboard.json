@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T00:47:20.421Z",
+  "updated": "2026-11-29T00:53:55.633Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -91,6 +91,17 @@
     },
     {
       "rank": null,
+      "name": "D_Brah",
+      "rating": 1531,
+      "points": 120,
+      "wins": 2,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
       "name": "JD_YGO",
       "rating": 1499,
       "points": 110,
@@ -99,6 +110,17 @@
       "tier": null,
       "ranked": false,
       "linked": true
+    },
+    {
+      "rank": null,
+      "name": "JPickens",
+      "rating": 1469,
+      "points": 100,
+      "wins": 0,
+      "losses": 2,
+      "tier": null,
+      "ranked": false,
+      "linked": false
     },
     {
       "rank": null,
@@ -190,28 +212,6 @@
     },
     {
       "rank": null,
-      "name": "D_Brah",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "JPickens",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
       "name": "KamesCardShop",
       "rating": 1500,
       "points": 100,
@@ -258,6 +258,16 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "D_Brah defeated JPickens. D_Brah +10 pts, rating ±15. D_Brah has earned from JPickens 2/3 times this month.",
+      "at": "2026-11-29 00:48:55Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "D_Brah defeated JPickens. D_Brah +10 pts, rating ±16. D_Brah has earned from JPickens 1/3 times this month.",
+      "at": "2026-11-29 00:47:54Z"
+    },
+    {
+      "kind": "rated",
       "summary": "Mizter defeated Diamond. Mizter +10 pts, rating ±17. Mizter has earned from Diamond 1/3 times this month.",
       "at": "2026-11-28 05:19:24Z"
     },
@@ -295,16 +305,6 @@
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated Drew. MacMetaslayerUDC +10 pts, rating ±18. MacMetaslayerUDC has earned from Drew 1/3 times this month.",
       "at": "2026-11-24 21:41:48Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Russell defeated MacMetaslayerUDC. Russell +10 pts, rating ±15. Russell has earned from MacMetaslayerUDC 1/3 times this month.",
-      "at": "2026-11-24 03:11:04Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated BishopKngSlayer. MacMetaslayerUDC +0 pts (monthly cap), rating ±15. MacMetaslayerUDC has earned from BishopKngSlayer 3/3 times this month.",
-      "at": "2026-11-24 02:43:11Z"
     }
   ]
 }
