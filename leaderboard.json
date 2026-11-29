@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T02:36:57.079Z",
+  "updated": "2026-11-29T03:27:28.075Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -48,11 +48,11 @@
     {
       "rank": 2,
       "name": "D_Brah",
-      "rating": 1556,
+      "rating": 1537,
       "points": 150,
       "wins": 5,
-      "losses": 1,
-      "tier": "Gold",
+      "losses": 2,
+      "tier": "Silver",
       "ranked": true,
       "linked": false
     },
@@ -124,6 +124,17 @@
     },
     {
       "rank": null,
+      "name": "KamesCardShop",
+      "rating": 1505,
+      "points": 110,
+      "wins": 1,
+      "losses": 1,
+      "tier": null,
+      "ranked": false,
+      "linked": true
+    },
+    {
+      "rank": null,
       "name": "Mizter",
       "rating": 1501,
       "points": 110,
@@ -170,17 +181,6 @@
       "rank": null,
       "name": "Hobo LT.DAN",
       "rating": 1484,
-      "points": 100,
-      "wins": 0,
-      "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": true
-    },
-    {
-      "rank": null,
-      "name": "KamesCardShop",
-      "rating": 1486,
       "points": 100,
       "wins": 0,
       "losses": 1,
@@ -258,6 +258,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "KamesCardShop defeated D_Brah. KamesCardShop +10 pts, rating ±19. KamesCardShop has earned from D_Brah 1/3 times this month.",
+      "at": "2026-11-29 03:21:27Z"
+    },
+    {
+      "kind": "rated",
       "summary": "D_Brah defeated KamesCardShop. D_Brah +10 pts, rating ±14. D_Brah has earned from KamesCardShop 1/3 times this month.",
       "at": "2026-11-29 02:34:46Z"
     },
@@ -299,11 +304,6 @@
     {
       "kind": "rated",
       "summary": "🏆 XYZ Tournament (2-1): D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts (+5 participation), MacMetaslayerUDC +5 participation, rating ±15.",
-      "at": "2026-11-29 02:18:33Z"
-    },
-    {
-      "kind": "undo",
-      "summary": "Duel #47 (MacMetaslayerUDC beat D_Brah) was undone by a mod. Rating ±18, MacMetaslayerUDC −10 pts.",
       "at": "2026-11-29 02:18:33Z"
     }
   ]
