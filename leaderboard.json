@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T01:35:35.677Z",
+  "updated": "2026-11-29T02:10:08.637Z",
   "month": "2026-11",
   "rules": {
     "cap": 3,
@@ -47,17 +47,28 @@
     },
     {
       "rank": 2,
+      "name": "D_Brah",
+      "rating": 1542,
+      "points": 140,
+      "wins": 4,
+      "losses": 1,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": false
+    },
+    {
+      "rank": 3,
       "name": "MacMetaslayerUDC",
-      "rating": 1503,
+      "rating": 1473,
       "points": 170,
       "wins": 14,
-      "losses": 14,
-      "tier": "Silver",
+      "losses": 16,
+      "tier": "Bronze",
       "ranked": true,
       "linked": true
     },
     {
-      "rank": 3,
+      "rank": 4,
       "name": "BishopKngSlayer",
       "rating": 1425,
       "points": 150,
@@ -66,17 +77,6 @@
       "tier": "Rookie",
       "ranked": true,
       "linked": true
-    },
-    {
-      "rank": null,
-      "name": "D_Brah",
-      "rating": 1512,
-      "points": 120,
-      "wins": 2,
-      "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": false
     },
     {
       "rank": null,
@@ -258,6 +258,16 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±14. D_Brah has earned from MacMetaslayerUDC 2/3 times this month.",
+      "at": "2026-11-29 02:08:11Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±16. D_Brah has earned from MacMetaslayerUDC 1/3 times this month.",
+      "at": "2026-11-29 02:04:08Z"
+    },
+    {
+      "kind": "rated",
       "summary": "MacMetaslayerUDC defeated D_Brah. MacMetaslayerUDC +10 pts, rating ±18. MacMetaslayerUDC has earned from D_Brah 1/3 times this month.",
       "at": "2026-11-29 01:29:35Z"
     },
@@ -295,16 +305,6 @@
       "kind": "rated",
       "summary": "JD_YGO defeated Hobo LT.DAN. JD_YGO +10 pts, rating ±16. JD_YGO has earned from Hobo LT.DAN 1/3 times this month.",
       "at": "2026-11-28 01:41:28Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated Drew. MacMetaslayerUDC +10 pts, rating ±17. MacMetaslayerUDC has earned from Drew 2/3 times this month.",
-      "at": "2026-11-24 21:51:30Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Drew defeated MacMetaslayerUDC. Drew +10 pts, rating ±16. Drew has earned from MacMetaslayerUDC 1/3 times this month.",
-      "at": "2026-11-24 21:51:05Z"
     }
   ]
 }
