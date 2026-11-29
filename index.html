@@ -2170,6 +2170,10 @@
   .bracket-rounds {
     display:flex; gap:0; align-items:stretch; min-width:max-content;
   }
+  .bracket-hint { display:none; }
+  @media (max-width:600px) {
+    .bracket-hint { display:block; text-align:center; font-family:'Cinzel',serif; font-size:9px; letter-spacing:1.5px; color:var(--dim); margin:0 0 8px; }
+  }
   .bracket-round {
     display:flex; flex-direction:column; justify-content:space-around;
     min-width:150px;
@@ -5103,6 +5107,11 @@
   // ── Game Mode State ──
   let gameMode  = "standard"; // standard | bestof | tournament | team | koth
   let matchCtx  = null;       // mode-specific context object
+  // Saved tournament from before a reload. Captured here, at parse time, because the first render()
+  // would otherwise clear it before _tournRestore() gets to read it.
+  var _tournBoot = null;
+  try { _tournBoot = localStorage.getItem('ygo_tourn_session'); } catch (e) {}
+  var _tournSessionClearOk = false; // only wipe the saved session once restore has run (or a new tournament starts)
 
   let gameLog = []; // { id, turn, phase, actor, target, amount, type, sign, oldLP, newLP }
   let teamLP  = []; // team mode: shared LP pool per team index
@@ -5281,6 +5290,7 @@
   }
 
   function render() {
+    _tournSessionSave();
     const grid = document.getElementById('playerGrid');
     grid.innerHTML = '';
     // scale LP font size and row height inversely with player count
@@ -5671,6 +5681,7 @@
       lpOverTime[i].push(p.lp);
       flashCard(i, delta > 0);
       updateLPDisplay(i);
+      _tournSessionSave(); // LP changes don't call render(), so autosave here too
       showLog(i, delta, old);
       spawnDeltaFloat(i, delta);
       drawSparkline(i);
@@ -8994,7 +9005,48 @@
     if (!m) return matchCtx.tid ? '' : '';
     return '<div class="tourn-sync" style="font-size:12px;color:' + m[0] + ';margin:4px 0 10px;">' + m[1] + '</div>';
   }
+  /* ── Tournament autosave: a reload / app swipe-away mid-tournament no longer loses the bracket ── */
+  function _tournSessionSave() {
+    try {
+      if (gameMode === 'tournament' && matchCtx && matchCtx.rounds && !matchCtx.champion) {
+        localStorage.setItem('ygo_tourn_session', JSON.stringify({
+          v: 1, ts: Date.now(), ctx: matchCtx,
+          board: players.length === 2 ? { names: players.map(function (p) { return p.name; }), lp: players.map(function (p) { return p.lp; }), turn: activeTurn, phase: currentPhase } : null
+        }));
+      } else if (_tournSessionClearOk) {
+        localStorage.removeItem('ygo_tourn_session');
+      }
+    } catch (e) {}
+  }
+  function _tournRestore() {
+    var raw = _tournBoot; _tournBoot = null;
+    if (!raw || gameMode !== 'standard' || matchCtx) { _tournSessionClearOk = true; return; }
+    var s = null;
+    try { s = JSON.parse(raw); } catch (e) {}
+    var ok = s && s.v === 1 && s.ctx && Array.isArray(s.ctx.rounds) && !s.ctx.champion && (Date.now() - s.ts) < 12 * 3600 * 1000;
+    if (!ok) { _tournSessionClearOk = true; _tournSessionSave(); return; }
+    gameMode = 'tournament'; matchCtx = s.ctx; _duelBtnVisible = false;
+    var cur = (matchCtx.currentRound != null && matchCtx.currentMatch != null && matchCtx.rounds[matchCtx.currentRound]) ? matchCtx.rounds[matchCtx.currentRound][matchCtx.currentMatch] : null;
+    var b = s.board;
+    if (cur && cur.winner === null && cur.p1 && cur.p2 && b && b.names && b.names[0] === cur.p1 && b.names[1] === cur.p2
+        && b.lp.every(function (l) { return l > 0; })) {   // a game that already ended (0 LP) restarts fresh instead
+      initPlayers(2);
+      for (var i = 0; i < 2; i++) { players[i].name = b.names[i]; players[i].lp = b.lp[i]; players[i].prevLP = b.lp[i]; }
+      activeTurn = b.turn || 0; currentPhase = b.phase || 1;
+      if (b.lp.some(function (l) { return l !== MAX_LP; })) dueling = true;
+      render();
+    } else {
+      loadNextTournamentMatch();   // match was between games / finished: load the next one (or the champion)
+    }
+    _tournSessionClearOk = true;
+    updateMatchBanner(); renderBracket();
+    tournPublish();                 // re-sync with Omega in case the last publish never went out
+    showToast('🏆 Tournament restored: ' + (matchCtx.tname || 'Tournament') + '. Pick up where you left off.', 'info', 7000);
+  }
+  window.addEventListener('load', function () { setTimeout(_tournRestore, 700); });
+
   function tournPublish(forceStatus) {
+    _tournSessionSave();
     if (!matchCtx || !matchCtx.rounds || matchCtx.noSync) return;
     var ref = _tournRef();
     if (!ref) return;
@@ -9499,6 +9551,7 @@
   }
 
   function renderBracket() {
+    _tournSessionSave();
     var container = document.getElementById('bracketContainer');
     if (!container || !matchCtx || !matchCtx.rounds) return;
     if (matchCtx.champion) {
@@ -9506,7 +9559,9 @@
     } else {
       var firstLine = '<div class="tournament-status">Tournament in Progress</div>';
     }
-    var html = firstLine + _tournSyncBadge() + '<div class="bracket-rounds">';
+    var html = firstLine + _tournSyncBadge()
+      + (matchCtx.rounds.length >= 3 ? '<div class="bracket-hint">SWIPE SIDEWAYS TO SEE ALL ROUNDS &rsaquo;</div>' : '')
+      + '<div class="bracket-rounds">';
     matchCtx.rounds.forEach(function(round, ri) {
       var label = tournRoundLabel(ri, matchCtx.rounds.length);   // counted from the final, same names Discord uses
       html += '<div class="bracket-round"><div class="bracket-round-title">' + (label || 'Round '+(ri+1)) + '</div><div class="bracket-matches">';
