@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T16:03:44.611Z",
+  "updated": "2026-12-01T23:26:51.669Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -70,9 +70,9 @@
     {
       "rank": 4,
       "name": "BishopKngSlayer",
-      "rating": 1433,
-      "points": 160,
-      "wins": 12,
+      "rating": 1449,
+      "points": 170,
+      "wins": 13,
       "losses": 19,
       "tier": "Rookie",
       "ranked": true,
@@ -81,10 +81,10 @@
     {
       "rank": 5,
       "name": "MacMetaslayerUDC",
-      "rating": 1430,
+      "rating": 1414,
       "points": 170,
       "wins": 14,
-      "losses": 19,
+      "losses": 20,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -280,6 +280,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "BishopKngSlayer defeated MacMetaslayerUDC. BishopKngSlayer +10 pts, rating ±16. BishopKngSlayer has earned from MacMetaslayerUDC 2/3 times this month.",
+      "at": "2026-12-01 23:20:51Z"
+    },
+    {
+      "kind": "rated",
       "summary": "BishopKngSlayer defeated MacMetaslayerUDC. BishopKngSlayer +10 pts, rating ±17. BishopKngSlayer has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2026-12-01 15:57:43Z"
     },
@@ -322,11 +327,6 @@
       "kind": "rated",
       "summary": "D_Brah defeated KamesCardShop. D_Brah +10 pts, rating ±14. D_Brah has earned from KamesCardShop 1/3 times this month.",
       "at": "2026-11-29 02:34:46Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±14. D_Brah has earned from MacMetaslayerUDC 2/3 times this month.",
-      "at": "2026-11-29 02:30:57Z"
     }
   ]
 }
