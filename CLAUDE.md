@@ -23,6 +23,10 @@ BishopKngSlayer (Bishop). Sole developer. Iterates rapidly, tests live after eac
 - PWA `start_url` must be `"./"` not `"/"` for iOS/iPad compatibility.
 - LP font sizes scale dynamically via `--lp-font-size` CSS variable set in `render()`. Current values: `{1:'22vw', 2:'13vw', 3:'7vw', 4:'5.2vw', 5:'4.2vw', 6:'3.5vw'}`.
 
+## Versioning
+- Every deploy bumps `CACHE_NAME` in `service-worker.js` (`ygo-tracker-vNN`) AND `APP_VERSION` in `index.html` (the number shown as `(vNN)` on the tutorial welcome slide). Keep both the same number.
+- When features change, update the tutorial slides (`#tutorialOverlay`) and `_tutorialTotal`.
+
 ## JS validation
 After any edit, always verify JS parses clean:
 ```bash

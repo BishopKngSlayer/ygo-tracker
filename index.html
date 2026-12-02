@@ -3520,6 +3520,7 @@
     border-radius:4px; padding:2px 8px; font-size:20px; color:var(--gold-light);
   }
   .tutorial-slide-icon { font-size:56px; margin-bottom:6px; }
+  .tutorial-slide-body .tut-list { display:inline-block; font-size:16px; line-height:1.6; text-align:left; }
   .tutorial-dots {
     display:flex; gap:10px; margin:20px 0 16px;
   }
@@ -13729,11 +13730,17 @@
 
 
   /* ── Tutorial System ── */
+  // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
+  var APP_VERSION = 47;
+  function _renderAppVersion() {
+    document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
+  }
   var _tutorialSlide = 0;
-  var _tutorialTotal = 9;
+  var _tutorialTotal = 13;
 
   function openTutorial() {
     _tutorialSlide = 0;
+    _renderAppVersion();
     var overlay = document.getElementById('tutorialOverlay');
     overlay.classList.add('open');
     _renderTutorialDots();
@@ -15109,19 +15116,15 @@
     <div class="tutorial-slide active" data-slide="0">
       <div class="tutorial-slide-title">WELCOME</div>
       <div class="tutorial-slide-body">
-        Welcome to <strong style="color:var(--gold);">Y.U.G.I.O.H.</strong> — the Yu-Gi-Oh Unified Gameplay Identifier and Operation Hub.<br><br>
-        Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.
-        <br><br>
-        <strong style="color:var(--gold);">🆕 What's New</strong><br>
-        <span style="font-size:13px;line-height:1.6;">
-          ⚔️ <strong>Duel Start Wizard</strong> — 3-step guided setup for new duels<br>
-          🔊 <strong>Synthesized Sound FX</strong> — built-in Web Audio effects for attacks, chains &amp; more<br>
-          🗣️ <strong>TTS Announcer</strong> — spoken play-by-play using browser text-to-speech<br>
-          🃏 <strong>Deck Forge</strong> — full deck builder with YGOPRODeck integration<br>
-          🏆 <strong>Match Mode</strong> — best-of-3 series tracking with side decking<br>
-          📡 <strong>Multiplayer Sync</strong> — real-time duel state sharing across devices<br>
-          🎤 <strong>Voice Commands</strong> — hands-free LP changes and phase control
-        </span>
+        Welcome to <strong style="color:var(--gold);">Y.U.G.I.O.H.</strong> <span class="app-ver" style="color:var(--gold);font-weight:700;"></span> — the Yu-Gi-Oh Unified Gameplay Identifier and Operation Hub.<br><br>
+        Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
+        <strong style="color:var(--gold);">🆕 Highlights</strong><br>
+        <span class="tut-list">⚒️ <strong>Deck Forge</strong> — full deck builder with stats, categories &amp; banlist warnings<br>
+          🔗 <strong>Card Connections</strong> — see what a card can search, summon or support<br>
+          🛡️ <strong>Field Removal filter</strong> — find cards that remove monsters from the field<br>
+          🏆 <strong>Ladder</strong> — Discord wager rankings, right in the app<br>
+          📡 <strong>Multiplayer Sync</strong> — share a duel across devices<br>
+          🎤 <strong>Voice Commands</strong> — hands-free LP and phase control</span>
       </div>
     </div>
 
@@ -15153,24 +15156,60 @@
     </div>
 
     <div class="tutorial-slide" data-slide="4">
-      <div class="tutorial-slide-icon">🃏</div>
-      <div class="tutorial-slide-title">CARDS &amp; DECK FORGE</div>
+      <div class="tutorial-slide-icon">🧭</div>
+      <div class="tutorial-slide-title">THE MENU</div>
       <div class="tutorial-slide-body">
-        Search 13,000+ cards from the menu. View full card details or open <strong>Deck Forge</strong> to build and manage decks.<br><br>
-        Import YDK files or build from scratch with draw simulation.
+        Tap the round <strong>menu button</strong> (bottom-right) to open the ring:<br>
+        <span class="tut-list">🔄 <strong>New Game</strong> · 🏆 <strong>Mode</strong> · 🧮 <strong>Calc</strong> · 📜 <strong>Log</strong><br>
+          👥 <strong>Roster</strong> · 🃏 <strong>Cards</strong> · ⚒️ <strong>Forge</strong> · 🎤 <strong>Voice</strong><br>
+          📖 <strong>Tutorial</strong> · 🤝 <strong>Join Us</strong> · 🖥️ <strong>View</strong> · 🏆 <strong>Ladder</strong></span><br><br>
+        <strong>View</strong> cycles the layout between PC, Touch and Auto.
       </div>
     </div>
 
     <div class="tutorial-slide" data-slide="5">
-      <div class="tutorial-slide-icon">🏆</div>
-      <div class="tutorial-slide-title">GAME MODES</div>
+      <div class="tutorial-slide-icon">🔍</div>
+      <div class="tutorial-slide-title">CARD SEARCH</div>
       <div class="tutorial-slide-body">
-        Best of X, single-elimination Tournaments (up to 16, Best of 1 or 3), Team Battles, and King of the Hill — all from the <strong>Mode</strong> menu.<br><br>
-        Supports 2–8 players on one board, with automatic brackets and match tracking.
+        Open <strong>Cards</strong> to search the full card database by name or by card text, then narrow it with filters: type, attribute, level, ATK/DEF, banlist status and more.<br><br>
+        The <strong>Field Removal</strong> filter finds cards that destroy, banish, bounce, send to the GY or take control of monsters.<br><br>
+        <strong>📦 Collection</strong> tracks the cards you own (📷 scan, import &amp; export), and <strong>📋 Deck Builder</strong> opens your working deck.
       </div>
     </div>
 
     <div class="tutorial-slide" data-slide="6">
+      <div class="tutorial-slide-icon">🔗</div>
+      <div class="tutorial-slide-title">CARD DETAILS &amp; CONNECTIONS</div>
+      <div class="tutorial-slide-body">
+        Tap any card for its full details. Press <strong>🔗 Connections</strong> to see related cards, grouped by what the card can actually do, like <em>Can add from Deck</em> or <em>Can Special Summon from GY</em>.<br><br>
+        Tap a connection to jump to it, then use <strong>Back</strong> to return. <strong>Hide Forbidden</strong> removes banned cards from the list.<br><br>
+        <span class="tut-list">Connections are estimated from card text, so treat them as a guide, not a rules check.</span>
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="7">
+      <div class="tutorial-slide-icon">⚒️</div>
+      <div class="tutorial-slide-title">DECK FORGE</div>
+      <div class="tutorial-slide-body">
+        Open <strong>Forge</strong> from the menu to build decks with <strong>Main</strong>, <strong>Extra</strong> and <strong>Side</strong> tabs, in <strong>List</strong> or <strong>Visual</strong> view.<br>
+        <span class="tut-list">📊 <strong>Analytics</strong> — level curve, monster types, archetypes, draw &amp; search effects<br>
+          🏷️ <strong>Categories</strong> — tag cards as starters, extenders, hand traps and more<br>
+          ⚠️ <strong>Banlist warnings</strong> — flags forbidden or over-limit cards<br>
+          🎲 <strong>Draw simulator</strong> — test opening hands<br>
+          📚 <strong>My Decks</strong> · 📋 Text export · ⬇ YDK import/export</span>
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="8">
+      <div class="tutorial-slide-icon">🏆</div>
+      <div class="tutorial-slide-title">GAME MODES</div>
+      <div class="tutorial-slide-body">
+        Best of X, single-elimination Tournaments (up to 16, Best of 1 or 3), Team Battles, and King of the Hill — all from the <strong>Mode</strong> menu.<br><br>
+        Supports 2–8 players on one board, with automatic brackets and match tracking. Check the <strong>Log</strong> for match history.
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="9">
       <div class="tutorial-slide-icon">🎤</div>
       <div class="tutorial-slide-title">VOICE COMMANDS</div>
       <div class="tutorial-slide-body">
@@ -15179,20 +15218,29 @@
       </div>
     </div>
 
-    <div class="tutorial-slide" data-slide="7">
+    <div class="tutorial-slide" data-slide="10">
       <div class="tutorial-slide-icon">📡</div>
       <div class="tutorial-slide-title">MULTIPLAYER SYNC</div>
       <div class="tutorial-slide-body">
-        Open <strong>Sync</strong> from the menu to create or join a room. LP changes sync in real time across devices via Firebase.<br><br>
+        Open <strong>Mode</strong> and choose the <strong>Sync</strong> tab to create or join a room. LP changes sync in real time across devices via Firebase.<br><br>
         Share the room code with your opponent.
       </div>
     </div>
 
-    <div class="tutorial-slide" data-slide="8">
+    <div class="tutorial-slide" data-slide="11">
+      <div class="tutorial-slide-icon">🤝</div>
+      <div class="tutorial-slide-title">LADDER &amp; JOIN US</div>
+      <div class="tutorial-slide-body">
+        <strong>Ladder</strong> shows the Y.U.G.I.O.H. wager rankings kept by the Discord bot.<br><br>
+        <strong>Join Us</strong> has the community <strong>Discord</strong> invite and our partner <strong>GamerXpress Accessories</strong> — use code <strong style="color:var(--gold);">BISHOP</strong> for 15% off orders over $15.
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="12">
       <div class="tutorial-slide-icon">⭐</div>
       <div class="tutorial-slide-title">YOU'RE READY!</div>
       <div class="tutorial-slide-body">
-        That covers the essentials. You can replay this tutorial anytime from the <strong>☰ Menu</strong>.<br><br>
+        That covers the essentials. You can replay this tutorial anytime from the <strong>Tutorial</strong> button in the menu.<br><br>
         Feedback? Find <strong>BishopKngSlayer</strong> on TikTok or Discord.<br><br>
         <span style="color:var(--gold);">Good luck, duelist.</span>
       </div>
