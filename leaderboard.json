@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T03:03:27.929Z",
+  "updated": "2026-12-02T03:06:24.204Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -257,28 +257,6 @@
     {
       "rank": null,
       "name": "MikeEst95",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Player 1",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Player 2",
       "rating": 1500,
       "points": 100,
       "wins": 0,
