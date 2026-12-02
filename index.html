@@ -249,7 +249,7 @@
   .radial-item {
     position: absolute;
     left: 50%; top: 50%;
-    width: 68px; height: 68px; margin: -34px 0 0 -34px;
+    width: 102px; height: 102px; margin: -51px 0 0 -51px;
     border-radius: 50%;
     background: rgba(13,13,26,0.94);
     border: 1.5px solid rgba(201,162,39,0.35);
@@ -270,9 +270,9 @@
     box-shadow: 0 0 22px rgba(201,162,39,0.35), 0 2px 14px rgba(0,0,0,0.5);
   }
   .radial-item:active { transform: translate(var(--tx), var(--ty)) scale(0.9) !important; }
-  .radial-item .ri-icon { font-size: 24px; line-height: 1; }
+  .radial-item .ri-icon { font-size: 36px; line-height: 1; }
   .radial-item .ri-label {
-    font-family: 'Cinzel', serif; font-size: 8px; font-weight: 600;
+    font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600;
     letter-spacing: 1px; text-transform: uppercase;
     margin-top: 3px; color: var(--dim); white-space: nowrap;
     transition: color 0.2s;
@@ -523,9 +523,9 @@
     .radial-fab.open { bottom: calc(50vh - 26px); right: calc(50vw - 26px); }
     .radial-ring { bottom: 20px; right: 20px; width: 52px; height: 52px; }
     .radial-ring.open { bottom: calc(50vh - 26px); right: calc(50vw - 26px); }
-    .radial-item { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
-    .radial-item .ri-icon { font-size: 20px; }
-    .radial-item .ri-label { font-size: 7px; }
+    .radial-item { width: 75px; height: 75px; margin: -37.5px 0 0 -37.5px; }
+    .radial-item .ri-icon { font-size: 30px; }
+    .radial-item .ri-label { font-size: 10px; letter-spacing: 0.3px; margin-top: 2px; }
     .duel-start-btn { padding: 16px 36px; font-size: 18px; letter-spacing: 4px; }
   }
   .btn {
@@ -3952,7 +3952,7 @@
   <div class="radial-item" onclick="openLog();toggleRadialMenu()"><span class="ri-icon">📜</span><span class="ri-label">Log</span></div>
   <div class="radial-item" onclick="openRoster();toggleRadialMenu()"><span class="ri-icon">👥</span><span class="ri-label">Roster</span></div>
   <div class="radial-item" onclick="openCardSearch();toggleRadialMenu()"><span class="ri-icon">🃏</span><span class="ri-label">Cards</span></div>
-  <div class="radial-item" onclick="openShortcutModal();toggleRadialMenu()"><span class="ri-icon">⌨</span><span class="ri-label">Keys</span></div>
+  <div class="radial-item" data-accent="gold" onclick="toggleRadialMenu();openForge()"><span class="ri-icon">⚒️</span><span class="ri-label">Forge</span></div>
   <div class="radial-item" id="radialVoiceBtn" onclick="toggleVoice();toggleRadialMenu()"><span class="ri-icon">🎤</span><span class="ri-label">Voice</span></div>
   <div class="radial-item" data-accent="gold" onclick="openTutorial();toggleRadialMenu()"><span class="ri-icon">📖</span><span class="ri-label">Guide</span></div>
   <div class="radial-item" data-accent="green" onclick="openPartners();toggleRadialMenu()"><span class="ri-icon">🤝</span><span class="ri-label">Partners</span></div>
@@ -7842,18 +7842,29 @@
       duelBtn.style.visibility = _radialOpen ? 'hidden' : 'visible';
     }
 
-    /* radius & angle config */
-    var isMobile = window.innerWidth <= 480;
-    var radius = isMobile ? 130 : 180;
-    /* full 360° circle, evenly spaced */
-    var startAngle = -90;  /* start at top (12 o'clock) */
-    var angleStep = 360 / count;
+    /* Layout: one ring when it fits, otherwise an outer + inner ring so big buttons never overlap or leave the screen */
+    var S = items[0].offsetWidth || 68, gap = 8;
+    var half = Math.min(window.innerWidth, window.innerHeight) / 2 - 6;
+    var fabR = (fab.offsetWidth || 52) / 2;
+    var pos = [];
+    var rSingle = (S + gap) / (2 * Math.sin(Math.PI / count));
+    if (rSingle + S / 2 <= half) {
+      var r1 = Math.min(Math.max(rSingle, 170), half - S / 2);
+      for (var i = 0; i < count; i++) pos.push({ a: -90 + (360 / count) * i, r: r1 });
+    } else {
+      var rOut = half - S / 2;
+      var nOutMax = Math.floor(Math.PI / Math.asin(Math.min(1, (S + gap) / (2 * rOut))));
+      var nOut = Math.max(1, Math.min(count - 1, nOutMax)), nIn = count - nOut;
+      var rIn = Math.max(fabR + S / 2 + 4, nIn > 1 ? (S + gap) / (2 * Math.sin(Math.PI / nIn)) : 0);
+      for (var o = 0; o < nOut; o++) pos.push({ a: -90 + (360 / nOut) * o, r: rOut });
+      for (var n2 = 0; n2 < nIn; n2++) pos.push({ a: -90 + (360 / nOut) / 2 + (360 / nIn) * n2, r: rIn });
+    }
 
     items.forEach(function(item, i) {
       if (_radialOpen) {
-        var angle = (startAngle + angleStep * i) * (Math.PI / 180);
-        var tx = Math.cos(angle) * radius;
-        var ty = Math.sin(angle) * radius;
+        var angle = pos[i].a * (Math.PI / 180);
+        var tx = Math.cos(angle) * pos[i].r;
+        var ty = Math.sin(angle) * pos[i].r;
         item.style.setProperty('--tx', tx + 'px');
         item.style.setProperty('--ty', ty + 'px');
         item.style.transitionDelay = (i * 0.035) + 's';
