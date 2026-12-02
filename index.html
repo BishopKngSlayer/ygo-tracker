@@ -3363,6 +3363,14 @@
   #cdetailConn.open { display:block; }
   .conn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
   .conn-head label { cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .conn-sec { margin-bottom:10px; border:1px solid rgba(255,255,255,0.09); border-radius:8px; background:rgba(255,255,255,0.02); }
+  .conn-sec > summary { cursor:pointer; list-style:none; padding:10px 34px 10px 12px; position:relative; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1.5px; color:var(--gold); user-select:none; }
+  .conn-sec > summary::-webkit-details-marker { display:none; }
+  .conn-sec > summary::after { content:'▾'; position:absolute; right:12px; top:10px; transition:transform .15s; color:var(--dim); }
+  .conn-sec:not([open]) > summary::after { transform:rotate(-90deg); }
+  .conn-sec > summary small { color:var(--dim); letter-spacing:1px; }
+  .conn-sec > summary em { display:block; font-family:'Rajdhani',sans-serif; font-style:normal; font-size:12px; letter-spacing:0; color:var(--dim); margin-top:2px; }
+  .conn-sec-body { padding:6px 12px 2px; }
   .conn-group { margin-bottom:14px; }
   .conn-group-title { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); margin-bottom:6px; }
   .conn-group-title small { color:var(--dim); letter-spacing:1px; }
@@ -11709,6 +11717,7 @@
        • cards whose text names this card
      Text-based, so treat it as a lead list, not a rules check. */
   var _connLegalOnly = true;
+  var _connOpen = { 'in': true, out: true, rel: false };   // dropdown state, kept while browsing between cards
   var _connIdx = null, _connIdxLen = -1;
   function _connIndexes() {
     if (_connIdx && _connIdxLen === _cardDb.length) return _connIdx;
@@ -11721,25 +11730,98 @@
     _connIdx = { byName: byName, arch: arch, races: Object.keys(raceSet) }; _connIdxLen = _cardDb.length;
     return _connIdx;
   }
+  /* ── Fetch-effect parsing: shared by "Where it takes you" (outbound) and "How to get it" (inbound) ── */
+  var _CONN_VERBS = [
+    ['special summon','Special Summon','Special Summon','Special Summon this card from your %Z'],
+    ['fusion summon','Fusion Summon','Fusion Summon','Fusion Summon this card from your %Z'],
+    ['add','add','add to your hand','add this card from your %Z to the hand'],
+    ['send','send','send to the GY','send this card from your %Z to the GY'],
+    ['set','Set','Set','Set this card from your %Z'],
+    ['banish','banish','banish','banish this card from your %Z'],
+    ['return','return','return','return this card from your %Z']
+  ];
+  _CONN_VERBS.forEach(function(v) { v.push(new RegExp('\\b' + v[0] + '\\b')); });
+  var _connIn = null, _connInLen = -1;
+  function _cIsST(c) { return /Spell|Trap/.test(c.type || ''); }
+  function _cIsExtra(c) { return /Fusion|Synchro|XYZ|Link/.test(c.type || '') && !_cIsST(c); }
+  function _fetchParse(desc) {
+    var out = [];
+    if (!desc || desc.toLowerCase().indexOf('from your') === -1) return out;
+    desc.split(/\.\s+|\n/).forEach(function(sent) {
+      var low = sent.toLowerCase();
+      if (!/\b(add|send|special summon|set|fusion summon|banish|return)\b/.test(low)) return;
+      var zm = low.match(/from your (deck|gy|extra deck)\b/);
+      if (!zm) return;
+      var zone = zm[1] === 'gy' ? 'GY' : zm[1] === 'deck' ? 'Deck' : 'Extra Deck';
+      var vb = null, vpos = 1e9;   // first verb by position in the sentence
+      _CONN_VERBS.forEach(function(v) { var i = low.search(v[4]); if (i > -1 && i < vpos) { vpos = i; vb = v; } });
+      if (!vb) return;
+      var clean = sent.replace(/except\s+(this card|"[^"]+")/gi, '');
+      var p = { vb: vb, zone: zone, key: vb[0] + '|' + zone, refs: [],
+        wantST: /spell\/trap|spell or trap/i.test(clean), wantSpell: /\bspell\b/i.test(clean),
+        wantTrap: /\btrap\b/i.test(clean), wantMon: /\bmonsters?\b/i.test(clean),
+        lvM: clean.match(/level (\d+) or (lower|higher)/i) };
+      var re = /(mentions?\s+)?"([^"]+)"/gi, m;
+      while ((m = re.exec(clean))) p.refs.push({ mention: !!m[1], q: m[2].toLowerCase() });
+      out.push(p);
+    });
+    return out;
+  }
+  /* Can the effect described by p legally pick card c (zone, card kind, level)? */
+  function _fetchOk(p, c) {
+    var st = _cIsST(c), ex = _cIsExtra(c);
+    if (p.zone === 'Deck' && ex) return false;          // Extra Deck monsters can't be in the Deck
+    if (p.zone === 'Extra Deck' && !ex) return false;
+    if (p.wantST) { if (!st) return false; }
+    else if (p.wantSpell && !p.wantMon) { if (!/Spell/.test(c.type || '')) return false; }
+    else if (p.wantTrap && !p.wantMon) { if (!/Trap/.test(c.type || '')) return false; }
+    else if (p.wantMon) { if (st) return false; }
+    if (p.lvM && !st) {
+      var lv = c.level != null ? c.level : null;
+      if (lv == null) return false;
+      if (p.lvM[2].toLowerCase() === 'lower' ? lv > +p.lvM[1] : lv < +p.lvM[1]) return false;
+    }
+    return true;
+  }
+  /* Inverted index (built once per DB load): which cards' text names a given card / archetype in a fetch effect */
+  function _fetchInIndex() {
+    if (_connIn && _connInLen === _cardDb.length) return _connIn;
+    var byQ = {}, byMention = {};
+    _cardDb.forEach(function(src) {
+      _fetchParse(src.desc).forEach(function(p) {
+        p.refs.forEach(function(r) {
+          var map = r.mention ? byMention : byQ;
+          (map[r.q] = map[r.q] || []).push({ src: src, p: p });
+        });
+      });
+    });
+    _connIn = { byQ: byQ, byMention: byMention, qKeys: Object.keys(byQ) }; _connInLen = _cardDb.length;
+    return _connIn;
+  }
+
+  /* Returns { sections:[{key,icon,title,sub,groups:[{title,sub,cards}]}], chips:[] }
+     in  = How to get it (what brings this card to you)
+     out = Where it takes you (what this card fetches or leads into)
+     rel = Archetype & related (same archetype, support, name references) */
   function _cardConnections(card) {
     var ix = _connIndexes();
-    var res = { groups: [], chips: [] };
+    var res = { sections: [], chips: [] };
+    var B = { 'in': [], out: [], rel: [] };
     var seen = {}; seen[card.id] = true;
-    var isST = function(c) { return /Spell|Trap/.test(c.type || ''); };
-    var isExtra = function(c) { return /Fusion|Synchro|XYZ|Link/.test(c.type || '') && !isST(c); };
+    var isST = _cIsST, isExtra = _cIsExtra;
     var byNameSort = function(a, b) { return a.name.localeCompare(b.name); };
-    // add(): shared de-dupe across the "relationship" sections; dedupe:false lets the Fetches section overlap them
-    var add = function(title, sub, list, dedupe) {
+    // add(): shared de-dupe across the "rel" sections; dedupe:false lets a section overlap them
+    var add = function(bucket, title, sub, list, dedupe) {
       var out = [];
       list.forEach(function(c) {
         if (c.id === card.id) return;
         if (dedupe !== false) { if (seen[c.id]) return; seen[c.id] = true; }
         out.push(c);
       });
-      if (out.length) res.groups.push({ title: title, sub: sub, cards: out });
+      if (out.length) B[bucket].push({ title: title, sub: sub, cards: out });
     };
     var desc = card.desc || '';
-    var sents = desc.split(/\.\s+|\n/);
+    var nameKey = card.name.toLowerCase();
     var quoted = {};
     (desc.match(/"([^"]+)"/g) || []).forEach(function(q) { quoted[q.slice(1, -1).toLowerCase()] = true; });
     var own = (card.archetype || '').toLowerCase();
@@ -11751,67 +11833,68 @@
       return members;
     };
 
-    /* 1. Fetches: cards this card's Deck / GY effects can add, send or summon */
+    /* OUT. Where it takes you: cards this card's Deck / GY / Extra Deck effects can add, send or summon */
     var fetchGroups = {}, fetchOrder = [];
-    var VERBS = [['special summon','Special Summon','Special Summon'],['fusion summon','Fusion Summon','Fusion Summon'],['add','add','add to your hand'],['send','send','send to the GY'],['set','Set','Set'],['banish','banish','banish'],['return','return','return']];
-    var curFG = null;
-    var pushF = function(c) {
-      if (!c || c.id === card.id || !curFG || curFG.seen[c.id]) return;
-      curFG.seen[c.id] = true; curFG.cards.push(c);
-    };
-    sents.forEach(function(sent) {
-      var low = sent.toLowerCase();
-      if (!/\b(add|send|special summon|set|fusion summon|banish|return)\b/.test(low)) return;
-      var zm = low.match(/from your (deck|gy|extra deck)\b/);
-      if (!zm) return;
-      var zone = zm[1] === 'gy' ? 'GY' : zm[1] === 'deck' ? 'Deck' : 'Extra Deck';
-      // first verb by position in the sentence
-      var vb = null, vpos = 1e9;
-      VERBS.forEach(function(v) { var ix2 = low.search(new RegExp('\\b' + v[0] + '\\b')); if (ix2 > -1 && ix2 < vpos) { vpos = ix2; vb = v; } });
-      if (!vb) return;
-      var gkey = vb[0] + '|' + zone;
-      if (!fetchGroups[gkey]) {
-        fetchGroups[gkey] = { seen: {}, cards: [], title: 'Can ' + vb[1] + ' from ' + zone,
-          sub: 'cards this card’s ' + zone + ' effect can ' + vb[2] };
-        fetchOrder.push(gkey);
+    _fetchParse(desc).forEach(function(p) {
+      var g = fetchGroups[p.key];
+      if (!g) {
+        g = fetchGroups[p.key] = { seen: {}, cards: [], title: 'Can ' + p.vb[1] + ' from ' + p.zone,
+          sub: 'cards this card’s ' + p.zone + ' effect can ' + p.vb[2] };
+        fetchOrder.push(p.key);
       }
-      curFG = fetchGroups[gkey];
-      var clean = sent.replace(/except\s+(this card|"[^"]+")/gi, '');
-      var wantST = /spell\/trap|spell or trap/i.test(clean), wantSpell = /\bspell\b/i.test(clean), wantTrap = /\btrap\b/i.test(clean), wantMon = /\bmonsters?\b/i.test(clean);
-      var lvM = clean.match(/level (\d+) or (lower|higher)/i);
-      var ok = function(c) {
-        if (zone === 'Deck' && isExtra(c)) return false;        // Extra Deck monsters can't be in the Deck
-        if (zone === 'Extra Deck' && !isExtra(c)) return false;
-        if (wantST) { if (!isST(c)) return false; }
-        else if (wantSpell && !wantMon) { if (!/Spell/.test(c.type || '')) return false; }
-        else if (wantTrap && !wantMon) { if (!/Trap/.test(c.type || '')) return false; }
-        else if (wantMon) { if (isST(c)) return false; }
-        if (lvM && !isST(c)) {
-          var lv = c.level != null ? c.level : null;
-          if (lv == null) return false;
-          if (lvM[2].toLowerCase() === 'lower' ? lv > +lvM[1] : lv < +lvM[1]) return false;
-        }
-        return true;
-      };
-      var re = /(mentions?\s+)?"([^"]+)"/gi, m;
-      while ((m = re.exec(clean))) {
-        var q = m[2].toLowerCase();
-        if (m[1]) {   // "monster that mentions "X"" → cards whose text names X
-          var needle = '"' + q + '"';
-          for (var k = 0; k < _cardDb.length && curFG.cards.length < 120; k++) {
+      var ok = function(c) { return _fetchOk(p, c); };
+      var push = function(c) { if (!c || c.id === card.id || g.seen[c.id]) return; g.seen[c.id] = true; g.cards.push(c); };
+      p.refs.forEach(function(r) {
+        if (r.mention) {   // "monster that mentions "X"" → cards whose text names X
+          var needle = '"' + r.q + '"';
+          for (var k = 0; k < _cardDb.length && g.cards.length < 120; k++) {
             var cc = _cardDb[k];
-            if (cc.desc && cc.desc.toLowerCase().indexOf(needle) !== -1 && ok(cc)) pushF(cc);
+            if (cc.desc && cc.desc.toLowerCase().indexOf(needle) !== -1 && ok(cc)) push(cc);
           }
-        } else if (ix.byName[q]) pushF(ix.byName[q]);
-        else if (ix.arch[q]) archMembers(q).filter(ok).forEach(pushF);
-      }
+        } else if (ix.byName[r.q]) push(ix.byName[r.q]);
+        else if (ix.arch[r.q]) archMembers(r.q).filter(ok).forEach(push);
+      });
     });
     fetchOrder.forEach(function(k) {
       var g = fetchGroups[k];
-      if (g.cards.length) res.groups.push({ title: g.title, sub: g.sub, cards: g.cards.sort(byNameSort).slice(0, 80) });
+      if (g.cards.length) B.out.push({ title: g.title, sub: g.sub, cards: g.cards.sort(byNameSort).slice(0, 80) });
     });
+    // Extra Deck monsters that use this card as material (their first text line is the material list)
+    var nm = '"' + nameKey + '"', mentions = [];
+    for (var i2 = 0; i2 < _cardDb.length && mentions.length < 60; i2++) {
+      var c2 = _cardDb[i2];
+      if (c2.desc && c2.desc.toLowerCase().indexOf(nm) !== -1) mentions.push(c2);
+    }
+    var asMat = mentions.filter(function(c) { var l = (c.desc || '').split('\n')[0].toLowerCase(); return isExtra(c) && l.indexOf(nm) !== -1; });
+    add('out', 'Extra Deck monsters that use this as material', 'this card is named in their material requirements', asMat.sort(byNameSort), false);
+    var matSeen = {}; asMat.forEach(function(c){ matSeen[c.id] = true; });
 
-    /* Extra Deck monsters: the first line of the text is the material list */
+    /* IN. How to get it: cards whose Deck / GY / Extra Deck effects can fetch THIS card */
+    var fin = _fetchInIndex(), inGroups = {}, inOrder = [];
+    var addIn = function(e) {
+      if (e.src.id === card.id || !_fetchOk(e.p, card)) return;
+      var g = inGroups[e.p.key];
+      if (!g) { g = inGroups[e.p.key] = { seen: {}, cards: [], p: e.p }; inOrder.push(e.p.key); }
+      if (g.seen[e.src.id]) return;
+      g.seen[e.src.id] = true; g.cards.push(e.src);
+    };
+    (fin.byQ[nameKey] || []).forEach(addIn);                        // names this exact card
+    fin.qKeys.forEach(function(q) {                                  // names an archetype this card belongs to
+      if (ix.byName[q] || !ix.arch[q]) return;                       // a card name wins over an archetype of the same name (as in OUT)
+      if (own === q || (q.length >= 4 && nameKey.indexOf(q) !== -1)) fin.byQ[q].forEach(addIn);
+    });
+    Object.keys(quoted).forEach(function(q) { (fin.byMention[q] || []).forEach(addIn); });   // "monster that mentions "X""
+    var VR = { 'add': 0, 'special summon': 1, 'fusion summon': 2, 'send': 3, 'set': 4, 'banish': 5, 'return': 6 }, ZR = { 'Deck': 0, 'GY': 1, 'Extra Deck': 2 };
+    var PASS = { 'special summon': 'Special Summoned', 'fusion summon': 'Fusion Summoned', 'add': 'added', 'send': 'sent to the GY', 'set': 'Set', 'banish': 'banished', 'return': 'returned' };
+    inOrder.sort(function(x, y) { var a1 = inGroups[x].p, b1 = inGroups[y].p; return (VR[a1.vb[0]] - VR[b1.vb[0]]) || (ZR[a1.zone] - ZR[b1.zone]); });
+    inOrder.forEach(function(k) {
+      var g = inGroups[k], p = g.p, v = p.vb[0], z = p.zone;
+      var title = v === 'add' && z === 'Deck' ? 'Can be searched by'
+                : v === 'add' && z === 'GY' ? 'Can be recovered by'
+                : 'Can be ' + PASS[v] + ' from ' + z + ' by';
+      if (g.cards.length) B['in'].push({ title: title, sub: 'cards with an effect that can ' + p.vb[3].replace('%Z', z), cards: g.cards.sort(byNameSort).slice(0, 80) });
+    });
+    // Extra Deck monsters: the first line of the text is the material list (what you need to summon it)
     if (isExtra(card) && desc.indexOf('\n') > -1) {
       var matLine = desc.split('\n')[0], mats = [], mseen = {};
       var mre = /"([^"]+)"/g, mm;
@@ -11820,19 +11903,18 @@
         var found = ix.byName[mq] ? [ix.byName[mq]] : (ix.arch[mq] ? archMembers(mq).filter(function(c){ return !isST(c) && !isExtra(c); }) : []);
         found.forEach(function(c) { if (!mseen[c.id]) { mseen[c.id] = true; mats.push(c); } });
       }
-      if (mats.length) res.groups.push({ title: 'Can be used as material', sub: 'named in this card’s material requirements', cards: mats.sort(byNameSort).slice(0, 80) });
+      if (mats.length) B['in'].push({ title: 'Summon materials', sub: 'named in this card’s material requirements', cards: mats.sort(byNameSort).slice(0, 80) });
     }
 
     /* chips: monster types named in the text (for links that are by type, not by name) */
     var raceSeen = {};
-    var races = ix.races;
-    races.forEach(function(r) {
+    ix.races.forEach(function(r) {
       var rx = new RegExp('\\b' + r.replace(/[-]/g, '\\-') + '\\b(?:[- ](?:Fusion|Synchro|Xyz|Link|Ritual|Effect))?[- ]monsters?', 'i');
       if (rx.test(desc) && !raceSeen[r]) { raceSeen[r] = true; res.chips.push({ race: r, label: r + ' monsters' }); }
     });
     res.chips = res.chips.slice(0, 4);
 
-    /* 2. Archetype groups (tagged cards + untagged cards whose name carries the archetype) */
+    /* REL. Archetype groups (tagged cards + untagged cards whose name carries the archetype) */
     var themes = [];
     var addTheme = function(key, label) {
       var members = archMembers(key);
@@ -11843,12 +11925,11 @@
     themes.forEach(function(t) {
       var cs = t.cards.slice().sort(byNameSort);
       var sub = t.label.indexOf('(named in text)') > -1 ? 'this card’s text names this archetype' : 'shares this card’s archetype';
-      add(t.label + ' — Spells / Traps', sub, cs.filter(isST));
-      add(t.label + ' — Monsters', sub, cs.filter(function(c){ return !isST(c) && !isExtra(c); }));
-      add(t.label + ' — Extra Deck', sub, cs.filter(isExtra));
+      add('rel', t.label + ' — Spells / Traps', sub, cs.filter(isST));
+      add('rel', t.label + ' — Monsters', sub, cs.filter(function(c){ return !isST(c) && !isExtra(c); }));
+      add('rel', t.label + ' — Extra Deck', sub, cs.filter(isExtra));
     });
-
-    /* 3. Support from other archetypes that name this card's archetype(s) */
+    /* support from other archetypes that name this card's archetype(s) */
     themes.forEach(function(t) {
       var inT = {}; t.cards.forEach(function(c){ inT[c.id] = true; });
       var needle = '"' + t.key + '"', out = [];
@@ -11856,22 +11937,19 @@
         var c = _cardDb[i];
         if (!inT[c.id] && c.desc && c.desc.toLowerCase().indexOf(needle) !== -1) out.push(c);
       }
-      add('Other cards that support “' + t.label.replace(' (named in text)', '') + '”', 'not in the archetype, but their text names it', out.sort(byNameSort));
+      add('rel', 'Other cards that support “' + t.label.replace(' (named in text)', '') + '”', 'not in the archetype, but their text names it', out.sort(byNameSort));
     });
-
-    /* 4/5. Direct name references */
+    /* direct name references */
     var named = [];
     Object.keys(quoted).forEach(function(q) { var c = ix.byName[q]; if (c) named.push(c); });
-    add('Cards this card names', 'exact card names in this card’s text', named.sort(byNameSort));
-    var nm = '"' + card.name.toLowerCase() + '"', mentions = [];
-    for (var i2 = 0; i2 < _cardDb.length && mentions.length < 60; i2++) {
-      var c2 = _cardDb[i2];
-      if (c2.desc && c2.desc.toLowerCase().indexOf(nm) !== -1) mentions.push(c2);
-    }
-    var asMat = mentions.filter(function(c) { var l = (c.desc || '').split('\n')[0].toLowerCase(); return isExtra(c) && l.indexOf(nm) !== -1; });
-    add('Extra Deck monsters that use this as material', 'this card is named in their material requirements', asMat.sort(byNameSort), false);
-    var matSeen = {}; asMat.forEach(function(c){ matSeen[c.id] = true; });
-    add('Cards that name this card', 'their effect text names this exact card', mentions.filter(function(c){ return !matSeen[c.id]; }).sort(byNameSort));
+    add('rel', 'Cards this card names', 'exact card names in this card’s text', named.sort(byNameSort));
+    add('rel', 'Cards that name this card', 'their effect text names this exact card', mentions.filter(function(c){ return !matSeen[c.id]; }).sort(byNameSort));
+
+    res.sections = [
+      { key: 'in',  icon: '🔽', title: 'How to get it',      sub: 'what can search, summon or recover this card', groups: B['in'] },
+      { key: 'out', icon: '🔼', title: 'Where it takes you', sub: 'what this card can fetch or lead into', groups: B.out },
+      { key: 'rel', icon: '📚', title: 'Archetype & related', sub: 'same archetype, support and name references', groups: B.rel }
+    ];
     return res;
   }
 
@@ -11904,30 +11982,43 @@
     var panel = document.getElementById('cdetailConn'), card = _currentDetailCard;
     if (!panel || !card) return;
     if (!_cardDbReady || !_cardDb) { panel.innerHTML = '<div class="conn-empty">Card database is still loading — try again in a moment.</div>'; return; }
-    var conn = _cardConnections(card), groups = conn.groups;
+    var conn = _cardConnections(card);
     var html = '<div class="conn-head"><span>🔗 CONNECTIONS</span><label><input type="checkbox" ' + (_connLegalOnly ? 'checked' : '') + ' onchange="_connLegalOnly=this.checked;_renderCardConnections()"> Hide Forbidden</label></div>';
     var shown = 0;
     if (conn.chips.length) {
       html += '<div class="conn-chips"><span class="conn-chips-label">Linked by type — search all:</span>'
         + conn.chips.map(function(ch) { return '<button class="conn-chip" data-race="' + _escHtml(ch.race) + '">🔎 ' + _escHtml(ch.label) + '</button>'; }).join('') + '</div>';
     }
-    groups.forEach(function(g) {
-      var cards = _connLegalOnly ? g.cards.filter(function(c){ return c.banlist !== 'Forbidden'; }) : g.cards;
-      if (!cards.length) return;
-      shown += cards.length;
-      html += '<div class="conn-group"><div class="conn-group-title">' + _escHtml(g.title) + ' <small>· ' + cards.length + '</small></div>'
-        + (g.sub ? '<div class="conn-group-sub">' + _escHtml(g.sub) + '</div>' : '') + '<div class="conn-tiles">';
-      cards.slice(0, 60).forEach(function(c) {
-        var img = c.card_images && c.card_images[0] ? c.card_images[0].id : c.id;
-        var inDeck = _deckCountFor(c.id);
-        html += '<div class="conn-tile" data-id="' + c.id + '" title="' + _escHtml(c.name) + '">'
-          + '<img loading="lazy" src="https://images.ygoprodeck.com/images/cards_small/' + img + '.jpg" alt="" onerror="this.style.opacity=0.15">'
-          + (inDeck ? '<span class="conn-badge">×' + inDeck + '</span>' : '')
-          + (c.banlist === 'Forbidden' ? '<span class="conn-ban">BAN</span>' : c.banlist === 'Limited' ? '<span class="conn-ban l">1</span>' : c.banlist === 'Semi-Limited' ? '<span class="conn-ban l">2</span>' : '')
-          + '<button class="conn-add" title="Add to deck" data-add="' + c.id + '">+</button>'
-          + '<div class="conn-name">' + _escHtml(c.name) + '</div></div>';
+    var visible = function(g) { return _connLegalOnly ? g.cards.filter(function(c){ return c.banlist !== 'Forbidden'; }) : g.cards; };
+    var secs = conn.sections.map(function(sec) {
+      var gs = sec.groups.map(function(g) { return { g: g, cards: visible(g) }; }).filter(function(x) { return x.cards.length; });
+      var n = 0; gs.forEach(function(x) { n += x.cards.length; });
+      return { sec: sec, gs: gs, n: n };
+    });
+    var flowEmpty = !secs[0].n && !secs[1].n;   // nothing in the flow sections: open the archetype one so the panel isn't blank
+    secs.forEach(function(x) {
+      if (!x.n) return;
+      shown += x.n;
+      var isOpen = _connOpen[x.sec.key] || (x.sec.key === 'rel' && flowEmpty);
+      html += '<details class="conn-sec" data-sec="' + x.sec.key + '"' + (isOpen ? ' open' : '') + ' ontoggle="_connOpen[this.dataset.sec]=this.open">'
+        + '<summary><span>' + x.sec.icon + ' ' + _escHtml(x.sec.title).toUpperCase() + ' <small>· ' + x.n + '</small></span><em>' + _escHtml(x.sec.sub) + '</em></summary><div class="conn-sec-body">';
+      x.gs.forEach(function(y) {
+        var g = y.g, cards = y.cards;
+        html += '<div class="conn-group"><div class="conn-group-title">' + _escHtml(g.title) + ' <small>· ' + cards.length + '</small></div>'
+          + (g.sub ? '<div class="conn-group-sub">' + _escHtml(g.sub) + '</div>' : '') + '<div class="conn-tiles">';
+        cards.slice(0, 60).forEach(function(c) {
+          var img = c.card_images && c.card_images[0] ? c.card_images[0].id : c.id;
+          var inDeck = _deckCountFor(c.id);
+          html += '<div class="conn-tile" data-id="' + c.id + '" title="' + _escHtml(c.name) + '">'
+            + '<img loading="lazy" src="https://images.ygoprodeck.com/images/cards_small/' + img + '.jpg" alt="" onerror="this.style.opacity=0.15">'
+            + (inDeck ? '<span class="conn-badge">×' + inDeck + '</span>' : '')
+            + (c.banlist === 'Forbidden' ? '<span class="conn-ban">BAN</span>' : c.banlist === 'Limited' ? '<span class="conn-ban l">1</span>' : c.banlist === 'Semi-Limited' ? '<span class="conn-ban l">2</span>' : '')
+            + '<button class="conn-add" title="Add to deck" data-add="' + c.id + '">+</button>'
+            + '<div class="conn-name">' + _escHtml(c.name) + '</div></div>';
+        });
+        html += '</div></div>';
       });
-      html += '</div></div>';
+      html += '</div></details>';
     });
     if (!shown) html += '<div class="conn-empty">No connections found for this card in the card database.</div>';
     panel.innerHTML = html;
@@ -13731,7 +13822,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 47;
+  var APP_VERSION = 48;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
@@ -15181,7 +15272,7 @@
       <div class="tutorial-slide-icon">🔗</div>
       <div class="tutorial-slide-title">CARD DETAILS &amp; CONNECTIONS</div>
       <div class="tutorial-slide-body">
-        Tap any card for its full details. Press <strong>🔗 Connections</strong> to see related cards, grouped by what the card can actually do, like <em>Can add from Deck</em> or <em>Can Special Summon from GY</em>.<br><br>
+        Tap any card for its full details. Press <strong>🔗 Connections</strong> for three dropdowns: <strong>How to get it</strong> (<em>Can be searched by</em>, <em>Can be Special Summoned from GY by</em>), <strong>Where it takes you</strong> (<em>Can add from Deck</em>) and <strong>Archetype &amp; related</strong>.<br><br>
         Tap a connection to jump to it, then use <strong>Back</strong> to return. <strong>Hide Forbidden</strong> removes banned cards from the list.<br><br>
         <span class="tut-list">Connections are estimated from card text, so treat them as a guide, not a rules check.</span>
       </div>
