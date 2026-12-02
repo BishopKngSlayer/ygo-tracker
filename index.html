@@ -4675,6 +4675,7 @@
         <button class="csearch-deck-toggle" id="csCollToggle" onclick="toggleCollectionView()" style="border-color:rgba(0,200,120,0.3);color:#44ddaa;">📦 Collection <span class="cdeck-toggle-count" id="csCollCount" style="background:rgba(0,200,120,0.2);color:#44ddaa;">0</span></button>
         <span id="cardDbStatus" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);"></span>
         <button id="cardDbRefreshBtn" onclick="cardDbDownload(true)" style="display:none;background:none;border:1px solid rgba(201,162,39,0.3);border-radius:4px;color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:5px 12px;cursor:pointer;" title="Re-download card database">&#x21BB; Refresh DB</button>
+        <button id="cardDbExportBtn" onclick="cardDbExportAll()" style="display:none;background:none;border:1px solid rgba(201,162,39,0.3);border-radius:4px;color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:5px 12px;cursor:pointer;" title="Download every card (name, type, attribute, level, ATK/DEF, text) as a .txt file">&#x2B07; Export All</button>
         <button class="csearch-deck-toggle" id="csDeckToggle" onclick="toggleDeckBuilder()">&#x1F4CB; Deck Builder <span class="cdeck-toggle-count" id="csDeckCount">0</span></button>
         <button class="csearch-close" onclick="closeCardSearch()">&#x2715;</button>
       </div>
@@ -4921,6 +4922,7 @@
       <button class="forge-hbtn gold" onclick="forgeSave()">&#x1F4BE; Save</button>
       <button class="forge-hbtn" onclick="forgeExportText()">&#x1F4CB; Text</button>
       <button class="forge-hbtn" onclick="forgeExportYDK()">&#x2B07; YDK</button>
+      <button class="forge-hbtn" onclick="forgeExportDetails()" title="Download full card details for this deck as .txt">&#x1F4C4; Details</button>
       <button class="forge-hbtn close" onclick="closeForge()">&#x2715; Close</button>
     </div>
   </div>
@@ -11181,12 +11183,78 @@
     });
   }
 
+  // ── Card detail text export (whole database, or the deck open in the Forge) ──
+  function _cardToText(c, copies) {
+    var L = [];
+    var t = c.type || '', isST = /Spell|Trap/.test(t), isLink = /Link/.test(t), isXyz = /XYZ|Xyz/.test(t);
+    L.push('NAME: ' + c.name);
+    if (copies != null) L.push('COPIES IN DECK: ' + copies);
+    L.push('ID: ' + c.id);
+    L.push('TYPE: ' + t);
+    if (c.attribute) L.push('ATTRIBUTE: ' + c.attribute);
+    if (c.race) L.push((isST ? 'SUBTYPE: ' : 'RACE: ') + c.race);
+    if (!isST) {
+      if (isLink) { if (c.linkval != null) L.push('LINK RATING: ' + c.linkval); }
+      else if (isXyz) { if (c.rank != null) L.push('RANK: ' + c.rank); }
+      else if (c.level != null) L.push('LEVEL: ' + c.level);
+      if (c.scale != null) L.push('PENDULUM SCALE: ' + c.scale);
+      if (c.atk != null) L.push('ATK: ' + (c.atk === -1 ? '?' : c.atk));
+      if (c.def != null && !isLink) L.push('DEF: ' + (c.def === -1 ? '?' : c.def));
+    }
+    if (c.archetype) L.push('ARCHETYPE: ' + c.archetype);
+    L.push('BANLIST (TCG): ' + (c.banlist || 'Unlimited'));
+    if (c.genesys) L.push('GENESYS POINTS: ' + c.genesys);
+    L.push('TEXT: ' + String(c.desc || '').replace(/\r/g, '').replace(/\n/g, '\n  '));
+    return L.join('\n');
+  }
+  function _downloadTextFile(filename, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+  }
+  function _fileDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var _CARD_TXT_SEP = '\n----------------------------------------\n';
+  function cardDbExportAll() {
+    if (!_cardDbReady || !_cardDb || !_cardDb.length) { showToast('Card database is still loading', 'warn', 2500); return; }
+    var cards = _cardDb.slice().sort(function(a, b) { return a.name.localeCompare(b.name); });
+    var head = 'Y.U.G.I.O.H. CARD LIST\nExported: ' + _fileDate() + '\nCards: ' + cards.length
+      + '\nSource: YGOPRODeck card data cached in the app. Banlist = TCG status from the same data (verify against Konami\'s official list).\n';
+    _downloadTextFile('yugioh-cards-' + _fileDate() + '.txt', head + _CARD_TXT_SEP + cards.map(function(c) { return _cardToText(c); }).join(_CARD_TXT_SEP) + '\n');
+    showToast('⬇ Exported ' + cards.length.toLocaleString() + ' cards', 'ok', 2500);
+  }
+  function forgeExportDetails() {
+    var name = ((document.getElementById('forgeNameInput') || {}).value || 'Deck').trim() || 'Deck';
+    var secs = [['MAIN DECK', 'main'], ['EXTRA DECK', 'extra'], ['SIDE DECK', 'side']], parts = [], total = 0, missing = [];
+    secs.forEach(function(sc) {
+      var list = _deckList[sc[1]];
+      if (!list.length) return;
+      parts.push('##### ' + sc[0] + ' (' + _deckTotalCount(sc[1]) + ' cards, ' + list.length + ' unique) #####');
+      list.forEach(function(e) {
+        var rec = _deckCardRecord(e.id);
+        if (!rec) { rec = e; missing.push(e.name); }   // DB not loaded: fall back to what the deck entry stored
+        parts.push(_cardToText(rec, e.count));
+        total++;
+      });
+    });
+    if (!total) { showToast('The deck is empty', 'warn', 2000); return; }
+    var head = 'Y.U.G.I.O.H. DECK CARD DETAILS: ' + name + '\nExported: ' + _fileDate() + '\nUnique cards: ' + total
+      + '\nSource: YGOPRODeck card data cached in the app. Banlist = TCG status from the same data (verify against Konami\'s official list).'
+      + (missing.length ? '\nNOTE: card database not loaded, so these entries have partial data (no card text): ' + missing.join(', ') : '') + '\n';
+    var safe = name.replace(/[^a-zA-Z0-9_\-]/g, '_') || 'deck';
+    _downloadTextFile(safe + '-card-details-' + _fileDate() + '.txt', head + _CARD_TXT_SEP + parts.join(_CARD_TXT_SEP) + '\n');
+    showToast('⬇ Exported ' + total + ' cards', 'ok', 2500);
+  }
+
   // ── DB status indicator ─────────────────────────────────────
   function _setCardDbStatus(msg, color) {
     var el = document.getElementById('cardDbStatus');
     var rb = document.getElementById('cardDbRefreshBtn');
     if (el) { el.textContent = msg; el.style.color = color || 'var(--dim)'; }
     if (rb) rb.style.display = (_cardDbReady) ? 'inline-block' : 'none';
+    var eb = document.getElementById('cardDbExportBtn');
+    if (eb) eb.style.display = (_cardDbReady) ? 'inline-block' : 'none';
   }
 
   // ── Boot: try loading from IDB cache on startup ─────────────
@@ -13822,7 +13890,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 48;
+  var APP_VERSION = 49;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
