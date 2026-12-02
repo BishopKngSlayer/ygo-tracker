@@ -3308,6 +3308,11 @@
   .forge-cat-card-remove:hover { color:#ff8888; }
   .forge-ds-note { font-family:'Cinzel',serif; font-size:10px; letter-spacing:.5px; color:var(--dim); line-height:1.6; margin-top:8px; }
   .forge-ds-note.fine { font-size:8px; opacity:.6; }
+  .cdeck-ban-warn { margin:6px 6px 8px; padding:7px 9px; border:1px solid rgba(255,100,100,.45); background:rgba(255,80,80,.08); border-radius:6px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:.5px; line-height:1.6; color:#ffaaaa; }
+  .cdeck-ban-warn b { display:block; color:#ff8080; margin-bottom:2px; }
+  .forge-warn-card { border-color:rgba(255,100,100,.5) !important; background:rgba(255,80,80,.07) !important; }
+  .forge-warn-row { display:flex; justify-content:space-between; gap:8px; font-family:'Cinzel',serif; font-size:10px; color:#ffaaaa; padding:3px 0; border-top:1px solid rgba(255,100,100,.12); }
+  .forge-warn-row span:last-child { color:#ff8080; text-align:right; }
   .forge-no-sel { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:rgba(255,255,255,0.15); text-align:center; padding:16px 0; line-height:2.2; }
 
   /* Category assign popup */
@@ -11126,6 +11131,7 @@
         }
         _cardDb      = stored.cards;
         _cardDbReady = true;
+        setTimeout(_deckOnDbReady, 0);
         var d = stored.date ? new Date(stored.date).toLocaleDateString() : '?';
         _setCardDbStatus('📦 ' + _cardDb.length.toLocaleString() + ' CARDS  ·  ' + d, '#88cc88');
         _cardDbCheckForUpdate(stored);   // keep ban list / Genesys points current
@@ -11201,6 +11207,7 @@
         });
 
         _cardDbReady = true;
+        setTimeout(_deckOnDbReady, 0);
         var d = new Date().toLocaleDateString();
         _setCardDbStatus('📦 ' + _cardDb.length.toLocaleString() + ' CARDS  ·  ' + d, '#88cc88');
 
@@ -11643,6 +11650,49 @@
     return { draw:draw, search:search, known:true };
   }
 
+
+  /* Re-read each deck entry's TCG banlist status from the current card DB (saved decks keep the status from when
+     the card was added, which goes stale after a banlist update). Returns true if anything changed. */
+  function _deckRefreshBanlist() {
+    if (!_cardDbReady || !_cardDb || !_cardDb.length) return false;
+    var changed = false;
+    ['main','extra','side'].forEach(function(sec) {
+      _deckList[sec].forEach(function(e) {
+        var c = _deckCardRecord(e.id);
+        if (!c) return;
+        var ban = c.banlist || '';
+        if ((e.banlist || '') !== ban) { e.banlist = ban; changed = true; }
+      });
+    });
+    return changed;
+  }
+  /* Cards whose total copies (main+extra+side) exceed the current banlist limit */
+  function _deckViolations() {
+    var seen = {}, out = [];
+    ['main','extra','side'].forEach(function(sec) {
+      _deckList[sec].forEach(function(e) {
+        if (seen[e.id]) return;
+        seen[e.id] = true;
+        var have = _deckCountFor(e.id), max = _deckMaxCopies(e);
+        if (have > max) out.push({ id: e.id, name: e.name, have: have, max: max, status: e.banlist || '' });
+      });
+    });
+    return out;
+  }
+  function _deckViolationIds() {
+    var m = {}; _deckViolations().forEach(function(v){ m[v.id] = v; }); return m;
+  }
+  function _deckViolationText(v) {
+    return v.max === 0 ? 'Forbidden — remove all ' + v.have : v.status + ' — limit ' + v.max + ', you have ' + v.have;
+  }
+  /* Called whenever the card DB finishes loading or updating */
+  function _deckOnDbReady() {
+    if (!_deckRefreshBanlist() && !_deckViolations().length) return;
+    try { _renderDeckPanel(); _updateDeckBadges(); } catch(e) {}
+    var fo = document.getElementById('forgeOverlay');
+    if (fo && fo.classList.contains('open')) { try { forgeUpdateCounts(); forgeRenderDeck(); forgeRenderRight(); } catch(e) {} }
+  }
+
   function addToDeck(card) {
     if (!card) return;
     var sec = _deckSection(card);
@@ -11764,10 +11814,19 @@
   function _renderDeckPanel() {
     var body = document.getElementById('cdeckBody');
     if (!body) return;
+    _deckRefreshBanlist();
     _renderDeckCounts();
     _saveDeckToStorage();
     _renderDeckAnalytics();
     body.innerHTML = '';
+    var _viol = _deckViolations();
+    if (_viol.length) {
+      var warn = document.createElement('div');
+      warn.className = 'cdeck-ban-warn';
+      warn.innerHTML = '<b>⚠ ' + _viol.length + ' card' + (_viol.length===1?'':'s') + ' not legal under the current banlist</b>'
+        + _viol.map(function(v){ return '<div>' + _escHtml(v.name) + ' — ' + _escHtml(_deckViolationText(v)) + '</div>'; }).join('');
+      body.appendChild(warn);
+    }
     if (_deckViewMode === 'grid') {
       _renderDeckGrid(body);
     } else {
@@ -12775,6 +12834,8 @@
       var bc = entry.banlist==='Forbidden'?'#ff7777':entry.banlist==='Limited'?'#ffaa55':entry.banlist==='Semi-Limited'?'#ffdd55':'';
       if (bc) sub.push('<span style="color:'+bc+'">'+entry.banlist+'</span>');
     }
+    var _vm = _deckViolationIds()[entry.id];
+    if (_vm) sub.push('<span style="color:#ff7777;font-weight:600">⚠ ' + _escHtml(_deckViolationText(_vm)) + '</span>');
     var row = document.createElement('div');
     row.className = 'forge-list-item';
     row.innerHTML = '<img class="forge-li-img" src="'+thumb+'" alt="" onerror="this.style.opacity=0.2">'
@@ -12842,6 +12903,7 @@
 
   function _forgeRenderAnalytics(body) {
     body.innerHTML = '';
+    _deckRefreshBanlist();
     var mc=_deckTotalCount('main'), ec=_deckTotalCount('extra'), sc=_deckTotalCount('side');
     var total = mc+ec+sc;
 
@@ -12854,6 +12916,16 @@
       + '<div class="forge-stat-big-item"><div class="forge-stat-big-num" style="color:var(--text)">'+total+'</div><div class="forge-stat-big-label">TOTAL</div></div>'
       + '</div>';
     body.appendChild(sumCard);
+
+    var _fv = _deckViolations();
+    if (_fv.length) {
+      var vCard = _forgeStatCard('⚠ BANLIST WARNINGS');
+      vCard.classList.add('forge-warn-card');
+      _fv.forEach(function(v){
+        vCard.innerHTML += '<div class="forge-warn-row"><span>' + _escHtml(v.name) + '</span><span>' + _escHtml(_deckViolationText(v)) + '</span></div>';
+      });
+      body.appendChild(vCard);
+    }
 
     if (!mc && !ec) {
       body.innerHTML += '<div style="font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.15);text-align:center;padding:24px 0;">Add cards to see analytics</div>';
