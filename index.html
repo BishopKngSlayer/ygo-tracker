@@ -3355,8 +3355,28 @@
     background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.3); color:var(--gold);
   }
   .cdetail-action-btn.deck:hover { background:rgba(201,162,39,0.2); }
+  .cdetail-back { display:none; background:none; border:1px solid rgba(255,255,255,0.15); color:var(--dim); border-radius:6px; padding:5px 12px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; cursor:pointer; margin-bottom:10px; }
+  .cdetail-back.show { display:inline-block; }
+  .cdetail-action-btn.conn { background:rgba(120,220,170,0.1); border:1px solid rgba(120,220,170,0.35); color:#88ddbb; }
+  .cdetail-action-btn.conn.active { background:rgba(120,220,170,0.25); }
+  #cdetailConn { display:none; margin-top:16px; }
+  #cdetailConn.open { display:block; }
+  .conn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
+  .conn-head label { cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .conn-group { margin-bottom:14px; }
+  .conn-group-title { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); margin-bottom:6px; }
+  .conn-group-title small { color:var(--dim); letter-spacing:1px; }
+  .conn-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; }
+  .conn-tile { position:relative; cursor:pointer; border-radius:5px; overflow:hidden; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); aspect-ratio:0.686; }
+  .conn-tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .conn-tile .conn-name { position:absolute; left:0; right:0; bottom:0; padding:12px 3px 3px; font-family:'Cinzel',serif; font-size:8px; line-height:1.15; color:#fff; background:linear-gradient(transparent,rgba(0,0,0,0.88)); text-align:center; }
+  .conn-tile .conn-add { position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:1px solid rgba(201,162,39,0.6); background:rgba(0,0,0,0.75); color:var(--gold); font-size:14px; line-height:1; cursor:pointer; padding:0; }
+  .conn-tile .conn-badge { position:absolute; top:3px; left:3px; font-size:8px; padding:1px 4px; border-radius:3px; background:rgba(0,0,0,0.8); color:#9f9; font-family:'Cinzel',serif; }
+  .conn-tile .conn-ban { position:absolute; top:26px; left:3px; font-size:8px; padding:1px 4px; border-radius:3px; font-family:'Cinzel',serif; background:rgba(220,40,40,0.85); color:#fff; }
+  .conn-tile .conn-ban.l { background:rgba(220,120,20,0.9); }
+  .conn-empty { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; color:var(--dim); padding:8px 0; }
   #cardDetailOverlay {
-    display:none; position:fixed; inset:0; z-index:530;
+    display:none; position:fixed; inset:0; z-index:710;
     background:rgba(0,0,0,0.94); backdrop-filter:blur(16px);
     align-items:center; justify-content:center;
   }
@@ -4856,15 +4876,18 @@
       <img id="cdetailImg" src="" alt="Card art">
     </div>
     <div class="cdetail-info">
+      <button class="cdetail-back" id="cdetailBack" onclick="cardDetailBack()">&#x2190; Back</button>
       <div class="cdetail-name" id="cdetailName"></div>
       <div class="cdetail-type" id="cdetailType"></div>
       <div class="cdetail-ban" id="cdetailBan"></div>
       <div class="cdetail-stats" id="cdetailStats"></div>
       <div class="cdetail-desc" id="cdetailDesc"></div>
       <div class="cdetail-actions">
-        <button class="cdetail-action-btn deck"  onclick="addToDeck(_currentDetailCard); _updateDeckBadges()">➕ Add to Deck</button>
-        <button class="cdetail-action-btn" style="background:rgba(80,120,200,0.1);border:1px solid rgba(80,120,200,0.3);color:#aabbee;" onclick="addToDeckSide(_currentDetailCard); _updateDeckBadges()">🔄 Side Deck</button>
+        <button class="cdetail-action-btn deck"  onclick="_detailAdd(false)">➕ Add to Deck</button>
+        <button class="cdetail-action-btn" style="background:rgba(80,120,200,0.1);border:1px solid rgba(80,120,200,0.3);color:#aabbee;" onclick="_detailAdd(true)">🔄 Side Deck</button>
+        <button class="cdetail-action-btn conn" id="cdetailConnBtn" onclick="toggleCardConnections()">🔗 Connections</button>
       </div>
+      <div id="cdetailConn"></div>
     </div>
   </div>
 </div>
@@ -11450,6 +11473,7 @@
 
   function closeCardDetail() {
     document.getElementById('cardDetailOverlay').classList.remove('open');
+    _detailStack = [];
   }
 
   function cardSearchDebounce() {
@@ -11583,8 +11607,21 @@
 
   var _currentDetailCard = null;
 
-  function openCardDetail(card) {
+  var _detailStack = [];
+  function openCardDetail(card, opts) {
+    opts = opts || {};
+    if (opts.push && _currentDetailCard) _detailStack.push(_currentDetailCard);
+    else if (!opts.keepStack) _detailStack = [];
+    // Deck entries only hold a few fields — upgrade to the full DB record when we have one
+    if (card && _cardDbReady && _deckCardRecord && card.desc === undefined) { var full = _deckCardRecord(card.id); if (full) card = full; }
     _currentDetailCard = card;
+    var backBtn = document.getElementById('cdetailBack');
+    if (backBtn) backBtn.classList.toggle('show', _detailStack.length > 0);
+    var connPanel = document.getElementById('cdetailConn');
+    var connBtn = document.getElementById('cdetailConnBtn');
+    var wantConn = !!opts.connections || (opts.push && connPanel && connPanel.classList.contains('open'));
+    if (connPanel) { connPanel.classList.remove('open'); connPanel.innerHTML = ''; }
+    if (connBtn) connBtn.classList.remove('active');
     var img_id = card.card_images && card.card_images[0] ? card.card_images[0].id : card.id;
     document.getElementById('cdetailImg').src = 'https://images.ygoprodeck.com/images/cards/' + img_id + '.jpg';
     document.getElementById('cdetailName').textContent = card.name;
@@ -11622,6 +11659,129 @@
     document.getElementById('cdetailStats').innerHTML = stats.join('');
     document.getElementById('cdetailDesc').textContent = card.desc || '';
     document.getElementById('cardDetailOverlay').classList.add('open');
+    var wrap = document.querySelector('#cardDetailOverlay .cdetail-wrap'); if (wrap) wrap.scrollTop = 0;
+    if (wantConn) toggleCardConnections(true);
+  }
+
+  function cardDetailBack() {
+    var prev = _detailStack.pop();
+    if (prev) openCardDetail(prev, { keepStack: true, connections: true });
+  }
+
+  /* Add from the detail popup; keeps the Forge in sync when it is open behind it */
+  function _detailAdd(side) {
+    if (!_currentDetailCard) return;
+    if (side) addToDeckSide(_currentDetailCard); else addToDeck(_currentDetailCard);
+    _afterDeckChangeFromPopup();
+  }
+  function _afterDeckChangeFromPopup() {
+    _updateDeckBadges();
+    var fo = document.getElementById('forgeOverlay');
+    if (fo && fo.classList.contains('open')) {
+      try { forgeUpdateCounts(); forgeRenderDeck(); forgeRenderRight(); _forgeUpdateSearchBadges(); } catch(e) {}
+    }
+    var cn = document.getElementById('cdetailConn');
+    if (cn && cn.classList.contains('open')) _renderCardConnections();
+  }
+
+  /* ── Card connections ─────────────────────────────────────────
+     Finds cards related to the open card using the local card DB:
+       • same archetype (split into Spells/Traps, Monsters, Extra Deck)
+       • archetypes named in quotes in this card's text
+       • cards named in quotes in this card's text
+       • cards whose text names this card
+     Text-based, so treat it as a lead list, not a rules check. */
+  var _connLegalOnly = true;
+  var _connIdx = null, _connIdxLen = -1;
+  function _connIndexes() {
+    if (_connIdx && _connIdxLen === _cardDb.length) return _connIdx;
+    var byName = {}, arch = {};
+    _cardDb.forEach(function(c) {
+      byName[c.name.toLowerCase()] = c;
+      if (c.archetype) { var k = c.archetype.toLowerCase(); (arch[k] = arch[k] || { name: c.archetype, cards: [] }).cards.push(c); }
+    });
+    _connIdx = { byName: byName, arch: arch }; _connIdxLen = _cardDb.length;
+    return _connIdx;
+  }
+  function _cardConnections(card) {
+    var ix = _connIndexes();
+    var groups = [], seen = {}; seen[card.id] = true;
+    var add = function(title, sub, list) {
+      var out = [];
+      list.forEach(function(c) { if (!seen[c.id]) { seen[c.id] = true; out.push(c); } });
+      if (out.length) groups.push({ title: title, sub: sub, cards: out });
+    };
+    var desc = card.desc || '';
+    var quoted = {}; (desc.match(/"([^"]+)"/g) || []).forEach(function(q) { quoted[q.slice(1, -1).toLowerCase()] = true; });
+    // themes: own archetype + quoted archetype names in text
+    var themes = [];
+    var own = (card.archetype || '').toLowerCase();
+    if (own && ix.arch[own]) themes.push(ix.arch[own]);
+    Object.keys(quoted).forEach(function(q) { if (q !== own && ix.arch[q] && quoted[q]) themes.push(ix.arch[q]); });
+    var isST = function(c) { return /Spell|Trap/.test(c.type || ''); };
+    var isExtra = function(c) { return /Fusion|Synchro|XYZ|Link/.test(c.type || '') && !isST(c); };
+    var byName = function(a, b) { return a.name.localeCompare(b.name); };
+    themes.forEach(function(t) {
+      var label = t.name + (t.name.toLowerCase() === own ? '' : ' (named in text)');
+      var cs = t.cards.slice().sort(byName);
+      add(label + ' — Spells / Traps', 'same archetype', cs.filter(isST));
+      add(label + ' — Monsters', 'same archetype', cs.filter(function(c){ return !isST(c) && !isExtra(c); }));
+      add(label + ' — Extra Deck', 'same archetype', cs.filter(isExtra));
+    });
+    var named = [];
+    Object.keys(quoted).forEach(function(q) { var c = ix.byName[q]; if (c) named.push(c); });
+    add('Named in this card’s text', 'cards it references', named.sort(byName));
+    var nm = '"' + card.name.toLowerCase() + '"', mentions = [];
+    for (var i = 0; i < _cardDb.length && mentions.length < 60; i++) {
+      var c = _cardDb[i];
+      if (c.desc && c.desc.toLowerCase().indexOf(nm) !== -1) mentions.push(c);
+    }
+    add('Cards that mention this card', 'name appears in their text', mentions.sort(byName));
+    return groups;
+  }
+  function toggleCardConnections(forceOpen) {
+    var panel = document.getElementById('cdetailConn'), btn = document.getElementById('cdetailConnBtn');
+    if (!panel) return;
+    var open = forceOpen === true ? true : !panel.classList.contains('open');
+    panel.classList.toggle('open', open);
+    if (btn) btn.classList.toggle('active', open);
+    if (open) _renderCardConnections();
+  }
+  function _renderCardConnections() {
+    var panel = document.getElementById('cdetailConn'), card = _currentDetailCard;
+    if (!panel || !card) return;
+    if (!_cardDbReady || !_cardDb) { panel.innerHTML = '<div class="conn-empty">Card database is still loading — try again in a moment.</div>'; return; }
+    var groups = _cardConnections(card);
+    var html = '<div class="conn-head"><span>🔗 CONNECTIONS</span><label><input type="checkbox" ' + (_connLegalOnly ? 'checked' : '') + ' onchange="_connLegalOnly=this.checked;_renderCardConnections()"> Hide Forbidden</label></div>';
+    var shown = 0;
+    groups.forEach(function(g) {
+      var cards = _connLegalOnly ? g.cards.filter(function(c){ return c.banlist !== 'Forbidden'; }) : g.cards;
+      if (!cards.length) return;
+      shown += cards.length;
+      html += '<div class="conn-group"><div class="conn-group-title">' + _escHtml(g.title) + ' <small>· ' + cards.length + '</small></div><div class="conn-tiles">';
+      cards.slice(0, 60).forEach(function(c) {
+        var img = c.card_images && c.card_images[0] ? c.card_images[0].id : c.id;
+        var inDeck = _deckCountFor(c.id);
+        html += '<div class="conn-tile" data-id="' + c.id + '" title="' + _escHtml(c.name) + '">'
+          + '<img loading="lazy" src="https://images.ygoprodeck.com/images/cards_small/' + img + '.jpg" alt="" onerror="this.style.opacity=0.15">'
+          + (inDeck ? '<span class="conn-badge">×' + inDeck + '</span>' : '')
+          + (c.banlist === 'Forbidden' ? '<span class="conn-ban">BAN</span>' : c.banlist === 'Limited' ? '<span class="conn-ban l">1</span>' : c.banlist === 'Semi-Limited' ? '<span class="conn-ban l">2</span>' : '')
+          + '<button class="conn-add" title="Add to deck" data-add="' + c.id + '">+</button>'
+          + '<div class="conn-name">' + _escHtml(c.name) + '</div></div>';
+      });
+      html += '</div></div>';
+    });
+    if (!shown) html += '<div class="conn-empty">No connections found for this card in the card database.</div>';
+    panel.innerHTML = html;
+    panel.onclick = function(e) {
+      var addBtn = e.target.closest('[data-add]');
+      var tile = e.target.closest('.conn-tile');
+      if (!tile) return;
+      var c = _deckCardRecord(parseInt(tile.getAttribute('data-id')));
+      if (!c) return;
+      if (addBtn) { e.stopPropagation(); addToDeck(c); _afterDeckChangeFromPopup(); return; }
+      openCardDetail(c, { push: true });
+    };
   }
 
   // ── Kick off DB init on page load ───────────────────────────
@@ -12903,6 +13063,7 @@
       + (catBadges ? '<div class="forge-li-cats">'+catBadges+'</div>' : '')
       + '</div>'
       + '<div class="forge-li-controls">'
+      + '<button class="forge-li-cat-btn" onclick="forgeShowConnections('+entry.id+')" title="Card connections">🔗</button>'
       + '<button class="forge-li-cat-btn" onclick="forgeCatPopupOpen('+entry.id+',event)" title="Assign category">🏷</button>'
       + '<button class="forge-li-btn" onclick="forgeAdjust('+entry.id+',\''+_forgeTab+'\',-1)">−</button>'
       + '<span class="forge-li-count">×'+entry.count+'</span>'
@@ -12914,6 +13075,12 @@
       openCardDetail(card || e);
     }; })(entry);
     return row;
+  }
+
+  function forgeShowConnections(cardId) {
+    var card = _deckCardRecord(cardId);
+    if (!card) { var e = ['main','extra','side'].reduce(function(f, sec){ return f || _deckList[sec].find(function(x){ return x.id === cardId; }); }, null); card = e; }
+    if (card) openCardDetail(card, { connections: true });
   }
 
   function forgeAdjust(cardId, sec, delta) {
