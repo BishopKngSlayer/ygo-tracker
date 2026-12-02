@@ -3955,10 +3955,9 @@
   <div class="radial-item" data-accent="gold" onclick="toggleRadialMenu();openForge()"><span class="ri-icon">⚒️</span><span class="ri-label">Forge</span></div>
   <div class="radial-item" id="radialVoiceBtn" onclick="toggleVoice();toggleRadialMenu()"><span class="ri-icon">🎤</span><span class="ri-label">Voice</span></div>
   <div class="radial-item" data-accent="gold" onclick="openTutorial();toggleRadialMenu()"><span class="ri-icon">📖</span><span class="ri-label">Guide</span></div>
-  <div class="radial-item" data-accent="green" onclick="openPartners();toggleRadialMenu()"><span class="ri-icon">🤝</span><span class="ri-label">Partners</span></div>
+  <div class="radial-item" data-accent="green" onclick="openPartners();toggleRadialMenu()"><span class="ri-icon">🤝</span><span class="ri-label">Join Us</span></div>
   <div class="radial-item" id="radialViewBtn" onclick="cycleViewMode();toggleRadialMenu()"><span class="ri-icon">🖥️</span><span class="ri-label">View: PC</span></div>
   <div class="radial-item" data-accent="gold" onclick="openLadder();toggleRadialMenu()"><span class="ri-icon">🏆</span><span class="ri-label">Ladder</span></div>
-  <div class="radial-item" data-accent="discord" onclick="window.open(DISCORD_INVITE,'_blank','noopener');toggleRadialMenu()"><span class="ri-icon">💬</span><span class="ri-label">Discord</span></div>
 </div>
 <button class="radial-fab" id="radialFab" onclick="toggleRadialMenu()" title="Menu">
   <span class="radial-fab-icon">✦</span>
@@ -15204,8 +15203,17 @@
 <div id="partnerModal" onclick="if(event.target===this)closePartners()">
   <div class="partner-wrap">
     <div class="partner-header">
-      <span class="partner-title">🤝 Partners</span>
+      <span class="partner-title">🤝 Join Us</span>
       <button class="partner-close" onclick="closePartners()">✕</button>
+    </div>
+
+    <div class="partner-card">
+      <div class="partner-badge" style="background:linear-gradient(135deg,#8c9bff,#5865f2);color:#fff;">Community</div>
+      <div class="partner-name">Y.U.G.I.O.H. Discord</div>
+      <div class="partner-tagline">Join the server for duel results, the wager ladder and deck talk with other duelists.</div>
+      <a class="partner-cta" href="" onclick="window.open(DISCORD_INVITE,'_blank','noopener');return false;" style="background:linear-gradient(135deg,#7b88ff,#5865f2);color:#fff;box-shadow:0 2px 12px rgba(88,101,242,0.3);">
+        Join the Discord →
+      </a>
     </div>
 
     <div class="partner-card">
