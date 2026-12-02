@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T18:35:42.050Z",
+  "updated": "2026-12-02T19:01:00.425Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -157,6 +157,17 @@
     },
     {
       "rank": null,
+      "name": "MikeEst95",
+      "rating": 1524,
+      "points": 120,
+      "wins": 2,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
       "name": "Mizter",
       "rating": 1501,
       "points": 110,
@@ -209,28 +220,6 @@
       "tier": null,
       "ranked": false,
       "linked": true
-    },
-    {
-      "rank": null,
-      "name": "Mik3_est95",
-      "rating": 1512,
-      "points": 110,
-      "wins": 1,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "MikeEst95",
-      "rating": 1512,
-      "points": 110,
-      "wins": 1,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
     },
     {
       "rank": null,
