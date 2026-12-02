@@ -12136,6 +12136,35 @@
       levelHtml += '</div>';
     }
 
+    // Archetype + draw/search (compact)
+    _deckBackfill();
+    var miniArch = {}, miniArchTot = 0, miniDraw = 0, miniSearch = 0, miniBoth = 0;
+    _deckList.main.concat(_deckList.extra).forEach(function(e){
+      miniArchTot += e.count;
+      if (e.archetype) miniArch[e.archetype] = (miniArch[e.archetype]||0) + e.count;
+    });
+    _deckList.main.forEach(function(e){
+      var k = _deckEffectKinds(e);
+      if (k.draw && k.search) miniBoth += e.count; else if (k.draw) miniDraw += e.count; else if (k.search) miniSearch += e.count;
+    });
+    var extraHtml = '';
+    var aKeys = Object.keys(miniArch).sort(function(a,b){return miniArch[b]-miniArch[a];}).slice(0,4);
+    if (aKeys.length) {
+      extraHtml += '<div class="cdeck-chart-label" style="margin-top:10px;">Archetype</div>';
+      aKeys.forEach(function(k){
+        extraHtml += '<div class="cdeck-bar-row"><div class="cdeck-bar-label" style="font-size:8px;" title="' + _escHtml(k) + '">' + _escHtml(k) + '</div>'
+          + '<div class="cdeck-bar-track"><div class="cdeck-bar-fill" style="width:' + Math.round(miniArch[k]/miniArchTot*100) + '%;background:#9a88ff;"></div></div>'
+          + '<div class="cdeck-bar-val">' + miniArch[k] + '</div></div>';
+      });
+    }
+    if (miniDraw + miniSearch + miniBoth) {
+      extraHtml += '<div class="cdeck-chart-label" style="margin-top:10px;">Draw / Search (est.)</div>'
+        + '<div style="font-family:\'Cinzel\',serif;font-size:8px;letter-spacing:1px;line-height:2;">'
+        + '<span style="color:#66ccff;">⬤ ' + miniDraw + ' Draw</span> &nbsp;'
+        + '<span style="color:#66dd99;">⬤ ' + miniSearch + ' Search</span> &nbsp;'
+        + '<span style="color:#ffcc55;">⬤ ' + miniBoth + ' Both</span></div>';
+    }
+
     // Banlist summary
     var banned = 0, limited = 0, semi = 0;
     ['main','extra','side'].forEach(function(sec) {
@@ -12157,7 +12186,7 @@
 
     panel.innerHTML = '<div class="cdeck-analytics">'
       + '<div class="cdeck-chart-label">Card Type Ratio (' + total + ' cards)</div>'
-      + barsHtml + attrHtml + levelHtml + banHtml
+      + barsHtml + attrHtml + extraHtml + levelHtml + banHtml
       + '</div>';
   }
 
