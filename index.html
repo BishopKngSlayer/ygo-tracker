@@ -4751,6 +4751,18 @@
               </select>
             </div>
             <div class="csearch-filter-group">
+              <div class="csearch-filter-label">Field Removal (card text)</div>
+              <select class="csearch-filter-select" id="cf-effect">
+                <option value="">Any</option>
+                <option value="any">Removes monsters (any)</option>
+                <option value="destroy">Destroy</option>
+                <option value="banish">Banish</option>
+                <option value="bounce">Return to hand / Deck</option>
+                <option value="gy">Send to GY</option>
+                <option value="control">Take control</option>
+              </select>
+            </div>
+            <div class="csearch-filter-group">
               <div class="csearch-filter-label">Ban Status (TCG)</div>
               <select class="csearch-filter-select" id="cf-banlist">
                 <option value="">All</option>
@@ -4927,6 +4939,18 @@
               <option>Psychic</option><option>Thunder</option><option>Pyro</option>
               <option>Rock</option><option>Plant</option><option>Insect</option>
               <option>Winged Beast</option><option>Sea Serpent</option>
+            </select>
+          </div>
+          <div>
+            <div class="forge-fg-label">Field Removal</div>
+            <select class="forge-fg-sel" id="fgf-effect">
+              <option value="">Any</option>
+                <option value="any">Removes monsters (any)</option>
+                <option value="destroy">Destroy</option>
+                <option value="banish">Banish</option>
+                <option value="bounce">Return to hand / Deck</option>
+                <option value="gy">Send to GY</option>
+                <option value="control">Take control</option>
             </select>
           </div>
           <div>
@@ -11281,6 +11305,7 @@
         if (f.levelMax != null && lv > f.levelMax) continue;
       }
       if (f.archetype && !(c.archetype||'').toLowerCase().includes(f.archetype) && !(c.name||'').toLowerCase().includes(f.archetype)) continue;
+      if (f.effect && !_cardMatchesEffect(c, f.effect)) continue;
       results.push(c);
     }
     if (q) {
@@ -11300,6 +11325,37 @@
   }
 
   // ── Filter state helpers ─────────────────────────────────────
+  /* Heuristic "removes monsters from the field" classifier based on card text (not a rules engine).
+     A sentence counts when it has a removal verb AND mentions monsters / cards on the field or the opponent's side. */
+  var _EFFECT_KINDS = {
+    destroy: /\bdestroy\b/, banish: /\bbanish\b/,
+    bounce:  /\breturn\b[^.;]*\bto (the |their |its |your )?(owner'?s? |opponent'?s? )?(hand|deck|extra deck)\b/,
+    gy:      /\bsend\b[^.;]*\bto the gy\b/,
+    control: /\b(take|gain) control of\b/
+  };
+  function _cardEffectKinds(c) {
+    if (c._ek) return c._ek;
+    var out = { destroy:false, banish:false, bounce:false, gy:false, control:false, any:false };
+    var d = (c.desc || '').toLowerCase().replace(/\s+/g, ' ');
+    if (d) {
+      d.split(/\.\s/).forEach(function(sent) {
+        if (!/\bmonsters?\b|\bcards?\b/.test(sent)) return;
+        if (!/(opponent controls|your opponent|on the field|the field|that target|face-up)/.test(sent)) return;
+        if (/^(if|when) this card (is|was) (destroyed|banished|sent|returned)/.test(sent)) return;
+        if (/\bin (your opponent'?s?|your|either player'?s?) (gy|graveyard)\b/.test(sent) && !/on the field|the field/.test(sent)) return;
+        Object.keys(_EFFECT_KINDS).forEach(function(k){ if (_EFFECT_KINDS[k].test(sent)) out[k] = true; });
+      });
+      out.any = out.destroy || out.banish || out.bounce || out.gy || out.control;
+    }
+    c._ek = out;
+    return out;
+  }
+  function _cardMatchesEffect(c, kind) {
+    if (!kind) return true;
+    var k = _cardEffectKinds(c);
+    return kind === 'any' ? k.any : !!k[kind];
+  }
+
   function _getCardFilters() {
     var n = function(id) { var v = parseInt((document.getElementById(id)||{}).value); return isNaN(v) ? null : v; };
     var s = function(id) { return ((document.getElementById(id)||{}).value || '').trim(); };
@@ -11314,13 +11370,14 @@
       defMax:    n('cf-def-max'),
       levelMin:  n('cf-level-min'),
       levelMax:  n('cf-level-max'),
-      archetype: s('cf-archetype').toLowerCase()
+      archetype: s('cf-archetype').toLowerCase(),
+      effect:    s('cf-effect')
     };
   }
 
   function _hasActiveFilters() {
     var f = _getCardFilters();
-    return f.type || f.attribute || f.race || f.banlist || f.atkMin != null || f.atkMax != null || f.defMin != null || f.defMax != null || f.levelMin != null || f.levelMax != null || f.archetype;
+    return f.type || f.attribute || f.race || f.banlist || f.atkMin != null || f.atkMax != null || f.defMin != null || f.defMax != null || f.levelMin != null || f.levelMax != null || f.archetype || f.effect;
   }
 
   function toggleCardFilters() {
@@ -11332,7 +11389,7 @@
   }
 
   function clearCardFilters() {
-    ['cf-type','cf-attribute','cf-race','cf-banlist'].forEach(function(id) {
+    ['cf-type','cf-attribute','cf-race','cf-banlist','cf-effect'].forEach(function(id) {
       var el = document.getElementById(id); if (el) el.value = '';
     });
     ['cf-atk-min','cf-atk-max','cf-def-min','cf-def-max','cf-level-min','cf-level-max'].forEach(function(id) {
@@ -12631,7 +12688,7 @@
     if (!_cardDbReady || !_cardDb) { document.getElementById('forgeSearchStatus').textContent = 'DB loading…'; return; }
     var q = (document.getElementById('forgeSearchInput').value || '').trim().toLowerCase();
     var f = _forgeGetFilters();
-    var hasF = q || f.type||f.attr||f.race||f.ban||f.arch||f.lvmin!=null||f.lvmax!=null||f.atkmin!=null||f.atkmax!=null;
+    var hasF = q || f.type||f.attr||f.race||f.ban||f.arch||f.effect||f.lvmin!=null||f.lvmax!=null||f.atkmin!=null||f.atkmax!=null;
     if (!hasF) { document.getElementById('forgeSearchStatus').textContent = ''; document.getElementById('forgeSearchGrid').innerHTML = ''; return; }
     var results = [];
     for (var i = 0; i < _cardDb.length; i++) {
@@ -12647,6 +12704,7 @@
       if (f.lvmax!=null && (lv==null||lv>f.lvmax)) continue;
       if (f.atkmin!=null && (c.atk==null||c.atk<f.atkmin)) continue;
       if (f.atkmax!=null && (c.atk==null||c.atk>f.atkmax)) continue;
+      if (f.effect && !_cardMatchesEffect(c, f.effect)) continue;
       results.push(c);
       if (results.length >= 60) break;
     }
@@ -12663,12 +12721,12 @@
   function _forgeGetFilters() {
     var n=function(id){var v=parseInt((document.getElementById(id)||{}).value);return isNaN(v)?null:v;};
     var s=function(id){return ((document.getElementById(id)||{}).value||'').trim();};
-    return {type:s('fgf-type'),attr:s('fgf-attr'),race:s('fgf-race'),ban:s('fgf-ban'),arch:s('fgf-arch'),
+    return {type:s('fgf-type'),attr:s('fgf-attr'),race:s('fgf-race'),ban:s('fgf-ban'),arch:s('fgf-arch'), effect:s('fgf-effect'),
       lvmin:n('fgf-lvmin'),lvmax:n('fgf-lvmax'),atkmin:n('fgf-atkmin'),atkmax:n('fgf-atkmax')};
   }
 
   function forgeClearFilters() {
-    ['fgf-type','fgf-attr','fgf-race','fgf-ban'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+    ['fgf-type','fgf-attr','fgf-race','fgf-ban','fgf-effect'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
     ['fgf-lvmin','fgf-lvmax','fgf-atkmin','fgf-atkmax'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
     var a=document.getElementById('fgf-arch');if(a)a.value='';
   }
