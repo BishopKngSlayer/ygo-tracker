@@ -3306,6 +3306,8 @@
   .forge-cat-card-name { font-family:'Cinzel',serif; font-size:9px; color:var(--text); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .forge-cat-card-remove { background:none; border:none; color:var(--dim2); cursor:pointer; font-size:10px; transition:color .12s; }
   .forge-cat-card-remove:hover { color:#ff8888; }
+  .forge-ds-note { font-family:'Cinzel',serif; font-size:10px; letter-spacing:.5px; color:var(--dim); line-height:1.6; margin-top:8px; }
+  .forge-ds-note.fine { font-size:8px; opacity:.6; }
   .forge-no-sel { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:rgba(255,255,255,0.15); text-align:center; padding:16px 0; line-height:2.2; }
 
   /* Category assign popup */
@@ -5072,6 +5074,7 @@
 
   // ── HTML escape utility ──
   function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function _escHtml(s) { return escHtml(s == null ? '' : String(s)); }
 
   // ── Timer state ──
   let gameSeconds  = 0;
@@ -11606,6 +11609,40 @@
     return _deckList[section].reduce(function(s, e){ return s + e.count; }, 0);
   }
 
+
+  /* Look up the full card record for a deck entry (for fields not stored on the entry) */
+  var _cardDbIdx = null, _cardDbIdxLen = -1;
+  function _deckCardRecord(id) {
+    if (!_cardDb || !_cardDb.length) return null;
+    if (!_cardDbIdx || _cardDbIdxLen !== _cardDb.length) {
+      _cardDbIdx = {}; _cardDbIdxLen = _cardDb.length;
+      for (var i = 0; i < _cardDb.length; i++) _cardDbIdx[_cardDb[i].id] = _cardDb[i];
+    }
+    return _cardDbIdx[id] || null;
+  }
+  /* Fill race/atk/def/archetype on older saved entries from the card DB */
+  function _deckBackfill() {
+    ['main','extra','side'].forEach(function(sec) {
+      _deckList[sec].forEach(function(e) {
+        if (e.race !== undefined && e.archetype !== undefined && e.atk !== undefined) return;
+        var c = _deckCardRecord(e.id);
+        if (!c) return;
+        e.race = c.race || ''; e.atk = c.atk != null ? c.atk : null;
+        e.def = c.def != null ? c.def : null; e.archetype = c.archetype || '';
+      });
+    });
+  }
+  /* Heuristic: classify a card's effect text as draw / search / both (text-pattern match, not a rules engine) */
+  function _deckEffectKinds(entry) {
+    var c = _deckCardRecord(entry.id);
+    var d = ((c && c.desc) || entry.desc || '').toLowerCase().replace(/\s+/g, ' ');
+    if (!d) return { draw:false, search:false, known:false };
+    var draw = /\bdraw (\d+|a|one|two|three|1|2|3) cards?\b|\bdraw \d+ cards?\b|\byou can draw\b|\bdraw (that many|cards equal)/.test(d) || /\bdraw 1 card\b/.test(d);
+    var search = /add (1|one|2|two|\d+)?\s*[^.;]{0,80}? (from your deck|from your deck to your hand)|add [^.;]{0,100}from your deck to your hand|add [^.;]{0,40}from your deck/.test(d)
+              || /(send|take) [^.;]{0,60}from your deck[^.;]{0,40}to your hand/.test(d);
+    return { draw:draw, search:search, known:true };
+  }
+
   function addToDeck(card) {
     if (!card) return;
     var sec = _deckSection(card);
@@ -11620,7 +11657,7 @@
       existing.count++;
     } else {
       var img_id = card.card_images && card.card_images[0] ? card.card_images[0].id : card.id;
-      _deckList[sec].push({ id: card.id, name: card.name, type: card.type || '', count: 1, banlist: card.banlist || '', img_id: img_id, level: card.level||null, rank: card.rank||null, linkval: card.linkval||null, attribute: card.attribute||'' });
+      _deckList[sec].push({ id: card.id, name: card.name, type: card.type || '', count: 1, banlist: card.banlist || '', img_id: img_id, level: card.level||null, rank: card.rank||null, linkval: card.linkval||null, attribute: card.attribute||'', race: card.race||'', atk: card.atk!=null?card.atk:null, def: card.def!=null?card.def:null, archetype: card.archetype||'' });
     }
     _renderDeckPanel();
     _deckFlash('✔ ' + card.name + ' added');
@@ -11672,7 +11709,7 @@
       existing.count++;
     } else {
       var img_id = card.card_images && card.card_images[0] ? card.card_images[0].id : card.id;
-      _deckList.side.push({ id: card.id, name: card.name, type: card.type || '', count: 1, banlist: card.banlist || '', img_id: img_id, level: card.level||null, rank: card.rank||null, linkval: card.linkval||null, attribute: card.attribute||'' });
+      _deckList.side.push({ id: card.id, name: card.name, type: card.type || '', count: 1, banlist: card.banlist || '', img_id: img_id, level: card.level||null, rank: card.rank||null, linkval: card.linkval||null, attribute: card.attribute||'', race: card.race||'', atk: card.atk!=null?card.atk:null, def: card.def!=null?card.def:null, archetype: card.archetype||'' });
     }
     _renderDeckPanel();
     _deckFlash('✔ ' + card.name + ' → SIDE');
@@ -12082,6 +12119,7 @@
       });
     }
 
+
     // Level curve
     var levelHtml = '';
     var levelKeys = Object.keys(levelMap).map(Number).sort(function(a,b){return a-b;});
@@ -12384,7 +12422,7 @@
         if (existing) { existing.count++; }
         else {
           var img_id = card.card_images && card.card_images[0] ? card.card_images[0].id : card.id;
-          newDeck[sec].push({ id:card.id, name:card.name, type:card.type||'', count:1, banlist:card.banlist||'', img_id:img_id, level:card.level||null, rank:card.rank||null, linkval:card.linkval||null, attribute:card.attribute||'' });
+          newDeck[sec].push({ id:card.id, name:card.name, type:card.type||'', count:1, banlist:card.banlist||'', img_id:img_id, level:card.level||null, rank:card.rank||null, linkval:card.linkval||null, attribute:card.attribute||'', race:card.race||'', atk:card.atk!=null?card.atk:null, def:card.def!=null?card.def:null, archetype:card.archetype||'' });
         }
         added++;
       });
@@ -12407,7 +12445,7 @@
         if (existing) { existing.count++; }
         else {
           var img_id = card.card_images && card.card_images[0] ? card.card_images[0].id : card.id;
-          newDeck[targetSec].push({ id:card.id, name:card.name, type:card.type||'', count:1, banlist:card.banlist||'', img_id:img_id, level:card.level||null, rank:card.rank||null, linkval:card.linkval||null, attribute:card.attribute||'' });
+          newDeck[targetSec].push({ id:card.id, name:card.name, type:card.type||'', count:1, banlist:card.banlist||'', img_id:img_id, level:card.level||null, rank:card.rank||null, linkval:card.linkval||null, attribute:card.attribute||'', race:card.race||'', atk:card.atk!=null?card.atk:null, def:card.def!=null?card.def:null, archetype:card.archetype||'' });
         }
         added++;
       });
@@ -12807,6 +12845,7 @@
     body.appendChild(typeCard);
 
     // Monster types
+    _deckBackfill();
     if (monsters > 0) {
       var raceMap = {};
       _deckList.main.forEach(function(e){
@@ -12832,6 +12871,52 @@
       });
       body.appendChild(attrCard);
     }
+
+    // Archetype
+    _deckBackfill();
+    var archMap = {}, archNone = 0, archTotal = 0;
+    _deckList.main.concat(_deckList.extra).forEach(function(e){
+      archTotal += e.count;
+      if (e.archetype) archMap[e.archetype] = (archMap[e.archetype]||0) + e.count;
+      else archNone += e.count;
+    });
+    var archKeys = Object.keys(archMap).sort(function(a,b){return archMap[b]-archMap[a];});
+    var archCard = _forgeStatCard('ARCHETYPE');
+    if (archKeys.length) {
+      archKeys.slice(0,8).forEach(function(k,i){
+        archCard.innerHTML += _forgeBarRow(k, archMap[k], archTotal, i===0?'#ffcc55':'#9a88ff', true);
+      });
+      if (archKeys.length > 8) archCard.innerHTML += '<div class="forge-no-sel">+' + (archKeys.length-8) + ' more archetypes</div>';
+      if (archNone) archCard.innerHTML += _forgeBarRow('No archetype (generic)', archNone, archTotal, '#778', true);
+    } else {
+      archCard.innerHTML += '<div class="forge-no-sel">' + (_cardDbReady ? 'No archetype data for these cards' : 'Card database still loading…') + '</div>';
+    }
+    body.appendChild(archCard);
+
+    // Draw / search effects (heuristic text match on card descriptions)
+    var dsDraw=0, dsSearch=0, dsBoth=0, dsUnknown=0, dsNames = [];
+    _deckList.main.forEach(function(e){
+      var k = _deckEffectKinds(e);
+      if (!k.known) { dsUnknown += e.count; return; }
+      if (k.draw && k.search) { dsBoth += e.count; dsNames.push(e.name); }
+      else if (k.draw) { dsDraw += e.count; dsNames.push(e.name); }
+      else if (k.search) { dsSearch += e.count; dsNames.push(e.name); }
+    });
+    var dsTotal = dsDraw + dsSearch + dsBoth;
+    var dsCard = _forgeStatCard('DRAW / SEARCH EFFECTS');
+    if (dsUnknown && !dsTotal) {
+      dsCard.innerHTML += '<div class="forge-no-sel">Card database still loading…</div>';
+    } else {
+      dsCard.innerHTML += '<div class="forge-stat-big">'
+        + '<div class="forge-stat-big-item"><div class="forge-stat-big-num" style="color:#66ccff">'+dsDraw+'</div><div class="forge-stat-big-label">DRAW</div></div>'
+        + '<div class="forge-stat-big-item"><div class="forge-stat-big-num" style="color:#66dd99">'+dsSearch+'</div><div class="forge-stat-big-label">SEARCH</div></div>'
+        + '<div class="forge-stat-big-item"><div class="forge-stat-big-num" style="color:#ffcc55">'+dsBoth+'</div><div class="forge-stat-big-label">BOTH</div></div>'
+        + '</div>';
+      dsCard.innerHTML += _forgeBarRow('Draw/search cards', dsTotal, mc, '#66ccff', true);
+      if (dsNames.length) dsCard.innerHTML += '<div class="forge-ds-note">' + dsNames.slice(0,10).map(_escHtml).join(', ') + (dsNames.length>10?' …':'') + '</div>';
+      dsCard.innerHTML += '<div class="forge-ds-note fine">Estimated from card text — verify edge cases.</div>';
+    }
+    body.appendChild(dsCard);
 
     // Level curve
     var levelMap = {};
