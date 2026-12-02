@@ -11751,16 +11751,36 @@
     };
 
     /* 1. Fetches: cards this card's Deck / GY effects can add, send or summon */
-    var fetched = [], fseen = {};
-    var pushF = function(c) { if (c && c.id !== card.id && !fseen[c.id]) { fseen[c.id] = true; fetched.push(c); } };
+    var fetchGroups = {}, fetchOrder = [];
+    var VERBS = [['special summon','Special Summon','Special Summon'],['fusion summon','Fusion Summon','Fusion Summon'],['add','add','add to your hand'],['send','send','send to the GY'],['set','Set','Set'],['banish','banish','banish'],['return','return','return']];
+    var curFG = null;
+    var pushF = function(c) {
+      if (!c || c.id === card.id || !curFG || curFG.seen[c.id]) return;
+      curFG.seen[c.id] = true; curFG.cards.push(c);
+    };
     sents.forEach(function(sent) {
       var low = sent.toLowerCase();
       if (!/\b(add|send|special summon|set|fusion summon|banish|return)\b/.test(low)) return;
-      if (!/from your (deck|gy|extra deck)\b/.test(low)) return;
+      var zm = low.match(/from your (deck|gy|extra deck)\b/);
+      if (!zm) return;
+      var zone = zm[1] === 'gy' ? 'GY' : zm[1] === 'deck' ? 'Deck' : 'Extra Deck';
+      // first verb by position in the sentence
+      var vb = null, vpos = 1e9;
+      VERBS.forEach(function(v) { var ix2 = low.search(new RegExp('\\b' + v[0] + '\\b')); if (ix2 > -1 && ix2 < vpos) { vpos = ix2; vb = v; } });
+      if (!vb) return;
+      var gkey = vb[0] + '|' + zone;
+      if (!fetchGroups[gkey]) {
+        fetchGroups[gkey] = { seen: {}, cards: [], title: 'Can ' + vb[1] + ' from ' + zone,
+          sub: 'cards this card’s ' + zone + ' effect can ' + vb[2] };
+        fetchOrder.push(gkey);
+      }
+      curFG = fetchGroups[gkey];
       var clean = sent.replace(/except\s+(this card|"[^"]+")/gi, '');
       var wantST = /spell\/trap|spell or trap/i.test(clean), wantSpell = /\bspell\b/i.test(clean), wantTrap = /\btrap\b/i.test(clean), wantMon = /\bmonsters?\b/i.test(clean);
       var lvM = clean.match(/level (\d+) or (lower|higher)/i);
       var ok = function(c) {
+        if (zone === 'Deck' && isExtra(c)) return false;        // Extra Deck monsters can't be in the Deck
+        if (zone === 'Extra Deck' && !isExtra(c)) return false;
         if (wantST) { if (!isST(c)) return false; }
         else if (wantSpell && !wantMon) { if (!/Spell/.test(c.type || '')) return false; }
         else if (wantTrap && !wantMon) { if (!/Trap/.test(c.type || '')) return false; }
@@ -11777,7 +11797,7 @@
         var q = m[2].toLowerCase();
         if (m[1]) {   // "monster that mentions "X"" → cards whose text names X
           var needle = '"' + q + '"';
-          for (var k = 0; k < _cardDb.length && fetched.length < 120; k++) {
+          for (var k = 0; k < _cardDb.length && curFG.cards.length < 120; k++) {
             var cc = _cardDb[k];
             if (cc.desc && cc.desc.toLowerCase().indexOf(needle) !== -1 && ok(cc)) pushF(cc);
           }
@@ -11785,7 +11805,22 @@
         else if (ix.arch[q]) archMembers(q).filter(ok).forEach(pushF);
       }
     });
-    if (fetched.length) res.groups.push({ title: 'Fetches from Deck / GY', sub: 'cards this card’s Deck or GY effects can add, send or summon', cards: fetched.sort(byNameSort).slice(0, 80) });
+    fetchOrder.forEach(function(k) {
+      var g = fetchGroups[k];
+      if (g.cards.length) res.groups.push({ title: g.title, sub: g.sub, cards: g.cards.sort(byNameSort).slice(0, 80) });
+    });
+
+    /* Extra Deck monsters: the first line of the text is the material list */
+    if (isExtra(card) && desc.indexOf('\n') > -1) {
+      var matLine = desc.split('\n')[0], mats = [], mseen = {};
+      var mre = /"([^"]+)"/g, mm;
+      while ((mm = mre.exec(matLine))) {
+        var mq = mm[1].toLowerCase();
+        var found = ix.byName[mq] ? [ix.byName[mq]] : (ix.arch[mq] ? archMembers(mq).filter(function(c){ return !isST(c) && !isExtra(c); }) : []);
+        found.forEach(function(c) { if (!mseen[c.id]) { mseen[c.id] = true; mats.push(c); } });
+      }
+      if (mats.length) res.groups.push({ title: 'Can be used as material', sub: 'named in this card’s material requirements', cards: mats.sort(byNameSort).slice(0, 80) });
+    }
 
     /* chips: monster types named in the text (for links that are by type, not by name) */
     var raceSeen = {};
@@ -11832,7 +11867,10 @@
       var c2 = _cardDb[i2];
       if (c2.desc && c2.desc.toLowerCase().indexOf(nm) !== -1) mentions.push(c2);
     }
-    add('Cards that name this card', 'their text names this exact card', mentions.sort(byNameSort));
+    var asMat = mentions.filter(function(c) { var l = (c.desc || '').split('\n')[0].toLowerCase(); return isExtra(c) && l.indexOf(nm) !== -1; });
+    add('Extra Deck monsters that use this as material', 'this card is named in their material requirements', asMat.sort(byNameSort), false);
+    var matSeen = {}; asMat.forEach(function(c){ matSeen[c.id] = true; });
+    add('Cards that name this card', 'their effect text names this exact card', mentions.filter(function(c){ return !matSeen[c.id]; }).sort(byNameSort));
     return res;
   }
 
