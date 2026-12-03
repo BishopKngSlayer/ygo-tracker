@@ -11782,9 +11782,10 @@
        • How to get it: cards whose Deck / GY / Extra Deck / banishment effects can fetch this card
        • Where it takes you: what this card's own effects can fetch
        • Archetype & related: archetype members (game setcodes from archetypes.json), archetypes and cards named in the text
+       • Generic effects: effects that name no card, only criteria (type / level / attribute / ATK); too-broad ones ("1 monster") are dropped
      Text-based, so treat it as a lead list, not a rules check. */
   var _connLegalOnly = true;
-  var _connOpen = { 'in': true, out: true, rel: false };   // dropdown state, kept while browsing between cards
+  var _connOpen = { 'in': true, out: true, rel: false, gen: false };   // dropdown state, kept while browsing between cards
   var _connIdx = null, _connIdxLen = -1, _connIn = null, _connInLen = -1;
 
   /* ── Archetype data ──────────────────────────────────────────────
@@ -11964,12 +11965,108 @@
     });
     return refs;
   }
+  /* ── Generic effects: "add 1 Level 4 Warrior monster from your Deck" names no card, only criteria ──
+     _genCrit parses the phrase into a criteria object (or null when any word is not understood, so a
+     half-read phrase never produces wrong matches); _genOk tests a card against it. */
+  var _GEN_RACES = ['beast-warrior', 'winged beast', 'divine-beast', 'sea serpent', 'creator god', 'spellcaster', 'dinosaur', 'cyberse', 'illusion', 'reptile', 'psychic', 'warrior', 'machine', 'dragon', 'fiend', 'insect', 'thunder', 'zombie', 'aqua', 'beast', 'fairy', 'fish', 'plant', 'pyro', 'rock', 'wyrm'];
+  var _GEN_ATTRS = ['light', 'dark', 'earth', 'water', 'fire', 'wind', 'divine'];
+  var _GEN_MSUB = ['normal', 'effect', 'tuner', 'flip', 'ritual', 'fusion', 'synchro', 'xyz', 'link', 'pendulum', 'union', 'spirit', 'toon', 'gemini'];
+  var _GEN_STYPE = ['quick-play', 'continuous', 'equip', 'field', 'counter', 'ritual', 'normal'];
+  var _GEN_MAXMATCH = 250;   // a phrase that fits more cards than this ("1 monster", "1 Spell") says nothing useful
+  function _genCrit(obj) {
+    if (!obj) return null;
+    var t = obj.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (/\b(?:same name|different|number of|of them|opponent'?s|non-|other than|this card|equal to|and\/or|name|that (?:monster|card|opponent))\b|"/.test(t)) return null;
+    t = t.replace(/^(?:target|select)\s+/, '');
+    var km = /\b(spell\/trap|monsters?|spells?|traps?|tuners?|cards?)\b/.exec(t);
+    if (!km) return null;
+    var tail = t.slice(km.index + km[0].length), cut = tail.search(/\s(?:in|from|to|that|which|and|or|on|if|during|you|your|with the)\b|[,;.]/);
+    if (/^\s(?:and|or)\s(?:\d|one|up to|a)\b/.test(tail)) return null;   // "1 Spirit monster and 1 Ritual Spell": two objects, not one
+    var phrase = t.slice(0, km.index + km[0].length) + (cut > -1 ? tail.slice(0, cut) : tail);
+    var g = { kind: null, lv: null, rk: null, atk: null, def: null, adef: null, race: null, attr: null, msub: [], stype: null };
+    var w = ' ' + phrase + ' ', m;
+    var rng = function(re) {
+      var mm = re.exec(w); if (!mm) return null;
+      w = w.replace(re, ' ');
+      return { n: +mm[1], dir: mm[2] ? (/less|lower/.test(mm[2]) ? 'le' : 'ge') : 'eq' };
+    };
+    g.lv = rng(/\blevel (\d+)(?: or (lower|higher))?/);
+    g.rk = rng(/\brank (\d+)(?: or (lower|higher))?/);
+    g.adef = rng(/\bwith (\d+)(?: or (less|more))? atk or def\b/);
+    if (!g.adef) { g.atk = rng(/\bwith (\d+)(?: or (less|more))? atk\b/); g.def = rng(/\b(?:and |with )(\d+)(?: or (less|more))? def\b/); }
+    _GEN_RACES.forEach(function(r) { var re = new RegExp('\\b' + r.replace('-', '\\-') + '(?:-type)?\\b'); if (!g.race && re.test(w)) { g.race = r; w = w.replace(re, ' '); } });
+    _GEN_ATTRS.forEach(function(a) { var re = new RegExp('\\b' + a + '\\b'); if (!g.attr && re.test(w)) { g.attr = a.toUpperCase(); w = w.replace(re, ' '); } });
+    if (/\bspell\/trap\b/.test(w)) { g.kind = 'st'; w = w.replace(/\bspell\/trap\b/, ' '); }
+    else if (/\bspells?\b/.test(w)) { g.kind = 'spell'; w = w.replace(/\bspells?\b/, ' '); }
+    else if (/\btraps?\b/.test(w)) { g.kind = 'trap'; w = w.replace(/\btraps?\b/, ' '); }
+    _GEN_STYPE.forEach(function(st) {
+      var re = new RegExp('(?:^|\\s)' + st.replace('-', '\\-') + '(?=\\s)');
+      if (!g.stype && re.test(w) && (g.kind === 'spell' || g.kind === 'trap' || st === 'equip' || st === 'field' || st === 'quick-play' || st === 'counter')) {
+        g.stype = st; w = w.replace(re, ' ');
+        if (!g.kind) g.kind = (st === 'counter') ? 'trap' : 'spell';
+      }
+    });
+    if (!g.kind) {
+      _GEN_MSUB.forEach(function(sb) { var re = new RegExp('(?:^|\\s)' + sb + '(?=\\s)'); if (re.test(w)) { g.msub.push(sb); w = w.replace(re, ' '); } });
+      if (/\btuners?\b/.test(w)) { if (g.msub.indexOf('tuner') < 0) g.msub.push('tuner'); w = w.replace(/\btuners?\b/, ' '); g.kind = 'mon'; }
+      if (/\bmonsters?\b/.test(w)) { g.kind = 'mon'; w = w.replace(/\bmonsters?\b/, ' '); }
+      else if (g.msub.length || g.lv || g.rk || g.race || g.attr || g.atk || g.def || g.adef) g.kind = g.kind || 'mon';
+    }
+    w = w.replace(/\bcards?\b/g, ' ');
+    /* anything left must be filler; an unknown word means the phrase was not fully understood */
+    var left = w.replace(/\b(?:up to|\d+|one|a|an|the|your|other|face-up|face-down|or|and|lower|higher|less|more|of|type|level|rank|with|atk|def|card|cards)\b/g, ' ').replace(/[-\s]+/g, ' ').trim();
+    if (left) return null;
+    if (g.kind === null) return null;
+    if (g.kind === 'mon' && !g.msub.length && !g.lv && !g.rk && !g.race && !g.attr && !g.atk && !g.def && !g.adef) { g.key = 'mon'; }
+    /* key + readable label */
+    var rn = function(x, word) { return word + ' ' + x.n + (x.dir === 'le' ? ' or lower' : x.dir === 'ge' ? ' or higher' : ''); };
+    var an = function(x, word) { return x.n + (x.dir === 'le' ? ' or less ' : x.dir === 'ge' ? ' or more ' : ' ') + word; };
+    var cap = function(s) { return s.replace(/(^|[ -])([a-z])/g, function(_, a, b) { return a + b.toUpperCase(); }); };
+    var parts = [];
+    if (g.lv) parts.push(rn(g.lv, 'Level')); if (g.rk) parts.push(rn(g.rk, 'Rank'));
+    if (g.attr) parts.push(g.attr); if (g.race) parts.push(cap(g.race));
+    g.msub.forEach(function(x) { parts.push(cap(x)); });
+    if (g.stype) parts.push(cap(g.stype));
+    parts.push(g.kind === 'st' ? 'Spell/Trap' : g.kind === 'spell' ? 'Spell' : g.kind === 'trap' ? 'Trap' : 'monster');
+    var tails = []; if (g.atk) tails.push(an(g.atk, 'ATK')); if (g.def) tails.push(an(g.def, 'DEF')); if (g.adef) tails.push(an(g.adef, 'ATK or DEF'));
+    g.label = parts.join(' ') + (tails.length ? ' with ' + tails.join(' and ') : '');
+    g.key = g.label;
+    return g;
+  }
+  function _genOk(g, c) {
+    var ty = c.type || '', isS = /Spell/.test(ty), isT = /Trap/.test(ty), isM = !isS && !isT;
+    if (g.kind === 'mon') { if (!isM) return false; }
+    else if (g.kind === 'spell') { if (!isS) return false; }
+    else if (g.kind === 'trap') { if (!isT) return false; }
+    else if (g.kind === 'st') { if (isM) return false; }
+    if (g.stype) { if (isM || (c.race || '').toLowerCase() !== g.stype.replace('quick-play', 'quick-play')) return false; }
+    if (g.kind === 'mon') {
+      for (var i = 0; i < g.msub.length; i++) {
+        var sb = g.msub[i];
+        if (!new RegExp(sb === 'xyz' ? 'XYZ' : sb === 'effect' ? 'Effect' : sb.charAt(0).toUpperCase() + sb.slice(1)).test(ty)) return false;
+      }
+      if (g.race && (c.race || '').toLowerCase() !== g.race) return false;
+      if (g.attr && c.attribute !== g.attr) return false;
+      var cmp = function(v, x) { return v != null && v >= 0 && (x.dir === 'le' ? v <= x.n : x.dir === 'ge' ? v >= x.n : v === x.n); };
+      if (g.lv && !(!/XYZ|Link/.test(ty) && cmp(c.level, g.lv))) return false;
+      if (g.rk && !(/XYZ/.test(ty) && cmp(c.rank, g.rk))) return false;
+      if (g.atk && !cmp(c.atk, g.atk)) return false;
+      if (g.def && !(!/Link/.test(ty) && cmp(c.def, g.def))) return false;
+      if (g.adef && !(cmp(c.atk, g.adef) || (!/Link/.test(ty) && cmp(c.def, g.adef)))) return false;
+    }
+    return true;
+  }
   function _fetchParse(desc) {
     var out = [];
     if (!desc || !_RX_ZONE_PREFILTER.test(desc)) return out;
     var mk = function(vb, zone, cost, obj, top) {
       if (/\bthis card\b/i.test(obj)) return;   // "banish this card from your GY": the card itself, not a connection
-      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: vb[0] + '|' + zone + (cost ? '|c' : '') + (top ? '|t' : ''), refs: _fetchRefs(obj) });
+      var refs = _fetchRefs(obj), g = null, exc = null;
+      if (!refs.length && !top) {
+        g = _genCrit(obj.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, ''));
+        if (g && /\bexcept\s+"/i.test(obj)) { exc = {}; obj.replace(/\bexcept\s+"([^"]+)"/gi, function(_, n) { exc[_normName(n)] = 1; }); }
+      }
+      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: vb[0] + '|' + zone + (cost ? '|c' : '') + (top ? '|t' : ''), refs: refs, g: g, exc: exc });
     };
     desc.split(/\.\s+|\n/).forEach(function(sent) {
       if (!_RX_ANYVERB.test(sent)) return;
@@ -12062,16 +12159,17 @@
   function _fetchInIndex() {
     var ix = _connIndexes();
     if (_connIn && _connInLen === _cardDb.length) return _connIn;
-    var byQ = {}, byMention = {};
+    var byQ = {}, byMention = {}, gen = [];
     ix.pool.forEach(function(src) {
       _fetchParse(src.desc).forEach(function(p) {
+        if (p.g) gen.push({ src: src, p: p });
         p.refs.forEach(function(r) {
           var map = r.mention ? byMention : byQ;
           (map[r.q] = map[r.q] || []).push({ src: src, p: p, r: r });
         });
       });
     });
-    _connIn = { byQ: byQ, byMention: byMention }; _connInLen = _cardDb.length;
+    _connIn = { byQ: byQ, byMention: byMention, gen: gen }; _connInLen = _cardDb.length;
     return _connIn;
   }
 
@@ -12082,7 +12180,7 @@
   function _cardConnections(card) {
     var ix = _connIndexes(), pool = ix.pool;
     var res = { sections: [], chips: [] };
-    var B = { 'in': [], out: [], rel: [] };
+    var B = { 'in': [], out: [], rel: [], gen: [] };
     var seen = {}; seen[card.id] = true;
     var isST = _cIsST, isExtra = _cIsExtra;
     var byNameSort = function(a, b) { return a.name.localeCompare(b.name); };
@@ -12187,6 +12285,38 @@
       if (mats.length) B['in'].push({ title: 'Summon materials', sub: 'named in this card’s material requirements', cards: mats.sort(byNameSort).slice(0, 80) });
     }
 
+    /* GEN. Effects that name no card, only criteria ("add 1 Level 4 Warrior monster"). Matches are by type / level / attribute
+       / ATK, so they are shown in their own collapsed group. A phrase that fits too many cards says nothing useful and is dropped. */
+    var genCount = function(g, z) {
+      var k = g.key + '|' + z; ix.genN = ix.genN || {};
+      if (!(k in ix.genN)) { var n = 0; for (var i = 0; i < pool.length; i++) if (_genOk(g, pool[i]) && _zoneOk(z, pool[i])) n++; ix.genN[k] = n; }
+      return ix.genN[k];
+    };
+    var genOutSeen = {}, genVerbOut = { banish: 1, 'return': 1 }, genVerbIn = { banish: 1, 'return': 1, send: 1 };   // banish / return / send by type is noise for "how to get it"
+    _fetchParse(desc).forEach(function(p) {
+      if (!p.g || genVerbOut[p.vb[0]]) return;
+      var gk = p.key + '|' + p.g.key; if (genOutSeen[gk]) return; genOutSeen[gk] = 1;
+      var n = genCount(p.g, p.zone); if (!n || n > _GEN_MAXMATCH) return;
+      var list = pool.filter(function(c) { return c.id !== card.id && _genOk(p.g, c) && _zoneOk(p.zone, c) && !(p.exc && p.exc[_normName(c.name)]); });
+      if (list.length) B.gen.push({ title: 'Can ' + p.vb[1] + ' from ' + p.zone + costTag(p) + ': ' + p.g.label, sub: 'matches ' + list.length + ' cards by type, level or attribute, not by name', cards: list.sort(byNameSort), _o: 0, _r: p.vb.rank });
+    });
+    var gIn = {};
+    fin.gen.forEach(function(e) {
+      var p = e.p, g = p.g;
+      if (e.src.id === card.id || genVerbIn[p.vb[0]] || !_zoneOk(p.zone, card) || !_genOk(g, card)) return;
+      if (p.exc && p.exc[nameKey]) return;
+      if (genCount(g, p.zone) > 1000) return;
+      var x = gIn[p.key] = gIn[p.key] || { p: p, seen: {}, cards: [], tips: {} };
+      if (x.seen[e.src.id]) { return; }
+      x.seen[e.src.id] = 1; x.cards.push(e.src); x.tips[e.src.id] = g.label;
+    });
+    Object.keys(gIn).sort(function(a, b) { var A = gIn[a].p, Bp = gIn[b].p; return (A.cost - Bp.cost) || (A.vb.rank - Bp.vb.rank); }).forEach(function(k) {
+      var x = gIn[k], p = x.p, v = p.vb[0], z = p.zone;
+      var title = v === 'add' && z === 'Deck' ? 'Can be searched by' : v === 'add' && z === 'GY' ? 'Can be recovered by' : 'Can be ' + p.vb[4] + ' from ' + z + ' by';
+      B.gen.push({ title: title + costTag(p), sub: 'their effect finds it by type, level or attribute; hover a card to see which', cards: x.cards.sort(byNameSort).slice(0, 80), tips: x.tips, _o: -1 });
+    });
+    B.gen.sort(function(a, b) { return (b._o === -1) - (a._o === -1) || (a._r || 0) - (b._r || 0); });
+
     /* chips: monster types named in the text (for links that are by type, not by name) */
     var raceSeen = {};
     ix.races.forEach(function(r) {
@@ -12236,7 +12366,8 @@
     res.sections = [
       { key: 'in',  icon: '🔽', title: 'How to get it',      sub: 'what can search, summon or recover this card', groups: B['in'] },
       { key: 'out', icon: '🔼', title: 'Where it takes you', sub: 'what this card can fetch or lead into', groups: B.out },
-      { key: 'rel', icon: '📚', title: 'Archetype & related', sub: 'same archetype, support and name references', groups: B.rel }
+      { key: 'rel', icon: '📚', title: 'Archetype & related', sub: 'same archetype, support and name references', groups: B.rel },
+      { key: 'gen', icon: '🎯', title: 'Generic effects', sub: 'fetched by type, level or attribute, not by name', groups: B.gen }
     ];
     return res;
   }
@@ -12284,10 +12415,11 @@
       return { sec: sec, gs: gs, n: n };
     });
     var flowEmpty = !secs[0].n && !secs[1].n;   // nothing in the flow sections: open the archetype one so the panel isn't blank
+    var onlyGen = !secs[0].n && !secs[1].n && !secs[2].n;   // nothing but generic effects: open that one
     secs.forEach(function(x) {
       if (!x.n) return;
       shown += x.n;
-      var isOpen = _connOpen[x.sec.key] || (x.sec.key === 'rel' && flowEmpty);
+      var isOpen = _connOpen[x.sec.key] || (x.sec.key === 'rel' && flowEmpty) || (x.sec.key === 'gen' && onlyGen);
       html += '<details class="conn-sec" data-sec="' + x.sec.key + '"' + (isOpen ? ' open' : '') + ' ontoggle="_connOpen[this.dataset.sec]=this.open">'
         + '<summary><span>' + x.sec.icon + ' ' + _escHtml(x.sec.title).toUpperCase() + ' <small>· ' + x.n + '</small></span><em>' + _escHtml(x.sec.sub) + '</em></summary><div class="conn-sec-body">';
       x.gs.forEach(function(y) {
@@ -12297,7 +12429,7 @@
         cards.slice(0, 60).forEach(function(c) {
           var img = c.card_images && c.card_images[0] ? c.card_images[0].id : c.id;
           var inDeck = _deckCountFor(c.id);
-          html += '<div class="conn-tile" data-id="' + c.id + '" title="' + _escHtml(c.name) + '">'
+          html += '<div class="conn-tile" data-id="' + c.id + '" title="' + _escHtml(c.name + (g.tips && g.tips[c.id] ? ' — finds: ' + g.tips[c.id] : '')) + '">'
             + '<img loading="lazy" src="https://images.ygoprodeck.com/images/cards_small/' + img + '.jpg" alt="" onerror="this.style.opacity=0.15">'
             + (inDeck ? '<span class="conn-badge">×' + inDeck + '</span>' : '')
             + (c.banlist === 'Forbidden' ? '<span class="conn-ban">BAN</span>' : c.banlist === 'Limited' ? '<span class="conn-ban l">1</span>' : c.banlist === 'Semi-Limited' ? '<span class="conn-ban l">2</span>' : '')
@@ -14112,7 +14244,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 50;
+  var APP_VERSION = 51;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
@@ -15562,7 +15694,7 @@
       <div class="tutorial-slide-icon">🔗</div>
       <div class="tutorial-slide-title">CARD DETAILS &amp; CONNECTIONS</div>
       <div class="tutorial-slide-body">
-        Tap any card for its full details. Press <strong>🔗 Connections</strong> for three dropdowns: <strong>How to get it</strong> (<em>Can be searched by</em>, <em>Can be Special Summoned from GY by</em>), <strong>Where it takes you</strong> (<em>Can add from Deck</em>) and <strong>Archetype &amp; related</strong>.<br><br>
+        Tap any card for its full details. Press <strong>🔗 Connections</strong> for four dropdowns: <strong>How to get it</strong> (<em>Can be searched by</em>, <em>Can be Special Summoned from GY by</em>), <strong>Where it takes you</strong> (<em>Can add from Deck</em>), <strong>Archetype &amp; related</strong> and <strong>Generic effects</strong> (effects that find a card by type, level or attribute instead of by name, like "add 1 Level 4 Warrior"; hover a card to see which).<br><br>
         Tap a connection to jump to it, then use <strong>Back</strong> to return. <strong>Hide Forbidden</strong> removes banned cards from the list.<br><br>
         <span class="tut-list">Connections are estimated from card text, so treat them as a guide, not a rules check.</span>
       </div>
