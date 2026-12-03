@@ -12594,6 +12594,9 @@
         r.kind = 'Built-in summon procedure'; r.chain = false;
         r.chainNote = 'A parenthesised Special Summon is a Built-In Summon: it doesn’t start a chain, but the “Summon” itself can be negated by effects that negate a Summon';
         r.optional = /\byou can\b/i.test(q);
+      } else if (/\b(?:Normal Summon|Tribute Summon|Set)\s+this card\b[^]*\bby\b/i.test(q) && !isST) {
+        r.kind = 'Summon procedure'; r.chain = false; r.optional = /\byou can\b/i.test(q);
+        r.chainNote = 'A way of Summoning this card, not an activated effect (no colon or semicolon). Summoning itself never starts a chain';
       } else if (/\binstead\b/i.test(q) && /^(?:If|When|During|While)\b/i.test(t) && !isST) {
         r.kind = 'Replacement effect'; r.chain = false; r.chainNote = 'An “instead” effect replaces an event as it happens — it isn’t activated, so it doesn’t start a chain'; r.optional = /\byou can\b/i.test(q);
       } else if (/^(?:Once per turn[,:]?\s*)?You can\s/i.test(t) && !isST) {
@@ -12658,6 +12661,7 @@
     var own = /\bonce per turn\b|\bonce per Duel\b|\bonce per Chain\b|\btwice per turn\b/i.exec(q);
     if (own && !lims.length) lims.push({ kind: /Duel/i.test(own[0]) ? 'duel' : /Chain/i.test(own[0]) ? 'chain' : /twice/i.test(own[0]) ? 'twice' : 'turn', named: false, scope: 'prev', txt: own[0] });
     if (!isST && (r.kind === 'Trigger Effect' || r.kind === 'Ignition Effect' || r.kind === 'Flip effect (Trigger)') && /\bnegat/i.test(_advMask(body).q)) r.verify = 'Negating effects like this are often Quick Effects on older printings that lack the “(Quick Effect)” tag — confirm in the Konami card database.';
+    if (/older wording/.test(r.kind) && /\bSpecial Summon this card\b(?!\s*\()/i.test(q)) r.verify = 'Older text with no parentheses: a “Special Summon this card” line like this can be a Built-In Summon (no chain) or an effect. Check the Konami card database.';
     r.res = activated ? body : ''; r.hasColon = ci >= 0; r.hasSemi = si >= 0;
     r.opt = lims.map(function(l) { return { label: _advOptLabel(l.kind, l.named), txt: l.txt }; });
     return r;
@@ -12752,7 +12756,7 @@
       if (sec.flavorOnly) { html += '<div class="adv-text adv-flavor">' + _escHtml(sec.text) + '</div>'; return; }
       sec.rows.forEach(function(r) {
         var chips = '';
-        if (r.chain === true) chips += _advChip('k', '⛓ Starts a chain', r.chainNote);
+        if (r.chain === true) chips += _advChip(/older wording/.test(r.kind) ? 't' : 'k', '⛓ Starts a chain', r.chainNote);
         else if (r.chain === false) chips += _advChip('n', '⛓ No chain', r.chainNote);
         if (r.chain && r.optional === true) chips += _advChip('t', 'Optional (“you can”)', 'Read from the wording: “you can” means you choose whether to use it.');
         else if (r.chain && r.optional === false) chips += _advChip('t', 'Mandatory', 'No “you can” in the activated part, so it happens if the condition is met.');
@@ -14721,7 +14725,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 55;
+  var APP_VERSION = 56;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
