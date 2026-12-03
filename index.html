@@ -13494,6 +13494,27 @@
   // Load deck on startup
   _loadDeckFromStorage();
 
+  /* The deck NAME is remembered too (it used to live only in the two text boxes, so a reload blanked it and Save wrote "Unnamed Deck"
+     instead of updating the loaded deck). Both boxes + localStorage 'ygo_deck_name' are kept in step. */
+  function _deckNameStored() { try { return (localStorage.getItem('ygo_deck_name') || '').trim(); } catch(e) { return ''; } }
+  function _deckNameGet() {
+    var f = document.getElementById('forgeNameInput'), c = document.getElementById('cdeckNameInput');
+    var forgeOpen = document.getElementById('forgeOverlay') && document.getElementById('forgeOverlay').classList.contains('open');
+    var v = ((forgeOpen && f ? f.value : '') || (c ? c.value : '') || (f ? f.value : '') || '').trim();
+    return v; /* no silent fallback: if the user cleared the box on purpose, Save must not overwrite the old deck */
+  }
+  function _deckNameSet(name) {
+    name = (name || '').trim();
+    ['forgeNameInput', 'cdeckNameInput'].forEach(function(id) { var el = document.getElementById(id); if (el && el.value !== name) el.value = name; });
+    try { if (name) localStorage.setItem('ygo_deck_name', name); else localStorage.removeItem('ygo_deck_name'); } catch(e) {}
+  }
+  function _deckNameRemember(el) { var v = (el && el.value || '').trim(); try { if (v) localStorage.setItem('ygo_deck_name', v); else localStorage.removeItem('ygo_deck_name'); } catch(e) {} }
+  (function() {
+    var st = _deckNameStored(); if (st) _deckNameSet(st);
+    var c = document.getElementById('cdeckNameInput');
+    if (c) c.addEventListener('input', function() { _deckNameRemember(c); var f = document.getElementById('forgeNameInput'); if (f) f.value = c.value; });
+  })();
+
   function exportDeckText() {
     var lines = [];
     var mainTotal = _deckTotalCount('main'), extraTotal = _deckTotalCount('extra'), sideTotal = _deckTotalCount('side');
@@ -13828,8 +13849,7 @@
   })();
 
   function saveDeckToLibrary() {
-    var nameEl = document.getElementById('cdeckNameInput');
-    var name = (nameEl ? nameEl.value.trim() : '') || 'Unnamed Deck';
+    var name = _deckNameGet() || 'Unnamed Deck';
     if (!_deckTotalCount('main') && !_deckTotalCount('extra') && !_deckTotalCount('side')) {
       _deckFlash('⚠️ Deck is empty'); return;
     }
@@ -13845,6 +13865,7 @@
       };
       if (idx >= 0) { lib[idx] = entry; } else { lib.unshift(entry); }
       _saveDeckLibrary(lib);
+      _deckNameSet(name);
       _deckFlash('✔ Saved: ' + name);
       showToast('💾 Deck saved: ' + name, 'ok', 2000);
     });
@@ -13886,10 +13907,7 @@
     _getDeckLibrary().then(function(lib) {
       if (!lib[idx]) return;
       _deckList = JSON.parse(JSON.stringify(lib[idx].deck));
-      var nameEl = document.getElementById('cdeckNameInput');
-      if (nameEl) nameEl.value = lib[idx].name;
-      var forgeNameEl = document.getElementById('forgeNameInput');
-      if (forgeNameEl) forgeNameEl.value = lib[idx].name;
+      _deckNameSet(lib[idx].name);
       _renderDeckPanel();
       _updateDeckBadges();
       var forgeOpen = document.getElementById('forgeOverlay') && document.getElementById('forgeOverlay').classList.contains('open');
@@ -14104,7 +14122,8 @@
     // Sync name from deck panel
     var cname = document.getElementById('cdeckNameInput');
     var fname = document.getElementById('forgeNameInput');
-    if (cname && fname) fname.value = cname.value;
+    if (cname && fname) fname.value = cname.value || _deckNameStored();
+    if (fname && fname.value) _deckNameSet(fname.value);
     // Sync DB status
     var dbSt = document.getElementById('forgeDbStatus');
     if (dbSt) dbSt.textContent = _cardDbReady ? '📦 ' + (_cardDb ? _cardDb.length.toLocaleString() : '?') : '⏳';
@@ -14120,7 +14139,7 @@
     // Sync name back
     var fname = document.getElementById('forgeNameInput');
     var cname = document.getElementById('cdeckNameInput');
-    if (fname && cname) cname.value = fname.value;
+    if (fname && cname) { if (fname.value.trim()) cname.value = fname.value; else if (cname.value.trim()) fname.value = cname.value; }
     // Refresh the mini panel
     _renderDeckPanel();
     _updateDeckBadges();
@@ -14532,6 +14551,7 @@
     var fname = document.getElementById('forgeNameInput');
     var cname = document.getElementById('cdeckNameInput');
     if (fname && cname) cname.value = fname.value;
+    _deckNameRemember(fname);
   }
 
   function _forgeLoadStorage() {
@@ -15325,7 +15345,7 @@
 
   /* ── Save / Export ── */
   function forgeSave() {
-    var name = ((document.getElementById('forgeNameInput') || {}).value || '').trim() || 'Unnamed Deck';
+    var name = _deckNameGet() || 'Unnamed Deck';
     if (!_deckTotalCount('main') && !_deckTotalCount('extra') && !_deckTotalCount('side')) {
       showToast('⚠️ Deck is empty', 'warning', 2000); return;
     }
@@ -15334,9 +15354,8 @@
       var entry = { name:name, saved:Date.now(), main:_deckTotalCount('main'), extra:_deckTotalCount('extra'), side:_deckTotalCount('side'), deck:JSON.parse(JSON.stringify(_deckList)) };
       if (idx >= 0) { lib[idx] = entry; } else { lib.unshift(entry); }
       _saveDeckLibrary(lib);
-      var cname = document.getElementById('cdeckNameInput');
-      if (cname) cname.value = name;
-      showToast('💾 Saved: '+name, 'ok', 2000);
+      _deckNameSet(name);
+      showToast((idx >= 0 ? '💾 Updated: ' : '💾 Saved new deck: ')+name, 'ok', 2000);
     });
   }
 
@@ -15374,7 +15393,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 61;
+  var APP_VERSION = 62;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
