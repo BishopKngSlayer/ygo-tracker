@@ -1,5 +1,5 @@
 /* ── YGO Tracker Service Worker ── */
-const CACHE_NAME = 'ygo-tracker-v49';
+const CACHE_NAME = 'ygo-tracker-v50';
 
 // Core files to cache on install (relative paths work with GitHub Pages subpaths)
 const PRECACHE = [
@@ -94,7 +94,7 @@ self.addEventListener('fetch', function(e) {
   }
 
   // App shell: network-first, fallback to cache
-  if (url.pathname.endsWith('/') || url.pathname.endsWith('index.html') || url.pathname.endsWith('manifest.json') || url.pathname.endsWith('leaderboard.js')) {
+  if (url.pathname.endsWith('/') || url.pathname.endsWith('index.html') || url.pathname.endsWith('manifest.json') || url.pathname.endsWith('leaderboard.js') || url.pathname.endsWith('archetypes.json')) {
     e.respondWith(
       fetch(e.request).then(function(response) {
         if (response.ok) {
