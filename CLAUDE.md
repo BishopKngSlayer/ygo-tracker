@@ -72,3 +72,11 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
 
 - Every row has a "?" (`_advWhy`) listing why it got each label, tagged Konami page / read from the wording / community. Keep it in step with `_advClassify`: if you add a label, add its reason line.
 - Unverified effects (`r.verify`): older no-colon wording, unparenthesised older "Special Summon this card" lines, and Trigger/Ignition effects that negate (possible untagged Quick Effects) get a ⚠ badge, a card-level banner and a boxed note. Keep the warning until a Konami ruling confirms the label (v58: 1,154 cards / 1,210 effects).
+
+## Hand Lab (v59)
+- 🔨 button in the Forge header opens `#forgeSimOverlay` (z-index 620, above the Forge, below card detail 710). Code is between `/* SIM-BEGIN` and `/* SIM-END */` in index.html, just before `forgeSyncName`.
+- State is `_sim` (deck/hand/field/gy/ban/extra arrays of `{u,id,x?}` instances). Main Deck is expanded by count and shuffled; Extra Deck cards are `x:1` and can't go to hand/deck. Going 2nd deals 6. Undo snapshots every move.
+- **Hints** come from `_cardConnections()` (out + gen sections), keeping only groups titled "Can …from <zone>" and only cards still in that zone. Destination is guessed from the title verb (`_simDest`): add→hand, Summon/Set→field, send→GY, banish→banished. Tapping a hint moves the card. These are text-read estimates, not rulings; costs, once-per-turn and conditions are NOT enforced.
+- 🖐 hand-trap badge = a "Quick Effect" row with zone "Hand" from `_advParse`; older cards missing the "(Quick Effect)" tag won't get it.
+- Consistency test samples random hands (partial Fisher-Yates) for the Forge categories / hand traps the user ticks; results are Monte-Carlo (±~1% at 5,000 hands), not exact.
+- Esc closes the sim before the Forge; `closeForge()` also closes it.
