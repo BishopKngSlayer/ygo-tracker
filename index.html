@@ -3203,6 +3203,33 @@
     display:flex; align-items:center; justify-content:center; transition:all .12s;
   }
   .forge-li-cat-btn:hover { background:rgba(153,102,255,0.18); }
+  .forge-li-cat-btn.swap { background:rgba(201,162,39,0.07); border-color:rgba(201,162,39,0.3); color:var(--gold); font-size:15px; }
+  .forge-li-cat-btn.swap:hover { background:rgba(201,162,39,0.2); }
+  .forge-dg-btn.swap { color:var(--gold); border-color:rgba(201,162,39,0.4); background:rgba(201,162,39,0.08); }
+
+  /* Side-swap picker */
+  #forgeSwapModal { display:none; position:fixed; inset:0; z-index:720; background:rgba(0,0,0,0.72); align-items:center; justify-content:center; padding:14px; }
+  #forgeSwapModal.open { display:flex; }
+  .fsw-box {
+    width:min(560px, 100%); max-height:min(82vh, 720px); display:flex; flex-direction:column;
+    background:rgba(8,8,22,0.99); border:1px solid rgba(201,162,39,0.4); border-radius:12px;
+    box-shadow:0 12px 48px rgba(0,0,0,0.8); overflow:hidden;
+  }
+  .fsw-head { padding:14px 16px 10px; border-bottom:1px solid rgba(201,162,39,0.15); display:flex; gap:10px; align-items:flex-start; }
+  .fsw-head-txt { flex:1; min-width:0; }
+  .fsw-title { font-family:'Cinzel',serif; font-size:13px; letter-spacing:1.5px; color:var(--gold); }
+  .fsw-sub { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; color:var(--dim); margin-top:5px; line-height:1.7; }
+  .fsw-x { background:none; border:1px solid rgba(255,255,255,0.12); color:var(--dim); border-radius:6px; width:34px; height:34px; font-size:14px; cursor:pointer; flex-shrink:0; }
+  .fsw-list { overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
+  .fsw-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); cursor:pointer; min-height:56px; }
+  .fsw-row:hover, .fsw-row:active { background:rgba(201,162,39,0.12); border-color:rgba(201,162,39,0.4); }
+  .fsw-row img { width:34px; height:50px; object-fit:cover; border-radius:3px; flex-shrink:0; background:#111; }
+  .fsw-row .fsw-info { flex:1; min-width:0; }
+  .fsw-row .fsw-name { font-family:'Cinzel',serif; font-size:12px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fsw-row .fsw-meta { font-family:'Cinzel',serif; font-size:9px; letter-spacing:.5px; color:var(--dim); margin-top:3px; }
+  .fsw-row .fsw-cnt { font-family:'Cinzel',serif; font-size:13px; color:var(--gold); }
+  .fsw-row .fsw-go { color:var(--gold); font-size:18px; }
+  .fsw-empty { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,0.35); text-align:center; padding:26px 12px; line-height:2; }
   .forge-deck-empty {
     font-family:'Cinzel',serif; font-size:13px; letter-spacing:2.5px;
     color:rgba(255,255,255,0.15); padding:20px 4px 24px; text-align:center;
@@ -5074,6 +5101,9 @@
 
 <!-- Category assign popup for forge -->
 <div id="forgeCatPopup"></div>
+
+<!-- Side-deck swap picker for forge -->
+<div id="forgeSwapModal" onclick="if(event.target===this)forgeSwapClose()"></div>
 
 <!-- Draw Simulator Modal -->
 <div id="drawSimModal" onclick="if(event.target===this)closeDrawSim()">
@@ -7216,6 +7246,8 @@
       if (dimportOpen) { closeDeckImport(); return; }
       var dsimOpen = document.getElementById('drawSimModal') && document.getElementById('drawSimModal').classList.contains('open');
       if (dsimOpen) { closeDrawSim(); return; }
+      var swapOpen = document.getElementById('forgeSwapModal') && document.getElementById('forgeSwapModal').classList.contains('open');
+      if (swapOpen) { forgeSwapClose(); return; }
       var forgeOpen = document.getElementById('forgeOverlay') && document.getElementById('forgeOverlay').classList.contains('open');
       if (forgeOpen) { forgeCatPopupClose(); closeForge(); return; }
     }
@@ -13486,7 +13518,7 @@
   function closeForge() {
     var overlay = document.getElementById('forgeOverlay');
     if (overlay) overlay.classList.remove('open');
-    forgeCatPopupClose();
+    forgeCatPopupClose(); forgeSwapClose();
     // Sync name back
     var fname = document.getElementById('forgeNameInput');
     var cname = document.getElementById('cdeckNameInput');
@@ -13697,6 +13729,7 @@
         + '<div class="forge-dg-actions">'
         + '<button class="forge-dg-btn plus" onclick="event.stopPropagation();forgeAdjust('+entry.id+',\''+_forgeTab+'\',1)">+1</button>'
         + '<button class="forge-dg-btn minus" onclick="event.stopPropagation();forgeAdjust('+entry.id+',\''+_forgeTab+'\',-1)">−1</button>'
+        + '<button class="forge-dg-btn swap" onclick="event.stopPropagation();forgeSwapOpen('+entry.id+',\''+_forgeTab+'\')" title="Swap">⇄</button>'
         + '</div>';
       div.onclick = (function(e) { return function() {
         var card = _cardDb && _cardDb.find(function(c){return c.id===e.id;});
@@ -13757,6 +13790,7 @@
       + (catBadges ? '<div class="forge-li-cats">'+catBadges+'</div>' : '')
       + '</div>'
       + '<div class="forge-li-controls">'
+      + '<button class="forge-li-cat-btn swap" onclick="forgeSwapOpen('+entry.id+',\''+_forgeTab+'\')" title="'+(_forgeTab==='side'?'Swap with a Main/Extra Deck card':'Swap with a Side Deck card')+'">⇄</button>'
       + '<button class="forge-li-cat-btn" onclick="forgeShowConnections('+entry.id+')" title="Card connections">🔗</button>'
       + '<button class="forge-li-cat-btn" onclick="forgeCatPopupOpen('+entry.id+',event)" title="Assign category">🏷</button>'
       + '<button class="forge-li-btn" onclick="forgeAdjust('+entry.id+',\''+_forgeTab+'\',-1)">−</button>'
@@ -13775,6 +13809,81 @@
     var card = _deckCardRecord(cardId);
     if (!card) { var e = ['main','extra','side'].reduce(function(f, sec){ return f || _deckList[sec].find(function(x){ return x.id === cardId; }); }, null); card = e; }
     if (card) openCardDetail(card, { connections: true });
+  }
+
+
+  /* ── Siding: swap one card for one on the other board ──
+     Main/Extra card → pick from the Side Deck cards of the same kind (Extra Deck card ↔ Extra Deck-type card, otherwise Main).
+     Side Deck card  → pick from the Main or Extra Deck, whichever its own card type belongs to.
+     It is always one copy for one copy, so Main/Extra/Side counts never change (and Side can never go over 15 because of a swap). */
+  var _forgeSwapSrc = null;
+  var _SEC_NAME = { main: 'Main Deck', extra: 'Extra Deck', side: 'Side Deck' };
+  function _forgeSwapInfo(cardId, sec) {
+    var src = _deckList[sec].find(function(e) { return e.id === cardId; });
+    if (!src) return null;
+    var other, cands;
+    if (sec === 'side') { other = _deckSection(src); cands = _deckList[other].slice(); }
+    else { other = 'side'; cands = _deckList.side.filter(function(e) { return _deckSection(e) === sec; }); }
+    cands = cands.filter(function(e) { return e.id !== cardId; }).sort(function(a, b) { return a.name.localeCompare(b.name); });
+    return { src: src, sec: sec, other: other, cands: cands };
+  }
+  function forgeSwapOpen(cardId, sec) {
+    var info = _forgeSwapInfo(cardId, sec);
+    var box = document.getElementById('forgeSwapModal');
+    if (!info || !box) return;
+    _forgeSwapSrc = { id: cardId, sec: sec };
+    var counts = '<b>' + _SEC_NAME.main + '</b> stays at ' + _deckTotalCount('main') + ' · <b>' + _SEC_NAME.extra + '</b> ' + _deckTotalCount('extra') + ' · <b>Side</b> ' + _deckTotalCount('side') + '/15';
+    var what = sec === 'side' ? 'a ' + _SEC_NAME[info.other] + ' card' : 'a Side Deck card';
+    var rows = info.cands.map(function(e) {
+      var lv = e.level || e.rank || e.linkval, meta = [e.type, lv ? (e.level ? 'Lv ' : e.rank ? 'Rank ' : 'Link ') + lv : '', e.atk != null && e.atk >= 0 ? 'ATK ' + e.atk : ''].filter(Boolean).join(' · ');
+      return '<div class="fsw-row" onclick="forgeSwapDo(' + cardId + ',\'' + sec + '\',' + e.id + ')">'
+        + '<img src="https://images.ygoprodeck.com/images/cards_small/' + e.img_id + '.jpg" alt="" onerror="this.style.opacity=0.2">'
+        + '<div class="fsw-info"><div class="fsw-name">' + _escHtml(e.name) + '</div><div class="fsw-meta">' + _escHtml(meta) + '</div></div>'
+        + '<span class="fsw-cnt">×' + e.count + '</span><span class="fsw-go">⇄</span></div>';
+    }).join('');
+    var empty = sec === 'side'
+      ? 'No ' + (info.other === 'extra' ? 'Extra Deck' : 'Main Deck') + ' cards to swap this with yet.<br>Add some to the ' + _SEC_NAME[info.other] + ' first.'
+      : 'Your Side Deck has no ' + (sec === 'extra' ? 'Extra Deck-type' : 'Main Deck-type') + ' cards to swap in.<br>Add one to the Side Deck first.';
+    box.innerHTML = '<div class="fsw-box"><div class="fsw-head"><div class="fsw-head-txt">'
+      + '<div class="fsw-title">⇄ SWAP ' + _escHtml(info.src.name) + '</div>'
+      + '<div class="fsw-sub">' + _SEC_NAME[sec] + ' → pick ' + what + ' to trade 1-for-1.<br>' + counts + '</div></div>'
+      + '<button class="fsw-x" onclick="forgeSwapClose()">✕</button></div>'
+      + '<div class="fsw-list">' + (rows || '<div class="fsw-empty">' + empty + '</div>') + '</div></div>';
+    box.classList.add('open');
+  }
+  function forgeSwapClose() {
+    var box = document.getElementById('forgeSwapModal');
+    if (box) box.classList.remove('open');
+    _forgeSwapSrc = null;
+  }
+  function _forgeTakeOne(sec, id) {
+    var list = _deckList[sec], i = list.findIndex(function(e) { return e.id === id; });
+    if (i < 0) return null;
+    var copy = JSON.parse(JSON.stringify(list[i])); copy.count = 1;
+    if (--list[i].count <= 0) list.splice(i, 1);
+    return copy;
+  }
+  function _forgePutOne(sec, entry) {
+    var ex = _deckList[sec].find(function(e) { return e.id === entry.id; });
+    if (ex) ex.count++; else _deckList[sec].push(entry);
+  }
+  function forgeSwapDo(aId, aSec, bId) {
+    var info = _forgeSwapInfo(aId, aSec);
+    var b = info && info.cands.find(function(e) { return e.id === bId; });
+    if (!info || !b) { forgeSwapClose(); return; }
+    var bSec = info.other;                                   // where card B currently lives
+    var snap = JSON.stringify(_deckList), before = ['main', 'extra', 'side'].map(_deckTotalCount);
+    var a = _forgeTakeOne(aSec, aId), bb = _forgeTakeOne(bSec, bId);
+    if (a && bb) { _forgePutOne(bSec, a); _forgePutOne(aSec, bb); }
+    var after = ['main', 'extra', 'side'].map(_deckTotalCount);
+    if (!a || !bb || before.join() !== after.join() || after[2] > Math.max(15, before[2])) {   // counts must not move: undo
+      _deckList = JSON.parse(snap);
+      showToast('⚠️ Swap cancelled: deck counts would change', 'warning', 2500);
+    } else {
+      showToast('⇄ ' + a.name + '  ↔  ' + bb.name, 'success', 2200);
+    }
+    forgeSwapClose();
+    _renderDeckPanel(); _updateDeckBadges(); forgeUpdateCounts(); forgeRenderDeck(); forgeRenderRight(); _forgeUpdateSearchBadges();
   }
 
   function forgeAdjust(cardId, sec, delta) {
@@ -14265,7 +14374,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 53;
+  var APP_VERSION = 54;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
@@ -15728,6 +15837,7 @@
         Open <strong>Forge</strong> from the menu to build decks with <strong>Main</strong>, <strong>Extra</strong> and <strong>Side</strong> tabs, in <strong>List</strong> or <strong>Visual</strong> view.<br>
         <span class="tut-list">📊 <strong>Analytics</strong> — level curve, monster types, archetypes, draw &amp; search effects<br>
           🏷️ <strong>Categories</strong> — tag cards as starters, extenders, hand traps and more<br>
+          ⇄ <strong>Siding</strong> — tap ⇄ on a card to trade it 1-for-1 with a Side Deck card (or, from the Side tab, a Main/Extra card). Deck sizes never change<br>
           ⚠️ <strong>Banlist warnings</strong> — flags forbidden or over-limit cards<br>
           🎲 <strong>Draw simulator</strong> — test opening hands<br>
           📚 <strong>My Decks</strong> · 📋 Text export · ⬇ YDK import/export</span>
