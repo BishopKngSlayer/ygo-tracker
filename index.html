@@ -2948,7 +2948,7 @@
 
   /* Forge header */
   .forge-header {
-    display:flex; align-items:center; gap:16px; padding:14px 24px;
+    display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; padding:14px 24px;
     background:linear-gradient(180deg, rgba(10,10,20,0.98), rgba(5,5,12,0.97));
     border-bottom:1px solid rgba(201,162,39,0.25);
     flex-shrink:0; backdrop-filter:blur(20px);
@@ -2960,7 +2960,7 @@
   }
   .forge-logo span { color:rgba(201,162,39,0.45); font-size:10px; display:block; letter-spacing:5px; margin-top:3px; font-family:'Cinzel',serif; }
   .forge-name-input {
-    flex:1; max-width:340px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    flex:1 1 160px; min-width:140px; max-width:340px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
     border-radius:8px; color:var(--text); font-family:'Cinzel',serif;
     font-size:15px; padding:10px 16px; outline:none; letter-spacing:1px;
   }
@@ -2975,7 +2975,7 @@
   .forge-hcount.extra { color:#88ccaa; border-color:rgba(136,204,170,0.3); background:rgba(136,204,170,0.05); }
   .forge-hcount.side  { color:#ccaa88; border-color:rgba(204,170,136,0.3); background:rgba(204,170,136,0.05); }
   .forge-hcount.over  { color:#ff8888 !important; border-color:rgba(255,80,80,0.4) !important; }
-  .forge-hbtns { display:flex; gap:10px; margin-left:auto; }
+  .forge-hbtns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 10px; margin-left:auto; }
   .forge-hbtn {
     font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px;
     padding:9px 18px; border-radius:7px; cursor:pointer; transition:all .15s;
@@ -2987,6 +2987,13 @@
   .forge-hbtn.gold:hover { background:rgba(201,162,39,0.18); }
   .forge-hbtn.close { color:#ff8888; border-color:rgba(255,80,80,0.3); }
   .forge-hbtn.close:hover { background:rgba(255,80,80,0.1); }
+  @media (max-width: 1400px) {
+    .forge-header { padding:10px 14px; gap:8px 12px; }
+    .forge-logo { font-size:15px; letter-spacing:3px; }
+    .forge-hcount { padding:6px 10px; font-size:11px; letter-spacing:1px; }
+    .forge-hbtn { padding:8px 12px; font-size:11px; letter-spacing:1px; }
+    .forge-hbtn.close { order:99; }
+  }
 
   /* 3-col body */
   .forge-body { display:flex; flex:1; min-height:0; }
@@ -3966,11 +3973,11 @@
   <div class="radial-item" onclick="openLog();toggleRadialMenu()"><span class="ri-icon">📜</span><span class="ri-label">Log</span></div>
   <div class="radial-item" onclick="openRoster();toggleRadialMenu()"><span class="ri-icon">👥</span><span class="ri-label">Roster</span></div>
   <div class="radial-item" onclick="openCardSearch();toggleRadialMenu()"><span class="ri-icon">🃏</span><span class="ri-label">Cards</span></div>
-  <div class="radial-item" data-accent="gold" onclick="toggleRadialMenu();openForge()"><span class="ri-icon">⚒️</span><span class="ri-label">Forge</span></div>
-  <div class="radial-item" id="radialVoiceBtn" onclick="toggleVoice();toggleRadialMenu()"><span class="ri-icon">🎤</span><span class="ri-label">Voice</span></div>
+  <div class="radial-item" data-keep-forge="1" data-accent="gold" onclick="toggleRadialMenu();openForge()"><span class="ri-icon">⚒️</span><span class="ri-label">Forge</span></div>
+  <div class="radial-item" data-keep-forge="1" id="radialVoiceBtn" onclick="toggleVoice();toggleRadialMenu()"><span class="ri-icon">🎤</span><span class="ri-label">Voice</span></div>
   <div class="radial-item" data-accent="gold" onclick="openTutorial();toggleRadialMenu()"><span class="ri-icon">📖</span><span class="ri-label">Tutorial</span></div>
   <div class="radial-item" data-accent="green" onclick="openPartners();toggleRadialMenu()"><span class="ri-icon">🤝</span><span class="ri-label">Join Us</span></div>
-  <div class="radial-item" id="radialViewBtn" onclick="cycleViewMode();toggleRadialMenu()"><span class="ri-icon">🖥️</span><span class="ri-label">View: PC</span></div>
+  <div class="radial-item" data-keep-forge="1" id="radialViewBtn" onclick="cycleViewMode();toggleRadialMenu()"><span class="ri-icon">🖥️</span><span class="ri-label">View: PC</span></div>
   <div class="radial-item" data-accent="gold" onclick="openLadder();toggleRadialMenu()"><span class="ri-icon">🏆</span><span class="ri-label">Ladder</span></div>
 </div>
 <button class="radial-fab" id="radialFab" onclick="toggleRadialMenu()" title="Menu">
@@ -7840,6 +7847,14 @@
 
   /* ━━ RADIAL MENU ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
   var _radialOpen = false;
+  /* The Forge is a full-screen overlay that sits above most panels, so picking a menu item (Cards, Mode, Log, Tutorial ...)
+     has to leave it first; otherwise the new panel opens behind it and the person is stuck. Forge, Voice and View keep it open. */
+  document.getElementById('radialRing').addEventListener('click', function(e) {
+    var it = e.target.closest('.radial-item');
+    if (!it || it.hasAttribute('data-keep-forge')) return;
+    var fo = document.getElementById('forgeOverlay');
+    if (fo && fo.classList.contains('open')) closeForge();
+  }, true);
   function toggleRadialMenu() {
     _radialOpen = !_radialOpen;
     var fab = document.getElementById('radialFab');
@@ -14250,7 +14265,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 52;
+  var APP_VERSION = 53;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
