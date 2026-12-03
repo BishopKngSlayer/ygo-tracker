@@ -3393,6 +3393,35 @@
   .cdetail-back.show { display:inline-block; }
   .cdetail-action-btn.conn { background:rgba(120,220,170,0.1); border:1px solid rgba(120,220,170,0.35); color:#88ddbb; }
   .cdetail-action-btn.conn.active { background:rgba(120,220,170,0.25); }
+  .cdetail-action-btn.advbtn { background:rgba(190,140,255,0.1); border:1px solid rgba(190,140,255,0.35); color:#c9a6ff; }
+  .cdetail-action-btn.advbtn.active { background:rgba(190,140,255,0.25); }
+  #cdetailAdv { display:none; margin-top:16px; }
+  #cdetailAdv.open { display:block; }
+  .adv-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:6px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
+  .adv-head em { font-style:normal; letter-spacing:.4px; font-size:10px; opacity:.85; }
+  .adv-sum { font-size:12px; color:#c9c9e8; margin-bottom:10px; }
+  .adv-sec-title { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); margin:12px 0 6px; }
+  .adv-row { border:1px solid rgba(255,255,255,0.09); border-left:3px solid #8a8aa8; border-radius:8px; background:rgba(255,255,255,0.025); padding:10px 12px; margin-bottom:8px; }
+  .adv-row.q { border-left-color:#ff8a4c; } .adv-row.t { border-left-color:#6aa8ff; } .adv-row.i { border-left-color:#7dd69b; }
+  .adv-row.s { border-left-color:#c58aff; } .adv-row.a { border-left-color:var(--gold); } .adv-row.c { border-left-color:#8a8aa8; }
+  .adv-kind { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:#fff; margin-bottom:6px; }
+  .adv-chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; }
+  .adv-chip { font-size:10.5px; line-height:1.3; padding:2px 8px; border-radius:11px; border:1px solid rgba(255,255,255,0.2); color:#d4d4ee; background:rgba(255,255,255,0.04); }
+  .adv-chip.k { border-color:rgba(120,220,170,0.55); color:#9fe6c3; }
+  .adv-chip.n { color:#9a9ab8; }
+  .adv-chip.t { border-style:dashed; }
+  .adv-chip.c { border-style:dashed; border-color:rgba(255,190,80,0.6); color:#ffcf7a; }
+  .adv-chip.d { border-color:rgba(190,140,255,0.4); color:#d2b8ff; border-style:dashed; }
+  .adv-text { font-size:12.5px; line-height:1.5; color:#e4e4f4; }
+  .adv-flavor { font-style:italic; color:#a8a8c8; }
+  .adv-bul { margin:6px 0 0 18px; padding:0; font-size:12px; line-height:1.45; color:#cfcfe8; }
+  .adv-part { font-size:12px; line-height:1.45; margin-top:5px; color:#cfcfe8; }
+  .adv-part b { color:#fff; font-weight:600; } .adv-part small { color:var(--dim); }
+  .adv-why { font-size:10.5px; color:#8a8ab0; margin-top:6px; }
+  .adv-verify { font-size:11px; color:#ffcf7a; margin-top:6px; }
+  .adv-foot { margin-top:10px; font-size:11.5px; line-height:1.5; color:#b4b4d4; }
+  .adv-foot summary { cursor:pointer; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
+  .adv-foot a { color:#9fe6c3; }
   #cdetailConn { display:none; margin-top:16px; }
   #cdetailConn.open { display:block; }
   .conn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
@@ -4934,7 +4963,9 @@
         <button class="cdetail-action-btn deck"  onclick="_detailAdd(false)">➕ Add to Deck</button>
         <button class="cdetail-action-btn" style="background:rgba(80,120,200,0.1);border:1px solid rgba(80,120,200,0.3);color:#aabbee;" onclick="_detailAdd(true)">🔄 Side Deck</button>
         <button class="cdetail-action-btn conn" id="cdetailConnBtn" onclick="toggleCardConnections()">🔗 Connections</button>
+        <button class="cdetail-action-btn advbtn" id="cdetailAdvBtn" onclick="toggleCardAdvanced()">🔬 Advanced</button>
       </div>
+      <div id="cdetailAdv"></div>
       <div id="cdetailConn"></div>
     </div>
   </div>
@@ -11762,6 +11793,10 @@
     var wantConn = !!opts.connections || (opts.push && connPanel && connPanel.classList.contains('open'));
     if (connPanel) { connPanel.classList.remove('open'); connPanel.innerHTML = ''; }
     if (connBtn) connBtn.classList.remove('active');
+    var advPanel = document.getElementById('cdetailAdv'), advBtn = document.getElementById('cdetailAdvBtn');
+    var wantAdv = !!opts.advanced || ((opts.push || opts.keepStack) && advPanel && advPanel.classList.contains('open'));
+    if (advPanel) { advPanel.classList.remove('open'); advPanel.innerHTML = ''; }
+    if (advBtn) advBtn.classList.remove('active');
     var img_id = card.card_images && card.card_images[0] ? card.card_images[0].id : card.id;
     document.getElementById('cdetailImg').src = 'https://images.ygoprodeck.com/images/cards/' + img_id + '.jpg';
     document.getElementById('cdetailName').textContent = card.name;
@@ -11800,6 +11835,7 @@
     document.getElementById('cdetailDesc').textContent = card.desc || '';
     document.getElementById('cardDetailOverlay').classList.add('open');
     var wrap = document.querySelector('#cardDetailOverlay .cdetail-wrap'); if (wrap) wrap.scrollTop = 0;
+    if (wantAdv) toggleCardAdvanced(true);
     if (wantConn) toggleCardConnections(true);
   }
 
@@ -12442,6 +12478,317 @@
       doCardSearch();
     }
   }
+/* ADV-BEGIN — Advanced Card View: reads a card's own text and labels each effect */
+  function _advMask(s) {
+    var q = '', p = '', inQ = false, depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === '"') { inQ = !inQ; q += ch; p += ch; continue; }
+      if (inQ) { q += '_'; p += '_'; continue; }
+      if (ch === '(') { depth++; q += ch; p += ch; continue; }
+      if (ch === ')') { depth = Math.max(0, depth - 1); q += ch; p += ch; continue; }
+      q += ch; p += depth > 0 ? '_' : ch;
+    }
+    return { q: q, p: p };
+  }
+  // Split one card-text line into sentences (periods inside quotes/parentheses don't count)
+  function _advSentences(line) {
+    var p = _advMask(line).p, out = [], start = 0;
+    for (var i = 0; i < line.length; i++) {
+      if (p.charAt(i) === '.' && (i === line.length - 1 || /\s/.test(p.charAt(i + 1))) && !/\d/.test(p.charAt(i - 1) || '')) {
+        var s = line.slice(start, i + 1).trim(); if (s) out.push(s); start = i + 1;
+      }
+    }
+    var rest = line.slice(start).trim(); if (rest) out.push(rest);
+    return out;
+  }
+  var _ADV_LIMIT_RE = /^(?:You can only|You cannot|Only once|This (?:effect|card) can only)\b[^]*\b(?:once|twice|per turn|per Duel|per Chain|that turn|while)\b/i;
+  var _ADV_CONT_RE = /^(?:\(|Also,|Then,|After that|If you do|If you cannot|If this effect|Otherwise|Neither player|You must|The (?:effect|activation)|Those|These|Both)\b/i;
+  function _advLimit(s) {          // a limiter sentence → {scope,kind,txt}
+    var q = _advMask(s).q, named = /"[^"]+"/.test(s);
+    var kind = /once per Duel/i.test(q) ? 'duel' : /once per Chain/i.test(q) ? 'chain' : /twice per turn/i.test(q) ? 'twice'
+      : /once while/i.test(q) ? 'while' : /per turn/i.test(q) || /once each turn/i.test(q) ? 'turn' : 'turn';
+    var scope = /each effect|1 of the following|1 [^"]*"[^"]+" effect|1 effect/i.test(q) || /\b(?:each|1) of (?:its|the) effects\b/i.test(q) ? 'all' : /1 "[^"]+" per turn|activate 1/i.test(q) ? 'activation' : 'prev';
+    return { scope: scope, kind: kind, named: named, txt: s };
+  }
+  function _advOptLabel(kind, named) {
+    if (kind === 'duel') return 'Once per Duel';
+    if (kind === 'chain') return 'Once per Chain';
+    if (kind === 'while') return 'Once while it stays face-up';
+    if (kind === 'twice') return 'Twice per turn';
+    return named ? 'Once per turn (copies with this name share the limit)' : 'Once per turn (each copy separately)';
+  }
+  var _ADV_EVENT_RE = /\b(?:Summon(?:ed)?|Set|destroy(?:ed)?|sent|send|activat\w+|declar\w+|attack\w*|battl\w+|banish\w*|add(?:ed)?|flip\w*|leav\w+|return\w*|Tribut\w+|inflict\w*|take|takes|place\w*|draw\w*|discard\w*|use\w*|resolv\w+|negat\w+|chosen|target\w*|equip\w*|chang\w+|reveal\w*|shuffl\w+|damage|Phase|Standby|attach\w*|detach\w*|treat\w*|becomes?|gain\w*|loses?|would)\b/i;
+  var _ADV_COST_RE = /\b(discard|Tribute|banish|pay|send|detach|remove|return|reveal|shuffle|Release|destroy|sacrifice|Set|flip|give control)\b/i;
+  var _ADV_DOES = [
+    ['Search (Deck → hand)', /\badd\b[^.;]*\bfrom (?:your |either |the )?Deck to (?:your |the )?hand/i],
+    ['Special Summon', /\bSpecial Summon\b(?!ed)/],
+    ['Negate', /\bnegat(?:e|es|ed)\b/i],
+    ['Destroy', /\bdestroy\b/i],
+    ['Banish', /\bbanish\b/i],
+    ['Draw', /\bdraw(?:s)? (?:\d|a card|cards|that many|as many|the same)/i],
+    ['Excavate', /\bexcavate\b/i],
+    ['Add to hand', /\badd\b[^.;]*\bto (?:your |the )?hand/i],
+    ['Send to GY', /\bsend\b[^.;]*\bto the GY\b/i],
+    ['Return / shuffle', /\b(?:return|shuffle)\b[^.;]*\b(?:hand|Deck)\b/i],
+    ['Burn (damage)', /\binflict\b[^.;]*\bdamage\b/i],
+    ['Recover LP', /\bgain\b[^.;]*\bLP\b/i],
+    ['Take control', /\btake control\b/i],
+    ['ATK/DEF change', /\b(?:gains?|loses?)\b[^.;]*\b(?:ATK|DEF)\b|\b(?:ATK|DEF)\b[^.;]*\b(?:becomes|is doubled|is halved|equal to)\b/i],
+    ['Protection', /\bcannot be (?:destroyed|targeted|Tributed|banished|used as material|negated)\b|\bunaffected by\b/i],
+    ['Attack restriction', /\bcannot (?:attack|declare an attack)\b|\bmust attack\b|\bcan attack directly\b|\bmake a second attack\b|\battack all\b/i]
+  ];
+
+  // Build the item list for one block of text (a monster's effect text, a Pendulum Effect, a Spell/Trap)
+  function _advItems(text, skipFirstLine) {
+    var lines = String(text || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+    var items = [], limits = [];
+    lines.forEach(function(line) {
+      if (line.charAt(0) === '●' || line.charAt(0) === '•') {
+        if (items.length) items[items.length - 1].bullets.push(line.replace(/^[●•]\s*/, ''));
+        else items.push({ text: line.replace(/^[●•]\s*/, ''), bullets: [], limits: [] });
+        return;
+      }
+      _advSentences(line).forEach(function(s) {
+        if (_ADV_LIMIT_RE.test(s)) { limits.push({ lim: _advLimit(s), at: items.length }); return; }
+        if (items.length && _ADV_CONT_RE.test(s) && !/:\s*\S/.test(_advMask(s).p)) { items[items.length - 1].text += ' ' + s; return; }
+        items.push({ text: s, bullets: [], limits: [] });
+      });
+    });
+    // attach limiter sentences
+    limits.forEach(function(L) {
+      var lim = L.lim;
+      if (lim.scope === 'all') items.forEach(function(it) { var pp = _advMask(it.text).p; if (/[:;]/.test(pp)) it.limits.push(lim); });
+      else if (lim.scope === 'activation') { if (items.length) items[0].limits.push(lim); }
+      else { var idx = Math.min(L.at, items.length) - 1; if (idx < 0) idx = 0; if (items[idx]) items[idx].limits.push(lim); }
+    });
+    return items;
+  }
+
+  function _advClassify(it, ctx) {
+    var t = it.text, m = _advMask(t), q = m.q, p = m.p;
+    var r = { text: t, bullets: it.bullets, kind: '', chain: null, chainNote: '', optional: null, cost: '', target: false, hasCost: false,
+              condition: '', zone: '', timing: '', does: [], opt: [], src: 'k' };
+    var ci = -1, i;
+    for (i = 0; i < p.length; i++) if (p.charAt(i) === ':' && /\S/.test(p.slice(i + 1))) { ci = i; break; }
+    var si = -1; for (i = (ci < 0 ? 0 : ci); i < p.length; i++) if (p.charAt(i) === ';') { si = i; break; }
+    var header = ci >= 0 ? t.slice(0, ci).trim() : '';
+    var afterC = ci >= 0 ? t.slice(ci + 1).trim() : t;
+    var body = si >= 0 ? t.slice(si + 1).trim() : afterC;          // resolution
+    var pre = si >= 0 ? t.slice(ci >= 0 ? ci + 1 : 0, si).trim() : '';  // cost / target
+    var qHeader = ci >= 0 ? q.slice(0, ci) : '';
+    var activated = ci >= 0 || si >= 0;
+    var isST = ctx.st;
+    var trailingColon = /[:;]\s*$/.test(p);
+    // ── kind ──
+    if (isST && ctx.first) {
+      r.kind = ctx.stRace === 'Counter' ? 'Counter Trap activation' : /Trap/.test(ctx.stType) ? 'Trap activation' : ctx.stRace === 'Quick-Play' ? 'Quick-Play Spell activation' : 'Spell activation';
+      r.chain = true; r.chainNote = 'Activating a Spell/Trap card always starts a chain';
+      r.condition = header;
+    } else if (!activated || (ci < 0 && si < 0)) {
+      if (/^You can only control\b/i.test(t)) {
+        r.kind = 'Control limit'; r.chain = false; r.chainNote = 'A rule on how many you can control — not an effect, never uses the chain';
+      } else if (/^(?:Must|Cannot be (?:Normal|Special|Tribute|Flip) Summon|Cannot be Set|This card (?:cannot be|can only|must be|is unaffected)|You can only Special Summon|Must first be|If this card (?:is|would be) (?:Special Summoned|Normal Summoned) [^:;]*,\s*it)/i.test(t) && /\bSummon|\bcontrol\b/i.test(q) && !/^This card is unaffected/i.test(t)) {
+        r.kind = 'Summoning condition'; r.chain = false; r.chainNote = 'A summoning condition is not an effect — it never uses the chain';
+      } else if (/Special Summon this card\s*\(/i.test(q) || /Tribute Summon this card\s*\(/i.test(q)) {
+        r.kind = 'Built-in summon procedure'; r.chain = false;
+        r.chainNote = 'A parenthesised Special Summon is a Built-In Summon: it doesn’t start a chain, but the “Summon” itself can be negated by effects that negate a Summon';
+        r.optional = /\byou can\b/i.test(q);
+      } else if (/\binstead\b/i.test(q) && /^(?:If|When|During|While)\b/i.test(t) && !isST) {
+        r.kind = 'Replacement effect'; r.chain = false; r.chainNote = 'An “instead” effect replaces an event as it happens — it isn’t activated, so it doesn’t start a chain'; r.optional = /\byou can\b/i.test(q);
+      } else if (/^(?:Once per turn[,:]?\s*)?You can\s/i.test(t) && !isST) {
+        r.kind = 'Ignition Effect (older wording)'; r.chain = true; r.optional = true;
+        r.chainNote = 'Printed without a colon (older wording) but still plays as an Ignition Effect and starts a chain';
+      } else if (/^(?:If|When)\b[^]*,\s*you can\b/i.test(q) && !isST) {
+        r.condition = t.split(/,\s*you can\b/i)[0]; body = t; r.chain = true; r.optional = true;
+        if (_ADV_EVENT_RE.test(_advMask(r.condition).q.replace(/^\s*(?:if|when)\s+/i, ''))) { r.kind = 'Trigger Effect (older wording)'; r.chainNote = 'Printed without a colon (older wording) but still plays as a Trigger Effect and starts a chain'; }
+        else { r.kind = 'Ignition Effect (older wording)'; r.chainNote = 'Printed without a colon (older wording): a conditional Ignition Effect — you activate it yourself in your Main Phase while the condition is true'; }
+      } else {
+        r.kind = isST ? (ctx.first ? 'Activation' : 'Rule / ongoing text') : (/^Each time|^Whenever/i.test(t) ? 'Continuous effect (counts/reacts, no chain)' : 'Continuous effect');
+        r.chain = false; r.chainNote = isST ? 'Not an activated effect — it just applies while the card is face-up' : 'No colon or semicolon: a Continuous effect applies automatically and does not start a chain';
+      }
+    } else {
+      r.chain = true; r.chainNote = 'Has a colon/semicolon, so activating it starts a chain';
+      if (/\(Quick Effect\)/i.test(header)) { r.kind = 'Quick Effect'; r.chainNote = 'Quick Effect (Spell Speed 2): can be activated on your opponent’s turn too'; }
+      else if (/^during either player'?s turn\b/i.test(header)) { r.kind = 'Quick Effect'; r.chainNote = '“During either player’s turn” is Quick Effect timing (older text without the “(Quick Effect)” tag)'; }
+      else if (/^FLIP\b/i.test(t)) { r.kind = 'Flip effect (Trigger)'; }
+      else if (/^(?:during your Main Phase|once per turn|you can|while)\b/i.test(header) || (ci < 0)) { r.kind = 'Ignition Effect'; }
+      else if (/^(?:if|when|after|each time|whenever|at the (?:start|end)|during)\b/i.test(header)) {
+        var hq = qHeader.replace(/^\s*(?:if|when|after)\s+/i, '');
+        r.kind = (/^during\b/i.test(header) && /main phase/i.test(header)) || (!_ADV_EVENT_RE.test(hq) && /^(?:if|when|after)\b/i.test(header)) ? 'Ignition Effect' : 'Trigger Effect';
+      }
+      else r.kind = 'Ignition Effect';
+      if (r.kind === 'Ignition Effect') r.chainNote = 'Ignition Effect: you activate it yourself, in your own Main Phase, when the chain is empty';
+      r.condition = header;
+      if (!/\(Quick Effect\)/i.test(header) && /^FLIP/i.test(t)) r.condition = '';
+      r.condition = r.condition.replace(/\s*\(Quick Effect\)\s*/i, ' ').trim();
+      if (si >= 0) {
+        r.cost = pre;
+        var qpre = q.slice(ci >= 0 ? ci + 1 : 0, si);
+        var tgt = qpre.search(/\btarget\b/i);
+        r.target = tgt >= 0;
+        r.hasCost = _ADV_COST_RE.test(tgt >= 0 ? qpre.slice(0, tgt) : qpre);
+      }
+      var afterQ = (ci >= 0 ? q.slice(ci + 1) : q);
+      if (/\byou can\b/i.test(afterQ.slice(0, si >= 0 ? si - ci : afterQ.length))) r.optional = true;
+      else if (/\byou can\b/i.test(afterQ)) r.optional = null;
+      else r.optional = false;
+      if (r.kind === 'Trigger Effect' || r.kind === 'Flip effect (Trigger)') {
+        if (r.optional && /^when\b/i.test(header)) r.timing = 'when';
+        else if (r.optional && /^if\b/i.test(header)) r.timing = 'if';
+      }
+    }
+    // ── where it works (only when the text says “this card” is somewhere other than the field) ──
+    var zall = q;
+    var zf = /\bdiscard this card\b|\bthis card (?:in|from) your hand\b|\breveal this card in your hand\b|\bthis card is in your hand\b/i.test(zall) ? 'Hand'
+      : /\bthis card (?:in|from) your (?:GY|Graveyard)\b|\bthis card is in your (?:GY|Graveyard)\b|\b(?:banish|send|return|shuffle|place|Tribute) this card from your (?:GY|Graveyard)\b/i.test(zall) ? 'GY'
+      : /\bthis card (?:is|that is) banished\b|\bthis card from your banishment\b|\bwhile this card is banished\b/i.test(zall) ? 'Banished'
+      : /\bthis card (?:in|from) your (?:Pendulum Zone|Spell & Trap Zone)\b/i.test(zall) ? 'Pendulum/S&T Zone'
+      : /\bthis card (?:in|from) your (?:Deck|Extra Deck)\b/i.test(zall) ? 'Deck' : '';
+    r.zone = zf;
+    // ── what it does ──
+    var resq = _advMask(it.bullets.length && trailingColon ? (body + ' ' + it.bullets.join(' ')) : body).q;
+    if (r.chain) {
+      _ADV_DOES.forEach(function(d) { if (d[1].test(resq)) r.does.push(d[0]); });
+    } else {
+      _ADV_DOES.forEach(function(d) { if ((d[0] === 'Protection' || d[0] === 'ATK/DEF change' || d[0] === 'Attack restriction' || d[0] === 'Negate') && d[1].test(q)) r.does.push(d[0]); });
+    }
+    // ── limiters (printed in the card text) ──
+    var lims = it.limits.slice();
+    var own = /\bonce per turn\b|\bonce per Duel\b|\bonce per Chain\b|\btwice per turn\b/i.exec(q);
+    if (own && !lims.length) lims.push({ kind: /Duel/i.test(own[0]) ? 'duel' : /Chain/i.test(own[0]) ? 'chain' : /twice/i.test(own[0]) ? 'twice' : 'turn', named: false, scope: 'prev', txt: own[0] });
+    if (!isST && (r.kind === 'Trigger Effect' || r.kind === 'Ignition Effect' || r.kind === 'Flip effect (Trigger)') && /\bnegat/i.test(_advMask(body).q)) r.verify = 'Negating effects like this are often Quick Effects on older printings that lack the “(Quick Effect)” tag — confirm in the Konami card database.';
+    r.res = activated ? body : ''; r.hasColon = ci >= 0; r.hasSemi = si >= 0;
+    r.opt = lims.map(function(l) { return { label: _advOptLabel(l.kind, l.named), txt: l.txt }; });
+    return r;
+  }
+
+  var _ADV_EXTRA_RE = /Fusion|Synchro|XYZ|Link/;
+  function _advParse(card) {
+    var type = card.type || '', desc = String(card.desc || '');
+    var out = { sections: [], flavor: false, summary: null };
+    if (/Normal Monster|Normal Tuner|Token|Skill/.test(type) && !/Effect/.test(type)) { out.flavor = true; return out; }
+    var isST = /Spell|Trap/.test(type), stRace = isST ? (card.race || 'Normal') : '';
+    var blocks = [];   // {title, text, pendulum}
+    var pm = /\[\s*Pendulum Effect\s*\]/i.exec(desc), mm = /\[\s*(?:Monster Effect|Flavor Text)\s*\]/i.exec(desc);
+    if (pm) {
+      var pEnd = mm && mm.index > pm.index ? mm.index : desc.length;
+      blocks.push({ title: 'Pendulum Effect', text: desc.slice(pm.index + pm[0].length, pEnd).trim(), pend: true });
+      if (mm && mm.index > pm.index) blocks.push({ title: /Flavor/i.test(mm[0]) ? 'Flavor text' : 'Monster Effect', text: desc.slice(mm.index + mm[0].length).trim(), flavor: /Flavor/i.test(mm[0]) });
+    } else blocks.push({ title: isST ? 'Card text' : 'Effects', text: desc });
+    var N = { quick: 0, chain: 0, opt: 0, any: 0, hand: 0, trig: 0, ign: 0, cont: 0 };
+    blocks.forEach(function(b) {
+      if (b.flavor) { out.sections.push({ title: b.title, flavorOnly: true, text: b.text, rows: [] }); return; }
+      var lines = b.text, mats = '';
+      if (!isST && !b.pend && _ADV_EXTRA_RE.test(type)) {
+        var nl = lines.indexOf('\n'), first = nl >= 0 ? lines.slice(0, nl) : lines;
+        if (!/[.:;]\s*$/.test(first.trim()) || /\+|\bmonsters?\b/.test(first) && !/:/.test(first)) { mats = first.trim(); lines = nl >= 0 ? lines.slice(nl + 1) : ''; }
+      }
+      var items = _advItems(lines), rows = [];
+      if (mats) rows.push({ kind: _advMatKind(type), text: mats, bullets: [], chain: false, chainNote: 'Summoning requirement — not an effect, so it never uses the chain', does: [], opt: [], isMats: true });
+      if (isST && /Continuous|Field|Equip/.test(stRace) && items.length && !/:\s*\S/.test(_advMask(items[0].text).p) && !/^(?:Target|Activate)/i.test(items[0].text)) {
+        // activation itself carries no effect text — add a synthetic row
+        rows.push({ kind: stRace + (/Trap/.test(type) ? ' Trap' : ' Spell') + ' — activation', text: '(Activating the card itself)', bullets: [], chain: true,
+                    chainNote: 'Activating a Spell/Trap card always starts a chain', does: [], opt: [], synthetic: true });
+      }
+      items.forEach(function(it, idx) {
+        var cl = _advClassify(it, { st: isST, first: isST && idx === 0 && !/Continuous|Field/.test(stRace) || (isST && idx === 0 && /Equip/.test(stRace)), stRace: stRace, stType: type });
+        if (isST && idx === 0 && /Continuous|Field/.test(stRace) && cl.kind === 'Continuous effect') { /* keep as continuous */ }
+        rows.push(cl);
+      });
+      if (!rows.length) rows.push({ kind: 'No effect text', text: '', bullets: [], chain: null, does: [], opt: [] });
+      rows.forEach(function(r) {
+        if (r.isMats || r.synthetic) { if (r.synthetic) { N.any++; N.chain++; } return; }
+        N.any++;
+        if (r.kind === 'Quick Effect') N.quick++;
+        if (r.chain) N.chain++;
+        if (r.opt && r.opt.length) N.opt++;
+        if (r.zone === 'Hand') N.hand++;
+      });
+      out.sections.push({ title: b.title, rows: rows });
+    });
+    out.summary = N;
+    return out;
+  }
+  function _advMatKind(type) {
+    return /Fusion/.test(type) ? 'Fusion Materials' : /Synchro/.test(type) ? 'Synchro Materials' : /XYZ/.test(type) ? 'Xyz Materials' : /Link/.test(type) ? 'Link Materials' : 'Materials';
+  }
+/* ADV-END */
+
+
+  /* ── Advanced Card View: panel ── */
+  function _advChip(cls, text, title) { return '<span class="adv-chip ' + cls + '"' + (title ? ' title="' + _escHtml(title) + '"' : '') + '>' + text + '</span>'; }
+  function _advRowClass(k) {
+    return /Quick/.test(k) ? 'q' : /Trigger|Flip/.test(k) ? 't' : /Ignition/.test(k) ? 'i' : /Materials|Summon|Control limit/.test(k) ? 's' : /activation|Activation/.test(k) ? 'a' : 'c';
+  }
+  function toggleCardAdvanced(forceOpen) {
+    var panel = document.getElementById('cdetailAdv'), btn = document.getElementById('cdetailAdvBtn');
+    if (!panel) return;
+    var open = forceOpen === true ? true : !panel.classList.contains('open');
+    panel.classList.toggle('open', open);
+    if (btn) btn.classList.toggle('active', open);
+    if (open) _renderCardAdvanced();
+  }
+  function _renderCardAdvanced() {
+    var panel = document.getElementById('cdetailAdv'), card = _currentDetailCard;
+    if (!panel || !card) return;
+    var html = '<div class="adv-head"><span>🔬 ADVANCED VIEW</span><em>read from this card’s own text</em></div>';
+    if (!card.desc) { panel.innerHTML = html + '<div class="conn-empty">No card text loaded for this card yet.</div>'; return; }
+    var a = _advParse(card);
+    if (a.flavor) {
+      panel.innerHTML = html + '<div class="conn-empty">Normal Monster — flavor text only, no effects to break down.</div>';
+      return;
+    }
+    var N = a.summary || {};
+    var sum = [];
+    sum.push(N.any + (N.any === 1 ? ' effect' : ' effects'));
+    if (N.chain) sum.push(N.chain + ' start' + (N.chain === 1 ? 's' : '') + ' a chain');
+    if (N.quick) sum.push(N.quick + ' Quick Effect' + (N.quick === 1 ? '' : 's'));
+    if (N.opt) sum.push(N.opt + ' with a use limit');
+    if (N.hand) sum.push(N.hand + ' from the hand');
+    html += '<div class="adv-sum">' + _escHtml(sum.join('  ·  ')) + '</div>';
+    a.sections.forEach(function(sec) {
+      if (a.sections.length > 1 || sec.flavorOnly) html += '<div class="adv-sec-title">' + _escHtml(sec.title) + '</div>';
+      if (sec.flavorOnly) { html += '<div class="adv-text adv-flavor">' + _escHtml(sec.text) + '</div>'; return; }
+      sec.rows.forEach(function(r) {
+        var chips = '';
+        if (r.chain === true) chips += _advChip('k', '⛓ Starts a chain', r.chainNote);
+        else if (r.chain === false) chips += _advChip('n', '⛓ No chain', r.chainNote);
+        if (r.chain && r.optional === true) chips += _advChip('t', 'Optional (“you can”)', 'Read from the wording: “you can” means you choose whether to use it.');
+        else if (r.chain && r.optional === false) chips += _advChip('t', 'Mandatory', 'No “you can” in the activated part, so it happens if the condition is met.');
+        if (r.hasCost) chips += _advChip('k', '💰 Has a cost', 'Something is paid before the semicolon; costs are not part of the resolution.');
+        if (r.target) chips += _advChip('k', '🎯 Targets', 'The word “target” appears before the semicolon.');
+        r.opt.forEach(function(o) { chips += _advChip('t', '🔁 ' + _escHtml(o.label), o.txt); });
+        if (r.zone) chips += _advChip('t', '📍 From: ' + _escHtml(r.zone), 'The text says “this card” in or from this location.');
+        if (r.zone === 'Hand' && /Quick/.test(r.kind)) chips += _advChip('t', '✋ Hand-trap style', 'A Quick Effect that works from your hand.');
+        if (r.timing === 'when') chips += _advChip('c', '⏱ “When…you can”: can miss the timing', 'Community-explained rule, not checked against a Konami page here: if something else happens after the trigger event, an optional “When” effect can’t be activated.');
+        else if (r.timing === 'if') chips += _advChip('c', '⏱ “If…you can”: won’t miss the timing', 'Community-explained rule, not checked against a Konami page here: optional “If” effects can still be activated after other things happen.');
+        r.does.forEach(function(d) { chips += _advChip('d', _escHtml(d)); });
+        var parts = '';
+        if ((r.hasColon || r.hasSemi) && r.kind !== 'No effect text') {
+          if (r.condition) parts += '<div class="adv-part"><b>Condition</b> <small>(before the colon)</small> ' + _escHtml(r.condition) + '</div>';
+          if (r.hasSemi && r.cost) parts += '<div class="adv-part"><b>' + (r.hasCost && r.target ? 'Cost &amp; target' : r.target ? 'Target' : r.hasCost ? 'Cost' : 'Before the semicolon') + '</b> <small>(before the semicolon)</small> ' + _escHtml(r.cost) + '</div>';
+          if (r.res) parts += '<div class="adv-part"><b>Resolves</b> <small>(after the ' + (r.hasSemi ? 'semicolon' : 'colon') + ')</small> ' + _escHtml(r.res) + '</div>';
+        }
+        html += '<div class="adv-row ' + _advRowClass(r.kind) + '"><div class="adv-kind">' + _escHtml(r.kind) + '</div>'
+          + (chips ? '<div class="adv-chips">' + chips + '</div>' : '')
+          + '<div class="adv-text">“' + _escHtml(r.text) + '”</div>'
+          + (r.bullets && r.bullets.length ? '<ul class="adv-bul">' + r.bullets.map(function(b) { return '<li>' + _escHtml(b) + '</li>'; }).join('') + '</ul>' : '')
+          + parts
+          + (r.chainNote ? '<div class="adv-why">' + _escHtml(r.chainNote) + '</div>' : '')
+          + (r.verify ? '<div class="adv-verify">⚠ ' + _escHtml(r.verify) + '</div>' : '')
+          + '</div>';
+      });
+    });
+    html += '<details class="adv-foot"><summary>How these labels are decided</summary>'
+      + '<p><b>From Konami’s rules (solid lines):</b> a colon or semicolon on a monster (or Continuous Spell/Trap) effect means it starts a chain; Spells and Traps always start one when activated; the text before a colon is the condition, before a semicolon is the cost/target, and after is the resolution; Quick Effects are marked “(Quick Effect)”; a parenthesised “(from your hand)” Special Summon is a Built-In Summon, which doesn’t start a chain.</p>'
+      + '<p><b>Read from the wording (dashed lines):</b> Optional vs. mandatory (“you can”), once-per-turn limits, where the effect works from, and the “does what” tags come from the card’s own words. Konami’s rulebook doesn’t define those labels, so they are good guides, not rulings.</p>'
+      + '<p><b>Community-explained (amber):</b> the “If” vs. “When” timing note comes from community rules guides; I couldn’t confirm it on a Konami page for this build.</p>'
+      + '<p><b>Older cards:</b> text printed before “(Quick Effect)” tags may show a Quick Effect as Trigger or Ignition. When it matters, check the card’s Q&amp;A in the <a href="https://www.db.yugioh-card.com/yugiohdb/" target="_blank" rel="noopener">Konami Card Database</a>.</p>'
+      + '</details>';
+    panel.innerHTML = html;
+  }
+
   function toggleCardConnections(forceOpen) {
     var panel = document.getElementById('cdetailConn'), btn = document.getElementById('cdetailConnBtn');
     if (!panel) return;
@@ -14374,7 +14721,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 54;
+  var APP_VERSION = 55;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
@@ -15826,7 +16173,8 @@
       <div class="tutorial-slide-body">
         Tap any card for its full details. Press <strong>🔗 Connections</strong> for four dropdowns: <strong>How to get it</strong> (<em>Can be searched by</em>, <em>Can be Special Summoned from GY by</em>), <strong>Where it takes you</strong> (<em>Can add from Deck</em>), <strong>Archetype &amp; related</strong> and <strong>Generic effects</strong> (effects that find a card by type, level or attribute instead of by name, like "add 1 Level 4 Warrior"; hover a card to see which).<br><br>
         Tap a connection to jump to it, then use <strong>Back</strong> to return. <strong>Hide Forbidden</strong> removes banned cards from the list.<br><br>
-        <span class="tut-list">Connections are estimated from card text, so treat them as a guide, not a rules check.</span>
+        Press <strong>🔬 Advanced</strong> to break the card's text into each effect: Quick, Trigger or Ignition, whether it <strong>starts a chain</strong>, its cost and target, optional or mandatory, and once-per-turn limits. Each effect shows the card's own words beside its labels, so you can check it before you buy or play it.<br><br>
+        <span class="tut-list">Connections and the Advanced view are estimated from card text, so treat them as a guide, not a rules check. For official rulings use the Konami Card Database.</span>
       </div>
     </div>
 
