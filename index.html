@@ -2938,40 +2938,98 @@
   }
 
   /* ═══ 🔨 HAND LAB — test-hand simulator inside the Forge ═══ */
-  #forgeSimOverlay { display:none; position:fixed; inset:0; z-index:620; background:var(--darker); flex-direction:column; }
+  @property --ang { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  #forgeSimOverlay { display:none; position:fixed; inset:0; z-index:620; flex-direction:column; overflow:hidden;
+    background:radial-gradient(ellipse at 50% -10%, rgba(88,58,160,0.38), transparent 62%), radial-gradient(ellipse at 85% 110%, rgba(201,162,39,0.14), transparent 55%), var(--darker); }
   #forgeSimOverlay.open { display:flex; }
-  .sim-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:10px 16px; border-bottom:1px solid rgba(201,162,39,0.25); background:rgba(5,5,12,0.97); flex-shrink:0; }
-  .sim-title { font-family:'Cinzel Decorative',serif; font-size:16px; color:var(--gold); letter-spacing:3px; margin-right:auto; }
-  .sim-title span { display:block; font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:rgba(201,162,39,0.5); margin-top:2px; }
+  #forgeSimOverlay::before { content:''; position:absolute; inset:-50% 0 0 0; pointer-events:none; opacity:.55;
+    background-image:radial-gradient(1.4px 1.4px at 20px 30px, rgba(255,255,255,.55), transparent 60%), radial-gradient(1px 1px at 90px 120px, rgba(190,170,255,.5), transparent 60%), radial-gradient(1.6px 1.6px at 160px 70px, rgba(255,225,150,.45), transparent 60%);
+    background-size:200px 160px; animation:simStars 90s linear infinite; }
+  @keyframes simStars { to { transform:translateY(160px); } }
+  .sim-head, .sim-body { position:relative; z-index:1; }
+  .sim-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:10px 16px; border-bottom:1px solid rgba(201,162,39,0.25); background:rgba(5,5,12,0.9); backdrop-filter:blur(10px); flex-shrink:0; }
+  .sim-title { font-family:'Cinzel Decorative',serif; font-size:16px; letter-spacing:3px; margin-right:auto;
+    background:linear-gradient(100deg,#c9a227 20%,#fff2b8 40%,#c9a227 60%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:simShine 4.5s ease-in-out infinite; }
+  @keyframes simShine { 0%,100% { background-position:100% 0; } 50% { background-position:0 0; } }
+  .sim-title span { display:block; font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:rgba(201,162,39,0.55); -webkit-text-fill-color:rgba(201,162,39,0.55); margin-top:2px; }
   .sim-seg { display:flex; border:1px solid rgba(255,255,255,0.12); border-radius:7px; overflow:hidden; }
-  .sim-seg button { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; padding:8px 12px; background:transparent; color:var(--dim); border:0; cursor:pointer; }
-  .sim-seg button.on { background:rgba(201,162,39,0.18); color:var(--gold); }
+  .sim-seg button { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; padding:8px 12px; background:transparent; color:var(--dim); border:0; cursor:pointer; transition:background .2s,color .2s; }
+  .sim-seg button.on { background:rgba(201,162,39,0.2); color:var(--gold); }
   .sim-body { flex:1; min-height:0; display:flex; gap:12px; padding:12px; }
-  .sim-main, .sim-side { overflow-y:auto; -webkit-overflow-scrolling:touch; min-height:0; }
+  .sim-main, .sim-side { overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; min-height:0; padding-bottom:84px; }
   .sim-main { flex:1 1 60%; display:flex; flex-direction:column; gap:10px; }
   .sim-side { flex:0 0 360px; max-width:42%; display:flex; flex-direction:column; gap:10px; }
   @media (max-width: 820px) { .sim-body { flex-direction:column; overflow-y:auto; } .sim-main, .sim-side { flex:none; max-width:none; overflow:visible; } }
-  .sim-zone { border:1px solid rgba(255,255,255,0.09); background:rgba(255,255,255,0.025); border-radius:10px; padding:8px 10px; }
-  .sim-zone.sim-hand { border-color:rgba(201,162,39,0.35); background:rgba(201,162,39,0.04); }
+  #simFx { position:absolute; inset:0; pointer-events:none; z-index:30; overflow:hidden; }
+  #simFx .sim-p { position:absolute; border-radius:50%; will-change:transform,opacity; }
+  #simFx .sim-ring { position:absolute; border-radius:50%; border:3px solid; will-change:transform,opacity; }
+
+  .sim-zone { border:1px solid rgba(255,255,255,0.09); background:rgba(255,255,255,0.025); border-radius:12px; padding:8px 10px; transition:border-color .25s, box-shadow .25s; }
+  .sim-zone.sim-hand { border-color:rgba(201,162,39,0.4); background:linear-gradient(180deg,rgba(201,162,39,0.07),rgba(201,162,39,0.015)); }
+  .sim-zone[data-z="field"] { border-color:rgba(255,200,80,0.28); background:linear-gradient(180deg,rgba(255,200,80,0.05),rgba(255,255,255,0.01)), repeating-linear-gradient(90deg,transparent 0 98px,rgba(255,200,80,0.05) 98px 100px); box-shadow:inset 0 0 28px rgba(255,190,60,0.07); }
+  .sim-zone[data-z="gy"] { border-color:rgba(160,110,220,0.3); box-shadow:inset 0 0 26px rgba(120,70,190,0.12); }
+  .sim-zone[data-z="ban"] { border-color:rgba(90,200,255,0.3); box-shadow:inset 0 0 26px rgba(60,160,230,0.1); }
   .sim-zone.sel { border-color:rgba(100,170,255,0.5); }
   .sim-zone-t { display:flex; justify-content:space-between; align-items:center; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--dim); margin-bottom:6px; }
-  .sim-row { display:flex; flex-wrap:wrap; gap:8px; min-height:40px; }
-  .sim-empty { font-size:11px; color:var(--dim); opacity:.55; padding:10px 4px; }
-  .sim-card { position:relative; width:84px; cursor:pointer; border-radius:7px; border:2px solid transparent; padding:2px; background:rgba(0,0,0,0.25); transition:transform .12s; -webkit-tap-highlight-color:transparent; }
-  .sim-card:active { transform:scale(.97); }
-  .sim-card.sel { border-color:#66aaff; box-shadow:0 0 14px rgba(100,170,255,0.45); }
-  .sim-card.ex { opacity:.92; }
-  .sim-im { aspect-ratio:59/86; border-radius:4px; overflow:hidden; background:#10101c; }
-  .sim-card img { width:100%; height:100%; display:block; object-fit:cover; }
-  .sim-main, .sim-side { padding-bottom:84px; }
-  .sim-card .sn { font-size:9px; line-height:1.15; color:var(--text); margin-top:3px; height:21px; overflow:hidden; text-align:center; }
-  .sim-badge { position:absolute; top:3px; left:3px; font-size:13px; background:rgba(0,0,0,0.7); border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; z-index:2; }
+  .sim-row { display:flex; flex-wrap:wrap; gap:10px; min-height:44px; }
+  .sim-hand .sim-row { flex-wrap:nowrap; justify-content:center; padding:20px 8px 4px; gap:0; }
+  .sim-empty { font-size:11px; color:var(--dim); opacity:.5; padding:10px 4px; }
+
+  /* card = slot (layout + fly-in) > fan (hand arc, hover lift) > tilt (pointer 3-D) */
+  .sim-card { position:relative; width:86px; flex:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .sim-hand .sim-card { width:98px; margin-left:var(--ov,-16px); }
+  .sim-hand .sim-card:first-child { margin-left:0; }
+  .sim-hand .sim-card:hover, .sim-hand .sim-card.sel { z-index:8; }
+  .sim-fan { position:relative; isolation:isolate; transform:rotate(var(--rot,0deg)) translateY(var(--ty,0px)); transform-origin:50% 120%; transition:transform .22s cubic-bezier(.2,.9,.3,1.2), filter .22s; }
+  .sim-card:hover .sim-fan { transform:rotate(0deg) translateY(-18px) scale(1.14); filter:drop-shadow(0 12px 14px rgba(0,0,0,.6)); }
+  .sim-card.sel .sim-fan { transform:rotate(0deg) translateY(-14px) scale(1.1); }
+  .sim-card.sel .sim-fan::before { content:''; position:absolute; inset:-4px; border-radius:9px; z-index:-1; background:conic-gradient(from var(--ang), #66aaff, #fff2b8, #ff66cc, #66aaff); animation:simSpin 2.6s linear infinite; filter:blur(1px) drop-shadow(0 0 8px #66aaff); }
+  @keyframes simSpin { to { --ang:360deg; } }
+  .sim-tilt { position:relative; border-radius:6px; transform-style:preserve-3d; transform:perspective(620px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .14s ease-out;
+    box-shadow:0 0 0 2px var(--c,#888), 0 3px 10px rgba(0,0,0,.55); background:#0b0b16; }
+  .sim-card:hover .sim-tilt, .sim-big:hover .sim-tilt { box-shadow:0 0 0 2px var(--c,#888), 0 0 18px var(--c,#888), 0 6px 18px rgba(0,0,0,.6); }
+  .sim-im { aspect-ratio:59/86; border-radius:5px; overflow:hidden; background:linear-gradient(160deg,#17172a,#0b0b16); }
+  .sim-card.ex .sim-im { box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+  .sim-im img { width:100%; height:100%; display:block; object-fit:cover; transition:filter .25s; }
+  .sim-zone[data-z="gy"] .sim-im img { filter:grayscale(.75) brightness(.75); }
+  .sim-zone[data-z="ban"] .sim-im img { filter:saturate(.5) brightness(.9) hue-rotate(160deg); opacity:.8; }
+  .sim-zone[data-z="gy"] .sim-card:hover .sim-im img, .sim-zone[data-z="ban"] .sim-card:hover .sim-im img { filter:none; opacity:1; }
+  .sim-foil, .sim-glare { position:absolute; inset:0; border-radius:6px; pointer-events:none; opacity:0; transition:opacity .2s; }
+  .sim-glare { background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.62), rgba(255,255,255,0) 52%); mix-blend-mode:overlay; }
+  .sim-foil { background:linear-gradient(115deg, transparent 18%, rgba(255,40,150,.5) 33%, rgba(40,255,225,.5) 44%, rgba(255,235,60,.5) 55%, rgba(120,90,255,.45) 66%, transparent 80%); background-size:240% 240%; background-position:var(--bgx,50%) var(--bgy,50%); mix-blend-mode:color-dodge; }
+  .sim-card:hover .sim-glare, .sim-big:hover .sim-glare, .sim-card.sel .sim-glare { opacity:1; }
+  .sim-card:hover .sim-foil, .sim-big:hover .sim-foil { opacity:.55; }
+  .sim-cb { position:absolute; inset:0; border-radius:6px; z-index:3; border:2px solid #6b4a2a;
+    background:radial-gradient(circle at 50% 50%, #8a2c1c 0 14%, #46160a 15% 32%, transparent 33%), repeating-linear-gradient(45deg,#2c1a10 0 6px,#1b0f08 6px 12px); }
+  .sim-card .sn { font-size:9px; line-height:1.15; color:var(--text); margin-top:5px; height:21px; overflow:hidden; text-align:center; }
+  .sim-hand .sn { opacity:0; transition:opacity .15s; position:relative; z-index:9; }
+  .sim-hand .sim-card:hover .sn, .sim-hand .sim-card.sel .sn { opacity:1; background:rgba(0,0,0,.85); border-radius:4px; }
+  .sim-badge { position:absolute; top:3px; left:3px; font-size:13px; background:rgba(0,0,0,0.75); border-radius:50%; width:21px; height:21px; display:flex; align-items:center; justify-content:center; z-index:4; animation:simPulse 1.8s ease-in-out infinite; }
+  @keyframes simPulse { 0%,100% { box-shadow:0 0 0 0 rgba(160,110,255,.7); } 50% { box-shadow:0 0 10px 4px rgba(160,110,255,.0), 0 0 8px 2px rgba(160,110,255,.65); } }
   .sim-dots { display:flex; gap:3px; justify-content:center; margin-top:2px; }
-  .sim-dot { display:inline-block; width:8px; height:8px; border-radius:50%; vertical-align:middle; }
+  .sim-dot { display:inline-block; width:8px; height:8px; border-radius:50%; vertical-align:middle; box-shadow:0 0 6px currentColor; }
+
+  /* deck pile */
+  .sim-pile { position:relative; width:86px; height:124px; margin:4px auto 6px; cursor:pointer; }
+  .sim-pile i { position:absolute; inset:0; border-radius:6px; border:2px solid #6b4a2a; box-shadow:0 2px 6px rgba(0,0,0,.6);
+    background:radial-gradient(circle at 50% 50%, #8a2c1c 0 14%, #46160a 15% 32%, transparent 33%), repeating-linear-gradient(45deg,#2c1a10 0 6px,#1b0f08 6px 12px); transition:transform .18s; }
+  .sim-pile i:nth-child(1) { transform:translate(-4px,4px); } .sim-pile i:nth-child(2) { transform:translate(-2px,2px); }
+  .sim-pile:hover i:nth-child(3) { transform:translateY(-8px) rotate(-3deg); }
+  .sim-pile b { position:absolute; left:0; right:0; bottom:-18px; text-align:center; font-family:'Cinzel',serif; font-size:11px; color:var(--gold); letter-spacing:1px; }
+  .sim-pile.shuf { animation:simShuf .42s ease-in-out; }
+  @keyframes simShuf { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-10px) rotate(-4deg); } 40% { transform:translateX(10px) rotate(4deg); } 60% { transform:translateX(-7px); } 80% { transform:translateX(7px); } }
+
+  /* inspector */
+  .sim-insp { display:flex; gap:12px; align-items:flex-start; }
+  .sim-big { width:128px; flex:none; }
+  .sim-big .sim-fan { transform:none; }
+  .sim-insp-t { min-width:0; }
   .sim-note { font-size:11px; line-height:1.4; color:var(--dim); }
-  .sim-sel-name { font-family:'Cinzel',serif; font-size:14px; color:var(--text); margin-bottom:2px; }
+  .sim-sel-name { font-family:'Cinzel',serif; font-size:14px; color:var(--text); margin-bottom:3px; }
   .sim-mvrow { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:center; }
-  .sim-mv { font-family:'Cinzel',serif; font-size:11px; letter-spacing:.5px; padding:8px 11px; border-radius:7px; cursor:pointer; background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.35); color:var(--gold); }
+  .sim-mv { font-family:'Cinzel',serif; font-size:11px; letter-spacing:.5px; padding:8px 11px; border-radius:7px; cursor:pointer; background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.35); color:var(--gold); transition:transform .12s, box-shadow .12s, background .12s; }
+  .sim-mv:hover { background:rgba(201,162,39,0.22); box-shadow:0 0 12px rgba(201,162,39,0.35); transform:translateY(-1px); }
+  .sim-mv:active { transform:scale(.96); }
   .sim-mv.alt { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.14); color:var(--text); }
   .sim-mv:disabled, .sim-seg button:disabled { opacity:.35; cursor:default; }
   .sim-x { background:none; border:0; color:var(--dim); cursor:pointer; font-size:14px; padding:2px 6px; }
@@ -2979,8 +3037,10 @@
   .sim-hint-g { margin-bottom:8px; }
   .sim-hint-t { font-size:10px; color:var(--gold); letter-spacing:.5px; margin-bottom:4px; }
   .sim-hint-row { display:flex; flex-wrap:wrap; gap:5px; }
-  .sim-hint { font-size:11px; padding:6px 9px; border-radius:6px; cursor:pointer; background:rgba(100,170,255,0.1); border:1px solid rgba(100,170,255,0.35); color:#bcd8ff; text-align:left; }
+  .sim-hint { font-size:11px; padding:6px 9px; border-radius:6px; cursor:pointer; background:rgba(100,170,255,0.1); border:1px solid rgba(100,170,255,0.35); color:#bcd8ff; text-align:left; transition:background .15s, box-shadow .15s, transform .12s; animation:simHintIn .35s ease-out backwards; }
+  .sim-hint:hover { background:rgba(100,170,255,0.24); box-shadow:0 0 12px rgba(100,170,255,.5); transform:translateY(-1px); }
   .sim-hint.info { cursor:default; background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.12); color:var(--dim); }
+  @keyframes simHintIn { from { opacity:0; transform:translateY(6px); } }
   .sim-chk { display:flex; flex-direction:column; gap:6px; margin:8px 0; font-size:12px; color:var(--text); }
   .sim-chk label { display:flex; align-items:center; gap:6px; cursor:pointer; }
   .sim-chk small { color:var(--dim); }
@@ -2988,9 +3048,15 @@
   .sim-res-h { font-family:'Cinzel',serif; font-size:11px; color:var(--gold); margin:8px 0 3px; letter-spacing:1px; }
   .sim-res { display:grid; grid-template-columns:110px 1fr 84px; gap:6px; align-items:center; font-size:11px; color:var(--text); margin:2px 0; }
   .sim-res-l { color:var(--dim); } .sim-res-v small { color:var(--dim); }
-  .sim-bar { height:8px; background:rgba(255,255,255,0.07); border-radius:4px; overflow:hidden; }
-  .sim-bar i { display:block; height:100%; background:#66aaff; } .sim-bar i.bad { background:#ff7777; }
+  .sim-bar { height:9px; background:rgba(255,255,255,0.07); border-radius:5px; overflow:hidden; }
+  .sim-bar i { display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#4488ff,#66ddff); box-shadow:0 0 10px rgba(100,200,255,.6); transition:width .95s cubic-bezier(.2,.9,.2,1); }
+  .sim-bar i.bad { background:linear-gradient(90deg,#ff5566,#ff9966); box-shadow:0 0 10px rgba(255,100,100,.5); }
+  .sim-dice { display:inline-block; animation:simDice .5s linear infinite; }
+  @keyframes simDice { to { transform:rotate(360deg); } }
   .sim-log { max-height:150px; overflow-y:auto; font-size:11px; line-height:1.45; color:var(--dim); }
+  @media (prefers-reduced-motion: reduce) {
+    #forgeSimOverlay *, #forgeSimOverlay::before { animation:none !important; transition:none !important; }
+  }
 
   /* ══════════════════════════════════════════════════
      ⚡ DECK FORGE — Full-screen deck builder overlay
@@ -5216,6 +5282,7 @@
     <button class="forge-hbtn close" onclick="simClose()">&#x2715; Close</button>
   </div>
   <div class="sim-body"><div class="sim-main" id="simMain"></div><div class="sim-side" id="simSide"></div></div>
+  <div id="simFx"></div>
 </div>
 
 <!-- Category assign popup for forge -->
@@ -14059,12 +14126,13 @@
     _updateDeckBadges();
   }
 
-  /* SIM-BEGIN — Forge “Hand Lab”: deal a test hand, move cards between zones, Connections hints, consistency test */
+  /* SIM-BEGIN — Forge “Hand Lab”: deal a test hand, move cards between zones, Connections hints, consistency test, motion effects */
   var _sim = { open: false, deck: [], hand: [], field: [], gy: [], ban: [], extra: [], going: 'first', sel: null, undo: [], log: [], uid: 0,
-               testOpen: false, testSel: {}, testRes: null, trials: 5000 };
+               testOpen: false, testSel: {}, testRes: null, trials: 5000, fx: {}, nt: 0 };
   var _simRec = {}, _simHT = {}, _simConn = {};
   var _SIM_ZN = { deck: 'Deck', hand: 'Hand', field: 'Field', gy: 'GY', ban: 'Banished', extra: 'Extra Deck' };
 
+  function _simReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   function _simRecord(id) {
     if (_simRec[id] === undefined) {
       var r = (_cardDbReady && _deckCardRecord) ? _deckCardRecord(id) : null;
@@ -14082,6 +14150,13 @@
     return _simHT[id];
   }
   function _simName(c) { var r = _simRecord(c.id); return r ? r.name : ('#' + c.id); }
+  /* frame colour by card type (the same colours the game's card frames use) */
+  function _simTypeColor(t) {
+    t = t || '';
+    if (/Spell/.test(t)) return '#1fa889'; if (/Trap/.test(t)) return '#c24a8c'; if (/Link/.test(t)) return '#2f8fd8';
+    if (/XYZ/i.test(t)) return '#8d93a8'; if (/Synchro/.test(t)) return '#e6e6f2'; if (/Fusion/.test(t)) return '#9a5fd0';
+    if (/Ritual/.test(t)) return '#4a86d8'; if (/Normal/.test(t)) return '#d8b44a'; return '#e07a3a';
+  }
 
   function _simBuild() {
     var flat = [], ex = [];
@@ -14089,7 +14164,7 @@
     _deckList.extra.forEach(function(e) { for (var i = 0; i < e.count; i++) ex.push({ u: ++_sim.uid, id: e.id, x: 1 }); });
     _sim.deck = _dsimShuffle(flat); _sim.extra = ex;
     _sim.hand = []; _sim.field = []; _sim.gy = []; _sim.ban = [];
-    _sim.sel = null; _sim.undo = []; _sim.log = [];
+    _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
   }
   function simOpen() {
     if (!_deckList.main.length) { showToast('⚠️ Add cards to the Main Deck first', 'warning', 2500); return; }
@@ -14099,21 +14174,50 @@
     simNew();
   }
   function simClose() {
-    _sim.open = false;
+    _sim.open = false; clearTimeout(_sim.nt);
     var o = document.getElementById('forgeSimOverlay'); if (o) o.classList.remove('open');
+    ['simMain', 'simSide', 'simFx'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; });
   }
-  function simNew() {
+  function _simDeal() {
     _simBuild();
     var n = _sim.going === 'second' ? 6 : 5;
     _sim.hand = _sim.deck.splice(0, Math.min(n, _sim.deck.length));
+    _sim.hand.forEach(function(c, i) { _sim.fx[c.u] = { to: 'hand', from: 'deck', flip: true, delay: 120 + i * 120 }; });
     _sim.log.push('Opening hand: ' + _sim.hand.map(_simName).join(', '));
     _simRender();
+  }
+  /* a free-floating copy of a card on the effects layer (the table scrolls and clips, the effects layer does not) */
+  function _simClone(el) {
+    var fx = document.getElementById('simFx'), o = document.getElementById('forgeSimOverlay').getBoundingClientRect(), r = el.getBoundingClientRect();
+    var g = el.cloneNode(true); g.removeAttribute('data-u');
+    g.style.cssText += ';position:absolute;margin:0;pointer-events:none;left:' + (r.left - o.left) + 'px;top:' + (r.top - o.top) + 'px;width:' + r.width + 'px;';
+    var sn = g.querySelector('.sn'); if (sn && el.closest('.sim-hand')) sn.style.opacity = 0;
+    fx.appendChild(g); return { g: g, r: r };
+  }
+  function _simToPile(el, i, dur) {
+    var pile = document.getElementById('simDeckPile'); if (!pile) return;
+    var c = _simClone(el), pr = pile.getBoundingClientRect();
+    el.style.visibility = 'hidden';
+    var a = c.g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (pr.left + pr.width / 2 - c.r.left - c.r.width / 2) + 'px,' + (pr.top + pr.height / 2 - c.r.top - c.r.height / 2) + 'px) scale(.28) rotate(' + (i % 2 ? 24 : -24) + 'deg)', opacity: 0 }],
+      { duration: dur, delay: i * 18, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+    a.onfinish = function() { if (c.g.parentNode) c.g.parentNode.removeChild(c.g); };
+  }
+  /* New hand: sweep whatever is on the table back into the deck (with a shuffle shake), then deal */
+  function simNew() {
+    clearTimeout(_sim.nt);
+    var els = Array.prototype.slice.call(document.querySelectorAll('#simMain .sim-card, #simSide .sim-card'));
+    var pile = document.getElementById('simDeckPile');
+    if (!els.length || !pile || _simReduced()) { _simDeal(); return; }
+    els.forEach(function(el, i) { _simToPile(el, i, 360); });
+    pile.classList.add('shuf');
+    _sim.nt = setTimeout(function() { pile.classList.remove('shuf'); _simDeal(); }, 360 + els.length * 18 + 120);
   }
   function simSetGoing(g) { _sim.going = g; simNew(); }
   function simDraw() {
     if (!_sim.deck.length) { showToast('🃏 Deck is empty', 'warning', 1800); return; }
     _simSnap();
     var c = _sim.deck.shift(); _sim.hand.push(c);
+    _sim.fx[c.u] = { to: 'hand', from: 'deck', flip: true, delay: 0 };
     _sim.log.push('Draw: ' + _simName(c));
     _simRender();
   }
@@ -14130,37 +14234,52 @@
     if (!_sim.undo.length) return;
     var s = JSON.parse(_sim.undo.pop());
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra'].forEach(function(z) { _sim[z] = s[z]; });
-    _sim.log.length = s.n; _simRender();
+    _sim.log.length = s.n; _sim.fx = {}; _simRender();
   }
-  function simMove(u, to, why) {
+  function _simGhost(u) {
+    var el = document.querySelector('#forgeSimOverlay .sim-card[data-u="' + u + '"]');
+    if (el && !_simReduced()) _simToPile(el, 0, 420);
+  }
+  function simMove(u, to, why, keepSel) {
     var f = _simFind(u); if (!f) return;
-    var c = f.c, label = to;
+    var c = f.c;
     if (c.x && to === 'hand') { showToast('Extra Deck monsters can’t be added to the hand', 'warning', 2000); return; }
     if (c.x && (to === 'deck-top' || to === 'deck-bot' || to === 'deck')) to = 'extra';
     if (!c.x && to === 'extra') { showToast('Only Extra Deck monsters go back to the Extra Deck', 'warning', 2000); return; }
     var dest = (to === 'deck-top' || to === 'deck-bot') ? 'deck' : to;
     if (f.z === dest && dest !== 'deck') return;
     _simSnap();
+    if (dest === 'deck') _simGhost(u);
     _sim[f.z].splice(f.i, 1);
     if (to === 'deck-top') _sim.deck.unshift(c); else _sim[dest].push(c);
+    var rec = _simRecord(c.id);
+    _sim.fx[c.u] = { to: dest, from: f.z, color: _simTypeColor(rec && rec.type) };
     _sim.log.push(_simName(c) + ': ' + _SIM_ZN[f.z] + ' → ' + _SIM_ZN[dest] + (to === 'deck-top' ? ' (top)' : to === 'deck-bot' ? ' (bottom)' : '') + (why ? '  — ' + why : ''));
-    if (to !== 'deck-top' && to !== 'deck-bot' && dest !== 'extra') _sim.sel = c.u; else if (dest === 'deck' || dest === 'extra') _sim.sel = null;
+    if (keepSel && _simFind(keepSel)) _sim.sel = keepSel;
+    else if (to !== 'deck-top' && to !== 'deck-bot' && dest !== 'extra') _sim.sel = c.u; else if (dest === 'deck' || dest === 'extra') _sim.sel = null;
     _simRender();
   }
 
-  function _simCardHTML(c) {
-    var r = _simRecord(c.id), name = r ? r.name : ('#' + c.id);
-    var imgId = r && r.card_images && r.card_images[0] ? r.card_images[0].id : c.id;
-    var ht = !c.x && _simIsHT(c.id) ? '<span class="sim-badge" title="Quick Effect that works from the hand (read from the card text)">🖐</span>' : '';
-    var dots = (_forgeAssignments[c.id] || []).map(function(n) { return '<i class="sim-dot" title="' + _escHtml(n) + '" style="background:' + _forgeCatColor(n) + '"></i>'; }).join('');
-    return '<div class="sim-card' + (_sim.sel === c.u ? ' sel' : '') + (c.x ? ' ex' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + '">'
-      + ht + '<div class="sim-im"><img src="https://images.ygoprodeck.com/images/cards_small/' + imgId + '.jpg" alt="" onerror="this.style.opacity=0.15"></div>'
-      + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
+  /* ── card markup ── */
+  function _simTiltHTML(c, big, flip) {
+    var r = _simRecord(c.id), imgId = r && r.card_images && r.card_images[0] ? r.card_images[0].id : c.id;
+    var src = 'https://images.ygoprodeck.com/images/' + (big ? 'cards/' : 'cards_small/') + imgId + '.jpg';
+    var ht = !c.x && !big && _simIsHT(c.id) ? '<span class="sim-badge" title="Quick Effect that works from the hand (read from the card text)">🖐</span>' : '';
+    return '<div class="sim-fan"><div class="sim-tilt">' + ht + '<div class="sim-im"><img src="' + src + '" alt="" onerror="this.style.opacity=0.15"></div><i class="sim-foil"></i><i class="sim-glare"></i>' + (flip ? '<div class="sim-cb"></div>' : '') + '</div></div>';
+  }
+  function _simCardHTML(c, i, n, hand, ov) {
+    var r = _simRecord(c.id), name = r ? r.name : ('#' + c.id), fx = _sim.fx[c.u];
+    var dots = (_forgeAssignments[c.id] || []).map(function(nm) { return '<i class="sim-dot" title="' + _escHtml(nm) + '" style="background:' + _forgeCatColor(nm) + ';color:' + _forgeCatColor(nm) + '"></i>'; }).join('');
+    var st = '--c:' + _simTypeColor(r && r.type) + ';';
+    if (hand) { var m = i - (n - 1) / 2; st += '--rot:' + (m * Math.min(4.5, 26 / Math.max(n, 1))).toFixed(2) + 'deg;--ty:' + (m * m * 2.2).toFixed(1) + 'px;--ov:' + ov + 'px;'; }
+    return '<div class="sim-card' + (_sim.sel === c.u ? ' sel' : '') + (c.x ? ' ex' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + '" style="' + st + '">'
+      + _simTiltHTML(c, false, !!(fx && fx.flip)) + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
   }
   function _simZoneHTML(key, title, cls) {
-    var arr = _sim[key];
-    return '<div class="sim-zone ' + (cls || '') + '"><div class="sim-zone-t"><span>' + title + '</span><span>' + arr.length + '</span></div><div class="sim-row">'
-      + (arr.length ? arr.map(_simCardHTML).join('') : '<div class="sim-empty">empty</div>') + '</div></div>';
+    var arr = _sim[key], hand = key === 'hand', ov = -16;
+    if (hand && arr.length > 1) { var main = document.getElementById('simMain'), avail = (main ? main.clientWidth : 700) - 76; ov = -Math.max(16, Math.ceil((arr.length * 98 - avail) / (arr.length - 1))); }
+    return '<div class="sim-zone ' + (cls || '') + '" data-z="' + key + '"><div class="sim-zone-t"><span>' + title + '</span><span>' + arr.length + '</span></div><div class="sim-row">'
+      + (arr.length ? arr.map(function(c, i) { return _simCardHTML(c, i, arr.length, hand, ov); }).join('') : '<div class="sim-empty">empty</div>') + '</div></div>';
   }
 
   /* ── Hints: what the selected card can reach, from the Connections text-reader, limited to cards actually in that zone ── */
@@ -14178,7 +14297,7 @@
     if (!r || !r.desc) return '<div class="sim-note">No card text loaded for this card.</div>';
     var conn = _simConn[c.id];
     if (!conn) { try { conn = _simConn[c.id] = _cardConnections(r); } catch (e) { return '<div class="sim-note">Couldn’t read this card’s connections.</div>'; } }
-    var html = '', shown = 0;
+    var html = '', shown = 0, k = 0;
     conn.sections.forEach(function(sec) {
       if (sec.key !== 'out' && sec.key !== 'gen') return;
       sec.groups.forEach(function(g) {
@@ -14190,7 +14309,7 @@
         (g.cards || []).forEach(function(cc) {
           var inst = _sim[zk].filter(function(x) { return x.id === cc.id && x.u !== c.u; });
           if (!inst.length) return;
-          tiles += '<button class="sim-hint' + (dest ? '' : ' info') + '" data-hz="' + zk + '" data-hid="' + cc.id + '" data-hd="' + dest + '" data-src="' + c.u + '" title="' + (dest ? 'Tap to move it: ' + _SIM_ZN[zk] + ' → ' + _SIM_ZN[dest === 'deck-bot' ? 'deck' : dest] : '') + '">' + _escHtml(cc.name) + (inst.length > 1 ? ' ×' + inst.length : '') + '</button>';
+          tiles += '<button class="sim-hint' + (dest ? '' : ' info') + '" style="animation-delay:' + (k++ * 40) + 'ms" data-hz="' + zk + '" data-hid="' + cc.id + '" data-hd="' + dest + '" data-src="' + c.u + '" title="' + (dest ? 'Tap to move it: ' + _SIM_ZN[zk] + ' → ' + _SIM_ZN[dest === 'deck-bot' ? 'deck' : dest] : '') + '">' + _escHtml(cc.name) + (inst.length > 1 ? ' ×' + inst.length : '') + '</button>';
         });
         if (tiles) { shown++; html += '<div class="sim-hint-g"><div class="sim-hint-t">' + _escHtml(g.title) + '</div><div class="sim-hint-row">' + tiles + '</div></div>'; }
       });
@@ -14201,16 +14320,17 @@
 
   function _simSelHTML() {
     var f = _sim.sel ? _simFind(_sim.sel) : null;
-    if (!f) return '<div class="sim-zone"><div class="sim-zone-t"><span>SELECTED CARD</span></div><div class="sim-note">Tap a card to move it and see what it can reach in your deck.</div></div>';
+    if (!f) return '<div class="sim-zone"><div class="sim-zone-t"><span>SELECTED CARD</span></div><div class="sim-note">Tap a card to inspect it, move it, and see what it can reach in your deck.</div></div>';
     var c = f.c, r = _simRecord(c.id) || {}, mv = [];
     var add = function(to, label) { if (f.z !== to) mv.push('<button class="sim-mv" data-mv="' + to + '">' + label + '</button>'); };
     if (c.x) { add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('extra', '↩ Extra Deck'); }
     else { add('hand', '✋ Hand'); add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('deck-top', '⤒ Deck top'); add('deck-bot', '⤓ Deck bottom'); }
     var info = [r.type, r.attribute, r.race, r.level ? 'Lv ' + r.level : r.rank ? 'Rank ' + r.rank : r.linkval ? 'Link ' + r.linkval : '', r.atk != null ? 'ATK ' + r.atk : ''].filter(Boolean).join(' · ');
     return '<div class="sim-zone sel"><div class="sim-zone-t"><span>SELECTED · ' + _SIM_ZN[f.z].toUpperCase() + '</span></div>'
-      + '<div class="sim-sel-name">' + _escHtml(r.name || ('#' + c.id)) + '</div><div class="sim-note">' + _escHtml(info) + '</div>'
+      + '<div class="sim-insp"><div class="sim-big" style="--c:' + _simTypeColor(r.type) + '">' + _simTiltHTML(c, true, false) + '</div>'
+      + '<div class="sim-insp-t"><div class="sim-sel-name">' + _escHtml(r.name || ('#' + c.id)) + '</div><div class="sim-note">' + _escHtml(info) + '</div>'
+      + '<div class="sim-mvrow"><button class="sim-mv alt" data-act="detail">ℹ Details</button><button class="sim-mv alt" data-act="adv">🔬 Advanced</button></div></div></div>'
       + '<div class="sim-mvrow">' + mv.join('') + '</div>'
-      + '<div class="sim-mvrow"><button class="sim-mv alt" data-act="detail">ℹ Details</button><button class="sim-mv alt" data-act="adv">🔬 Advanced</button></div>'
       + '<div class="sim-hint-wrap"><div class="sim-zone-t"><span>WHAT IT CAN REACH</span></div>' + _simHintsHTML(c)
       + '<div class="sim-note">Read from the card’s text via Connections, limited to cards in the matching zone. Conditions, once-per-turn limits and costs are not enforced. You decide what is legal.</div></div></div>';
   }
@@ -14238,6 +14358,11 @@
   function simRunTest() {
     var keys = Object.keys(_sim.testSel).filter(function(k) { return _sim.testSel[k]; });
     if (!keys.length) { showToast('Tick at least one group', 'info', 1800); return; }
+    var btn = document.querySelector('#simSide [data-act="runtest"]');
+    if (btn && !_simReduced()) { btn.disabled = true; btn.innerHTML = '<span class="sim-dice">🎲</span> Rolling…'; setTimeout(function() { _simCompute(keys); }, 560); }
+    else _simCompute(keys);
+  }
+  function _simCompute(keys) {
     var flat = [];
     _deckList.main.forEach(function(e) {
       var m = 0;
@@ -14255,15 +14380,28 @@
       if (allHit) all++; if (anyHit) any++;
     }
     var row = function(label, k, tone) { var p = k / N * 100, e = 1.96 * Math.sqrt((k / N) * (1 - k / N) / N) * 100;
-      return '<div class="sim-res"><div class="sim-res-l">' + label + '</div><div class="sim-bar"><i class="' + (tone || '') + '" style="width:' + p.toFixed(1) + '%"></i></div><div class="sim-res-v">' + p.toFixed(1) + '% <small>±' + e.toFixed(1) + '</small></div></div>'; };
+      return '<div class="sim-res"><div class="sim-res-l">' + label + '</div><div class="sim-bar"><i class="' + (tone || '') + '" data-w="' + p.toFixed(1) + '" style="width:' + p.toFixed(1) + '%"></i></div><div class="sim-res-v"><b data-p="' + p.toFixed(1) + '">' + p.toFixed(1) + '</b>% <small>±' + e.toFixed(1) + '</small></div></div>'; };
     var h = '<div class="sim-resbox"><div class="sim-note">' + N.toLocaleString() + ' simulated ' + n + '-card hands from ' + L + ' Main Deck cards (random sampling, so results shift a little each run):</div>';
     keys.forEach(function(k, g) { var nm = k === 'ht' ? '🖐 Hand traps' : k.slice(2); h += '<div class="sim-res-h">' + _escHtml(nm) + '</div>' + row('at least 1', ge1[g]) + row('at least 2', ge2[g]) + row('none (brick)', N - ge1[g], 'bad'); });
     if (K > 1) h += '<div class="sim-res-h">All groups together</div>' + row('at least 1 from every group', all) + row('at least 1 from any group', any) + row('none of them', N - any, 'bad');
     _sim.testRes = h + '</div>'; _simRender();
+    /* bars grow from 0 and the numbers count up */
+    if (_simReduced()) return;
+    var bars = document.querySelectorAll('#simSide .sim-bar i'), nums = document.querySelectorAll('#simSide .sim-res-v b');
+    bars.forEach(function(el, bi) { el.style.transition = 'none'; el.style.width = '0%'; void el.offsetWidth; el.style.transition = ''; setTimeout(function() { el.style.width = el.getAttribute('data-w') + '%'; }, 40 + bi * 70); });
+    var t0 = performance.now();
+    (function tick(now) {
+      var k = Math.min(1, (now - t0) / 1000), e = 1 - Math.pow(1 - k, 3);
+      nums.forEach(function(b) { b.textContent = (parseFloat(b.getAttribute('data-p')) * e).toFixed(1); });
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
   }
 
+  /* ── render + motion ── */
   function _simRender() {
     if (!_sim.open) return;
+    var ov = document.getElementById('forgeSimOverlay'), prev = {};
+    ov.querySelectorAll('.sim-card[data-u]').forEach(function(el) { prev[el.getAttribute('data-u')] = el.getBoundingClientRect(); });
     var g1 = document.getElementById('simGo1'), g2 = document.getElementById('simGo2');
     if (g1) g1.classList.toggle('on', _sim.going === 'first'); if (g2) g2.classList.toggle('on', _sim.going === 'second');
     var ub = document.getElementById('simUndoBtn'); if (ub) ub.disabled = !_sim.undo.length;
@@ -14271,16 +14409,97 @@
     var keepM = main.scrollTop, keepS = side.scrollTop;
     main.innerHTML = _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
     side.innerHTML = _simSelHTML()
-      + '<div class="sim-zone"><div class="sim-zone-t"><span>🃏 DECK</span><span>' + _sim.deck.length + ' left</span></div><div class="sim-mvrow"><button class="sim-mv" data-act="draw">+1 Draw</button></div></div>'
+      + '<div class="sim-zone"><div class="sim-zone-t"><span>🃏 DECK</span><span>tap the pile to draw</span></div><div class="sim-pile" id="simDeckPile" data-act="draw" title="Draw a card"><i></i><i></i><i></i><b>' + _sim.deck.length + ' cards</b></div></div>'
       + _simZoneHTML('extra', '🌀 EXTRA DECK')
       + (_sim.testOpen ? _simTestHTML() : '')
       + '<div class="sim-zone"><div class="sim-zone-t"><span>LOG</span><button class="sim-x" data-act="copylog" title="Copy the log">⧉</button></div><div class="sim-log">' + _sim.log.slice(-40).map(function(l) { return '<div>' + _escHtml(l) + '</div>'; }).join('') + '</div></div>';
     main.scrollTop = keepM; side.scrollTop = keepS;
+    _simMotion(prev);
+  }
+  function _simMotion(prev) {
+    var fx = _sim.fx; _sim.fx = {};
+    var reduce = _simReduced(), pile = document.getElementById('simDeckPile'), pr = pile ? pile.getBoundingClientRect() : null;
+    document.querySelectorAll('#simMain .sim-card, #simSide .sim-card').forEach(function(el) {
+      var u = el.getAttribute('data-u'), f = fx[u], p = prev[u], cb = el.querySelector('.sim-cb');
+      if (reduce) { if (cb) cb.remove(); return; }
+      var now = el.getBoundingClientRect(), kf = null, dur = 420, ease = 'cubic-bezier(.2,.8,.25,1)', delay = (f && f.delay) || 0;
+      var cx = now.left + now.width / 2, cy = now.top + now.height / 2;
+      if (f && f.from === 'deck' && pr) {
+        var dx = pr.left + pr.width / 2 - cx, dy = pr.top + pr.height / 2 - cy, P = 'perspective(700px) ';
+        kf = [{ transform: P + 'translate(' + dx + 'px,' + dy + 'px) rotateY(180deg) scale(.55)', opacity: 0.2 },
+              { transform: P + 'translate(' + dx * 0.35 + 'px,' + (dy * 0.35 - 30) + 'px) rotateY(110deg) scale(.95)', opacity: 1, offset: 0.45 },
+              { transform: P + 'translate(0,0) rotateY(0deg) scale(1)', opacity: 1 }];
+        dur = 560;
+      } else if (p && (Math.abs(p.left - now.left) > 2 || Math.abs(p.top - now.top) > 2)) {
+        var mx = p.left + p.width / 2 - cx, my = p.top + p.height / 2 - cy;
+        if (f && f.to === 'field') { kf = [{ transform: 'translate(' + mx + 'px,' + my + 'px) scale(.85) rotate(-8deg)' }, { transform: 'translate(0,0) scale(1.22) rotate(2deg)', offset: 0.68 }, { transform: 'translate(0,0) scale(1) rotate(0)' }]; dur = 560; ease = 'cubic-bezier(.3,.7,.3,1)'; }
+        else kf = [{ transform: 'translate(' + mx + 'px,' + my + 'px) scale(.92)' }, { transform: 'translate(0,0) scale(1)' }];
+      } else if (f && f.from && f.from !== 'deck' && !p && pr) { /* appeared from an off-screen zone */
+        kf = [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }];
+      }
+      if (!kf) { if (cb) cb.remove(); return; }
+      var c = _simClone(el); el.style.visibility = 'hidden'; if (cb) cb.remove();
+      var ccb = c.g.querySelector('.sim-cb');
+      var anim = c.g.animate(kf, { duration: dur, delay: delay, easing: ease, fill: 'backwards' });
+      if (ccb) ccb.animate([{ opacity: 1 }, { opacity: 1, offset: 0.46 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], { duration: dur, delay: delay, fill: 'both' });
+      anim.onfinish = function() {
+        el.style.visibility = ''; if (c.g.parentNode) c.g.parentNode.removeChild(c.g);
+        if (!f) return;
+        var r2 = el.getBoundingClientRect();
+        _simBurst(r2.left + r2.width / 2, r2.top + r2.height / 2, f.to, f.color || '#c9a227');
+        var tl = el.querySelector('.sim-tilt');
+        if (tl && f.to === 'field') tl.animate([{ filter: 'brightness(2.2) saturate(1.6)' }, { filter: 'none' }], { duration: 480, easing: 'ease-out' });
+        if (tl && f.to === 'gy') tl.animate([{ filter: 'brightness(1.6) hue-rotate(50deg)', transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { filter: 'none', transform: 'none' }], { duration: 380, easing: 'ease-out' });
+        if (f.to === 'field') { var m = document.getElementById('simMain'); if (m) m.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(0,0)' }], { duration: 200 }); }
+      };
+    });
+  }
+  /* particle bursts: gold shockwave + sparks (field), purple smoke falling (GY), cyan swirl (banished), sparkle (hand) */
+  function _simBurst(x, y, kind, color) {
+    var fx = document.getElementById('simFx'); if (!fx || _simReduced() || !_sim.open) return;
+    var o = document.getElementById('forgeSimOverlay').getBoundingClientRect(); x -= o.left; y -= o.top;
+    var mk = function(cls, w, bg, border) { var d = document.createElement('div'); d.className = cls; d.style.width = d.style.height = w + 'px'; d.style.left = (x - w / 2) + 'px'; d.style.top = (y - w / 2) + 'px'; if (bg) d.style.background = bg; if (border) d.style.borderColor = border; fx.appendChild(d); return d; };
+    var done = function(a, d) { a.onfinish = function() { if (d.parentNode) d.parentNode.removeChild(d); }; };
+    var ring = function(col, big, dur) { var d = mk('sim-ring', 30, null, col); done(d.animate([{ transform: 'scale(.4)', opacity: .95 }, { transform: 'scale(' + big + ')', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.1,.7,.3,1)' }), d); };
+    var n = kind === 'field' ? 18 : kind === 'ban' ? 16 : kind === 'gy' ? 14 : 10, i, d, ang, dist, sz;
+    if (kind === 'field') { ring(color, 5.5, 620); ring('#fff2b8', 3.2, 480); }
+    if (kind === 'ban') ring('#7fe3ff', 4, 700);
+    if (kind === 'hand') ring('#ffe08a', 2.6, 480);
+    if (kind === 'deck' || kind === 'extra') return;
+    for (i = 0; i < n; i++) {
+      ang = (i / n) * Math.PI * 2 + Math.random() * 0.5; sz = 3 + Math.random() * 5;
+      if (kind === 'gy') { d = mk('sim-p', sz * 1.6, 'radial-gradient(circle, rgba(170,110,230,.9), rgba(60,20,110,0))'); done(d.animate([{ transform: 'translate(' + Math.cos(ang) * 10 + 'px,0) scale(1)', opacity: .9 }, { transform: 'translate(' + Math.cos(ang) * 46 + 'px,' + (40 + Math.random() * 40) + 'px) scale(.3)', opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'ease-in' }), d); continue; }
+      dist = 40 + Math.random() * 60;
+      var col = kind === 'ban' ? (i % 2 ? '#bff3ff' : '#4cc3ff') : kind === 'field' ? (i % 3 ? color : '#fff2b8') : '#ffe08a';
+      d = mk('sim-p', sz, col); d.style.boxShadow = '0 0 8px ' + col;
+      var path = kind === 'ban'
+        ? [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(ang + 1.2) * dist * .6 + 'px,' + Math.sin(ang + 1.2) * dist * .6 + 'px) scale(.8)', opacity: .9, offset: .5 }, { transform: 'translate(' + Math.cos(ang + 2.4) * dist + 'px,' + (Math.sin(ang + 2.4) * dist - 30) + 'px) scale(.1)', opacity: 0 }]
+        : [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(ang) * dist + 'px,' + Math.sin(ang) * dist + 'px) scale(.1)', opacity: 0 }];
+      done(d.animate(path, { duration: 520 + Math.random() * 300, easing: 'cubic-bezier(.1,.7,.3,1)' }), d);
+    }
   }
   function simToggleTest() { _sim.testOpen = !_sim.testOpen; _simRender(); }
 
+  /* ── pointer 3-D tilt + holo glare on cards ── */
+  var _simHov = null;
+  function _simTiltReset(el) { if (!el) return; var t = el.querySelector('.sim-tilt'); if (t) { t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); } }
+  function _simTiltMove(e) {
+    var el = e.target.closest && e.target.closest('.sim-card, .sim-big');
+    if (_simHov && _simHov !== el) _simTiltReset(_simHov);
+    _simHov = el; if (!el || _simReduced()) return;
+    var t = el.querySelector('.sim-tilt'); if (!t) return;
+    var r = el.getBoundingClientRect(), px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), py = Math.max(0, Math.min(1, (e.clientY - r.top) / (r.width * 1.46)));
+    t.style.setProperty('--ry', ((px - 0.5) * 26).toFixed(1) + 'deg'); t.style.setProperty('--rx', ((0.5 - py) * 26).toFixed(1) + 'deg');
+    t.style.setProperty('--mx', (px * 100).toFixed(0) + '%'); t.style.setProperty('--my', (py * 100).toFixed(0) + '%');
+    t.style.setProperty('--bgx', (px * 100).toFixed(0) + '%'); t.style.setProperty('--bgy', (py * 100).toFixed(0) + '%');
+  }
+
   (function() {
     var ov = document.getElementById('forgeSimOverlay'); if (!ov) return;
+    ov.addEventListener('pointermove', _simTiltMove);
+    ov.addEventListener('pointerdown', _simTiltMove);
+    ov.addEventListener('pointerleave', function() { _simTiltReset(_simHov); _simHov = null; });
+    ov.addEventListener('pointerup', function(e) { if (e.pointerType && e.pointerType !== 'mouse') { _simTiltReset(_simHov); _simHov = null; } });
     ov.addEventListener('click', function(e) {
       var card = e.target.closest('.sim-card');
       if (card) { var u = +card.getAttribute('data-u'); _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
@@ -14290,7 +14509,7 @@
         var dest = hint.getAttribute('data-hd'); if (!dest) return;
         var zone = hint.getAttribute('data-hz'), id = +hint.getAttribute('data-hid'), src = _simFind(+hint.getAttribute('data-src'));
         var inst = _sim[zone].filter(function(x) { return x.id === id; })[0];
-        if (inst) { var keepSel = +hint.getAttribute('data-src'); simMove(inst.u, dest, 'via ' + (src ? _simName(src.c) : 'hint')); if (_simFind(keepSel)) { _sim.sel = keepSel; _simRender(); } }
+        if (inst) simMove(inst.u, dest, 'via ' + (src ? _simName(src.c) : 'hint'), +hint.getAttribute('data-src'));
         return;
       }
       var act = e.target.closest('[data-act]'); if (!act) return;
@@ -15155,7 +15374,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 60;
+  var APP_VERSION = 61;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
