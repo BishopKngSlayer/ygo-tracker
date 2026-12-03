@@ -12103,7 +12103,7 @@
         while ((vm = vre.exec(clause))) verbs.push({ idx: vm.index, end: vre.lastIndex, vb: _CV[vm[0].toLowerCase()] });
         if (zoneHits.length && verbs.length) {
           var prevEnd = 0;
-          zoneHits.forEach(function(zh) {
+          zoneHits.forEach(function(zh, zi) {
             var vb = null;
             for (var i = verbs.length - 1; i >= 0; i--) if (verbs[i].idx < zh.idx) { vb = verbs[i]; break; }
             var obj;
@@ -12111,6 +12111,12 @@
             if (vb) obj = clause.slice(Math.max(vb.end, prevEnd), zh.idx);
             else { vb = verbs[0]; obj = clause.slice(vb.end); }
             prevEnd = zh.end;
+            /* a condition can follow the zone: "Special Summon 1 monster from your Deck that mentions "X", except "Y"" */
+            var nb = clause.length;
+            for (var vi = 0; vi < verbs.length; vi++) if (verbs[vi].idx >= zh.end) { nb = verbs[vi].idx; break; }
+            if (zoneHits[zi + 1]) nb = Math.min(nb, zoneHits[zi + 1].idx);
+            var tl = clause.slice(zh.end, nb);
+            if (/^\s*(?:that|which|whose|with)\b/i.test(tl)) obj += tl;
             zh.zones.forEach(function(z) { mk(vb.vb, z, cost(vb.vb), obj); });
           });
         } else if (pending && verbs.length) {
@@ -14244,7 +14250,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 51;
+  var APP_VERSION = 52;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
