@@ -3418,7 +3418,10 @@
   .adv-part { font-size:12px; line-height:1.45; margin-top:5px; color:#cfcfe8; }
   .adv-part b { color:#fff; font-weight:600; } .adv-part small { color:var(--dim); }
   .adv-why { font-size:10.5px; color:#8a8ab0; margin-top:6px; }
-  .adv-verify { font-size:11px; color:#ffcf7a; margin-top:6px; }
+  .adv-verify { font-size:11.5px; line-height:1.45; color:#ffd88a; margin-top:8px; padding:7px 9px; border-radius:6px; background:rgba(255,184,77,0.09); border:1px solid rgba(255,184,77,0.4); }
+  .adv-warn { color:#ffb84d; }
+  .adv-banner { font-size:12px; line-height:1.5; color:#ffd88a; margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,184,77,0.09); border:1px solid rgba(255,184,77,0.45); }
+  .adv-banner a { color:#9fe6c3; }
   .adv-q, .adv-rq { width:20px; height:20px; border-radius:50%; border:1px solid rgba(190,140,255,0.5); background:rgba(190,140,255,0.1); color:#d2b8ff; font-size:12px; line-height:1; cursor:pointer; padding:0; flex:none; }
   .adv-q.on, .adv-rq.on { background:rgba(190,140,255,0.35); color:#fff; }
   .adv-head .adv-q { margin-left:auto; }
@@ -12676,8 +12679,9 @@
     var lims = it.limits.slice();
     var own = /\bonce per turn\b|\bonce per Duel\b|\bonce per Chain\b|\btwice per turn\b/i.exec(q);
     if (own && !lims.length) lims.push({ kind: /Duel/i.test(own[0]) ? 'duel' : /Chain/i.test(own[0]) ? 'chain' : /twice/i.test(own[0]) ? 'twice' : 'turn', named: false, scope: 'prev', txt: own[0] });
-    if (!isST && (r.kind === 'Trigger Effect' || r.kind === 'Ignition Effect' || r.kind === 'Flip effect (Trigger)') && /\bnegat/i.test(_advMask(body).q)) r.verify = 'Negating effects like this are often Quick Effects on older printings that lack the “(Quick Effect)” tag — confirm in the Konami card database.';
-    if (/older wording/.test(r.kind) && /\bSpecial Summon this card\b(?!\s*\()/i.test(q)) r.verify = 'Older text with no parentheses: a “Special Summon this card” line like this can be a Built-In Summon (no chain) or an effect. Check the Konami card database.';
+    if (!isST && (r.kind === 'Trigger Effect' || r.kind === 'Ignition Effect' || r.kind === 'Flip effect (Trigger)') && /\bnegat/i.test(_advMask(body).q)) r.verify = 'Not verified. Negating effects like this are often Quick Effects on older printings that lack the “(Quick Effect)” tag, so the type and chain label here may be wrong. Check the card’s Q&A in the Konami Card Database.';
+    if (/older wording/.test(r.kind) && /\bSpecial Summon this card\b(?!\s*\()/i.test(q)) r.verify = 'Not verified. Older text with no parentheses: a “Special Summon this card” line like this can be a Built-In Summon (no chain) or an effect, so the chain label here is a guess. Check the card’s Q&A in the Konami Card Database.';
+    if (!r.verify && /older wording/.test(r.kind)) r.verify = 'Not verified. This card uses older wording with no colon, so its type and whether it starts a chain are guesses from how similar cards play. Check the card’s Q&A in the Konami Card Database.';
     r.res = activated ? body : ''; r.hasColon = ci >= 0; r.hasSemi = si >= 0;
     r.opt = lims.map(function(l) { return { label: _advOptLabel(l.kind, l.named), txt: l.txt }; });
     return r;
@@ -12842,6 +12846,8 @@
     if (N.opt) sum.push(N.opt + ' with a use limit');
     if (N.hand) sum.push(N.hand + ' from the hand');
     html += '<div class="adv-sum">' + _escHtml(sum.join('  ·  ')) + '</div>';
+    var warnN = 0; a.sections.forEach(function(sec) { (sec.rows || []).forEach(function(r) { if (r.verify) warnN++; }); });
+    if (warnN) html += '<div class="adv-banner">⚠ <b>' + warnN + (warnN === 1 ? ' effect on this card is' : ' effects on this card are') + ' not verified.</b> This card’s text is worded in a way I can’t read reliably, so those labels are guesses until the official ruling is checked. Check the card’s Q&amp;A in the <a href="https://www.db.yugioh-card.com/yugiohdb/" target="_blank" rel="noopener">Konami Card Database</a> before relying on them.</div>';
     a.sections.forEach(function(sec) {
       if (a.sections.length > 1 || sec.flavorOnly) html += '<div class="adv-sec-title">' + _escHtml(sec.title) + '</div>';
       if (sec.flavorOnly) { html += '<div class="adv-text adv-flavor">' + _escHtml(sec.text) + '</div>'; return; }
@@ -12865,7 +12871,7 @@
           if (r.hasSemi && r.cost) parts += '<div class="adv-part"><b>' + (r.hasCost && r.target ? 'Cost &amp; target' : r.target ? 'Target' : r.hasCost ? 'Cost' : 'Before the semicolon') + '</b> <small>(before the semicolon)</small> ' + _escHtml(r.cost) + '</div>';
           if (r.res) parts += '<div class="adv-part"><b>Resolves</b> <small>(after the ' + (r.hasSemi ? 'semicolon' : 'colon') + ')</small> ' + _escHtml(r.res) + '</div>';
         }
-        html += '<div class="adv-row ' + _advRowClass(r.kind) + '"><div class="adv-kindline"><div class="adv-kind">' + _escHtml(r.kind) + '</div><button class="adv-rq" data-advwhy="1" title="How was this decided?" aria-label="How was this decided?">?</button></div>'
+        html += '<div class="adv-row ' + _advRowClass(r.kind) + '"><div class="adv-kindline"><div class="adv-kind">' + (r.verify ? '<span class="adv-warn" title="Not verified — see the note below">⚠</span> ' : '') + _escHtml(r.kind) + '</div><button class="adv-rq" data-advwhy="1" title="How was this decided?" aria-label="How was this decided?">?</button></div>'
           + '<ul class="adv-whybox" hidden>' + _advWhyHTML(r) + '</ul>'
           + (chips ? '<div class="adv-chips">' + chips + '</div>' : '')
           + '<div class="adv-text">“' + _escHtml(r.text) + '”</div>'
@@ -14818,7 +14824,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 57;
+  var APP_VERSION = 58;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }

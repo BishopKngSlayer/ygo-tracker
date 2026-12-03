@@ -71,3 +71,4 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
 - Offline check: run `_advParse` over the full card export (14.7K cards) and look for crashes and odd `kind` values before shipping parser changes.
 
 - Every row has a "?" (`_advWhy`) listing why it got each label, tagged Konami page / read from the wording / community. Keep it in step with `_advClassify`: if you add a label, add its reason line.
+- Unverified effects (`r.verify`): older no-colon wording, unparenthesised older "Special Summon this card" lines, and Trigger/Ignition effects that negate (possible untagged Quick Effects) get a ⚠ badge, a card-level banner and a boxed note. Keep the warning until a Konami ruling confirms the label (v58: 1,154 cards / 1,210 effects).
