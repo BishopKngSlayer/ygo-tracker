@@ -3419,6 +3419,22 @@
   .adv-part b { color:#fff; font-weight:600; } .adv-part small { color:var(--dim); }
   .adv-why { font-size:10.5px; color:#8a8ab0; margin-top:6px; }
   .adv-verify { font-size:11px; color:#ffcf7a; margin-top:6px; }
+  .adv-q, .adv-rq { width:20px; height:20px; border-radius:50%; border:1px solid rgba(190,140,255,0.5); background:rgba(190,140,255,0.1); color:#d2b8ff; font-size:12px; line-height:1; cursor:pointer; padding:0; flex:none; }
+  .adv-q.on, .adv-rq.on { background:rgba(190,140,255,0.35); color:#fff; }
+  .adv-head .adv-q { margin-left:auto; }
+  .adv-head em { flex:none; }
+  .adv-kindline { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .adv-kindline .adv-kind { margin-bottom:0; }
+  .adv-whybox { list-style:none; margin:0 0 8px; padding:8px 10px; border-radius:6px; background:rgba(190,140,255,0.07); border:1px dashed rgba(190,140,255,0.3); font-size:11.5px; line-height:1.5; color:#cfcfe8; }
+  .adv-whybox[hidden] { display:none; }
+  .adv-whybox li, .adv-why-l li { margin:0 0 6px; padding-left:8px; border-left:2px solid #8a8aa8; list-style:none; }
+  .adv-whybox li.k, .adv-why-l li.k { border-left-color:#6fd8a6; } .adv-whybox li.t, .adv-why-l li.t { border-left-color:#8aa4ff; border-left-style:dashed; } .adv-whybox li.c, .adv-why-l li.c { border-left-color:#ffb84d; border-left-style:dashed; }
+  .adv-whybox li em, .adv-why-l li em { font-style:normal; font-size:9.5px; letter-spacing:1px; text-transform:uppercase; color:#9aa; display:block; }
+  .adv-whybox a, .adv-help a { color:#9fe6c3; }
+  .adv-help { border:1px solid rgba(190,140,255,0.3); background:rgba(190,140,255,0.06); border-radius:8px; padding:10px 12px; margin:6px 0 10px; font-size:12px; line-height:1.5; color:#cfcfe8; }
+  .adv-help p { margin:0 0 8px; } .adv-why-l { margin:0 0 8px; padding:0; }
+  .adv-help-t { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--gold); margin-bottom:6px; }
+  .adv-help-s { color:#a9a9c9; margin-bottom:0 !important; }
   .adv-foot { margin-top:10px; font-size:11.5px; line-height:1.5; color:#b4b4d4; }
   .adv-foot summary { cursor:pointer; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
   .adv-foot a { color:#9fe6c3; }
@@ -12733,10 +12749,85 @@
     if (btn) btn.classList.toggle('active', open);
     if (open) _renderCardAdvanced();
   }
+
+  var _advHelp = false;
+  var _ADV_LINKS = {
+    p3: 'https://www.yugioh-card.com/en/play/psct/psct-3/', p5: 'https://www.yugioh-card.com/en/play/psct/psct-5/', p7: 'https://www.yugioh-card.com/en/play/psct/psct-7/',
+    fast: 'https://www.yugioh-card.com/en/play/fast-effect-timing/', rb: 'https://www.yugioh-card.com/en/rulebook/SD_RuleBook_EN_V10.pdf',
+    blog7: 'https://yugiohblog.konami.com/articles/?p=4514', old: 'https://www.yugioh-card.com/en/gameplay/fasteffects_timing.html',
+    judge: 'https://www.yugioh-card.com/lat-am/judges/', db: 'https://www.db.yugioh-card.com/yugiohdb/'
+  };
+  function _advA(key, text) { return '<a href="' + _ADV_LINKS[key] + '" target="_blank" rel="noopener">' + text + '</a>'; }
+  function _advToggleHelp() { _advHelp = !_advHelp; _renderCardAdvanced(); }
+  /* Per-effect “how was this decided”: [tier, html]  tier: k = Konami page, t = read from the wording / my rule of thumb, c = community only */
+  function _advWhy(r) {
+    var L = [];
+    function add(t, h) { L.push([t, h]); }
+    var k = r.kind || '';
+    if (r.isMats) { add('t', 'This is the first line of an Extra Deck monster, which lists the Summoning materials. It has no colon or semicolon, so it is a requirement, not an effect. Treating the first line as the materials is my own rule.'); return L; }
+    if (r.synthetic) { add('k', 'Spells and Traps always start a chain when activated, even without a colon (' + _advA('p3', 'PSCT Part 3') + '). This card has no activation text of its own, so this row stands for activating the card.'); return L; }
+    if (/Quick Effect/.test(k)) {
+      if (/either player/i.test(r.condition || '')) add('t', 'The text says “during either player’s turn” but has no “(Quick Effect)” tag. I treat that wording as Quick Effect timing.');
+      else add('k', 'The condition says “(Quick Effect)”. Konami’s ' + _advA('fast', 'Fast Effect Timing page') + ' says fast effects (Spell Speed 2 or higher) can be activated by either player, including on the opponent’s turn.');
+    } else if (/Flip/.test(k)) add('t', 'The text starts with “FLIP:”, which marks a Flip effect, a kind of Trigger Effect.');
+    else if (/Trigger Effect \(older/.test(k)) add('t', 'No colon, but it reads “If/When …, you can …” and the first part names an event. That is the older way of printing a Trigger Effect. Whether it starts a chain is my reading of how such cards play.');
+    else if (/Ignition Effect \(older/.test(k)) add('t', 'No colon, but it reads “you can …” or “If …, you can …” without an event. I call it an Ignition Effect in older wording. That is a guess, and some of these may really be Built-In Summons or other effects.');
+    else if (/Trigger/.test(k)) add('t', 'It has a colon, starts with If/When/After (or a phase), and the condition names an event such as being Summoned, destroyed or sent. Splitting Trigger from Ignition by the event wording is my own rule of thumb, not a Konami rule.');
+    else if (/Ignition/.test(k)) add('t', 'It has a colon or semicolon but no “(Quick Effect)” tag and no event wording in the condition, so I call it an Ignition Effect: something you activate yourself, in your own Main Phase. This is my rule of thumb; older printings can hide a Quick Effect here.');
+    else if (/Built-in/.test(k)) add('k', 'It Special Summons this card with the location in (parentheses) and has no colon or semicolon. Konami’s ' + _advA('p5', 'PSCT Part 5') + ' calls that a Built-In Summon, which is not an effect.');
+    else if (/^Summon procedure/.test(k)) add('t', 'It says you can Tribute Summon / Normal Summon / Set this card by doing something, with no colon or semicolon, so I treat it as a way of Summoning rather than an activated effect. Konami’s parentheses rule (' + _advA('p5', 'PSCT Part 5') + ') is written for Special Summons. Extending it to Tribute Summons is my reading.');
+    else if (/Summoning condition/.test(k)) add('t', 'The sentence starts with “Must…”, “Cannot be … Summoned” or similar and has no colon, so I treat it as a rule about how the card can be Summoned, not an effect.');
+    else if (/Control limit/.test(k)) add('t', 'The sentence is “You can only control…”, which limits how many you can have. It has no colon or semicolon, so it is not an activated effect.');
+    else if (/Replacement/.test(k)) add('t', 'The sentence contains “instead” after an “If/When … would …” condition, so I call it a replacement effect. That it doesn’t start a chain is a general rule I know, not one I confirmed on a Konami page.');
+    else if (/activation/i.test(k)) add('k', 'Spells and Traps always start a chain when activated, even without a colon (' + _advA('p3', 'PSCT Part 3') + ').');
+    else if (/Continuous|Rule/.test(k)) add('k', 'No colon or semicolon in the sentence. Per ' + _advA('p3', 'PSCT Part 3') + ', effects without either can’t be chained to.');
+    if (r.chain === true && !/activation|older/i.test(k) && (r.hasColon || r.hasSemi)) add('k', 'There is a ' + (r.hasColon ? 'colon' : 'semicolon') + ' in the text, so activating it starts a chain (' + _advA('p3', 'PSCT Part 3') + ').');
+    if (r.hasColon || r.hasSemi) add('k', 'Konami’s layout is CONDITIONS : ACTIVATION ; RESOLUTION. The part before the colon is the condition, the part between the colon and the semicolon holds costs and targeting, and the part after the semicolon is what happens on resolution (' + _advA('p3', 'PSCT Part 3') + ').');
+    if (r.hasCost) add('t', 'Cost: the text before the semicolon has a payment word (discard, Tribute, banish, pay, send, detach, remove, return, reveal, shuffle…) ahead of any “target”.');
+    if (r.target) add('k', 'Targets: the word “target” appears before the semicolon.');
+    if (r.chain && r.optional === true) add('t', 'Optional: “you can” appears in the activated part. Konami’s ' + _advA('p3', 'PSCT Part 3') + ' doesn’t define “you can”, so this is read from the wording.');
+    else if (r.chain && r.optional === false) add('t', 'Mandatory: there is no “you can” in the activated part. That is read from the wording, not defined by Konami.');
+    (r.opt || []).forEach(function(o) { add('t', 'Use limit: the card says “' + _escHtml(o.txt.length > 120 ? o.txt.slice(0, 117) + '…' : o.txt) + '”. When the sentence names the card, I note that copies share the limit. The Konami pages I read don’t define once-per-turn wording.'); });
+    if (r.zone) add('t', 'Works from ' + _escHtml(r.zone) + ': the text names “this card” in or from that place (for example “discard this card” or “this card in your GY”).');
+    if (r.timing === 'when') add('k', 'Optional “When … you can” trigger. Konami’s ' + _advA('p7', 'PSCT Part 7') + ' says cards using “can” with “when” can usually only respond if the triggering event was the last thing that happened. It doesn’t compare this with “If”.');
+    else if (r.timing === 'if') add('c', 'Optional “If … you can” trigger. The idea that these don’t miss the timing comes from community guides. I couldn’t find a Konami page that says it, so treat it as unconfirmed.');
+    if (r.does && r.does.length) {
+      var rq = _advMask(r.res || r.text).q, hits = [];
+      _ADV_DOES.forEach(function(d) { if (r.does.indexOf(d[0]) >= 0) { var m = d[1].exec(rq); hits.push(d[0] + (m ? ' (matched “' + _escHtml(m[0].length > 40 ? m[0].slice(0, 37) + '…' : m[0]) + '”)' : '')); } });
+      add('t', 'Tags come from word matches in the resolution: ' + hits.join('; ') + '. These are quick keyword matches, so they can miss or over-match.');
+    }
+    if (r.verify) add('c', _escHtml(r.verify));
+    return L;
+  }
+  function _advWhyHTML(r) {
+    var tier = { k: 'Konami page', t: 'Read from the wording / my rule', c: 'Community only' };
+    return _advWhy(r).map(function(x) { return '<li class="' + x[0] + '"><em>' + tier[x[0]] + '</em> ' + x[1] + '</li>'; }).join('');
+  }
+  function _advHelpHTML() {
+    return '<div class="adv-help">'
+      + '<div class="adv-help-t">How this view works</div>'
+      + '<p><b>Splitting the text.</b> I read only the card’s own text. Pendulum cards split at “[ Pendulum Effect ]” and “[ Monster Effect ]”. On an Extra Deck monster the first line is treated as the materials. Each sentence becomes one effect. A “●” bullet attaches to the sentence above it. A sentence like “You can only use this effect… once per turn” attaches to the effect before it, or to every activated effect when it says “each effect”.</p>'
+      + '<p><b>How much to trust each label.</b> Under the “?” on each effect, every line is tagged:</p>'
+      + '<ul class="adv-why-l"><li class="k"><em>Konami page</em> rules I read on Konami’s own site: colon / semicolon and chain, the CONDITIONS : ACTIVATION ; RESOLUTION layout, Spells and Traps always chaining, Built-In Summons, Quick Effects being usable by either player.</li>'
+      + '<li class="t"><em>Read from the wording / my rule</em> optional vs. mandatory, use limits, where it works from, the “does what” tags, Trigger vs. Ignition, and Summon procedures. These are good guides, not rulings.</li>'
+      + '<li class="c"><em>Community only</em> the “If…you can doesn’t miss the timing” idea, which I couldn’t find on a Konami page.</li></ul>'
+      + '<p><b>Konami pages used:</b> ' + _advA('p3', 'PSCT Part 3') + ' (colon, semicolon, chains), ' + _advA('p5', 'PSCT Part 5') + ' (Special Summons, Built-In), ' + _advA('p7', 'PSCT Part 7') + ' (“can” with “when”), ' + _advA('fast', 'Fast Effect Timing') + '.</p>'
+      + '<p><b>Pages I couldn’t use, and why:</b></p>'
+      + '<ul class="adv-why-l">'
+      + '<li>' + _advA('rb', 'Official Rulebook v10 (PDF)') + ': my fetch failed twice with an error from Konami’s site (a “client error”). It was not a permission prompt, and I don’t know the cause. Open it yourself for the Spell Speed and Summoning sections.</li>'
+      + '<li>' + _advA('blog7', 'Konami blog, PSCT Part 7') + ': the site showed a maintenance notice instead of the article. I used the same article on yugioh-card.com instead.</li>'
+      + '<li>' + _advA('old', 'Older “Advanced Gameplay” timing page') + ': it only redirects. The page it points to (Fast Effect Timing) doesn’t cover missing the timing.</li>'
+      + '<li>Konami Judge Program forum rulings (' + _advA('judge', 'Judge Program') + '): I haven’t opened them. As far as I know they need a Judge Program login, which I can’t confirm and don’t have.</li>'
+      + '<li>' + _advA('db', 'Konami Card Database') + ': I can’t link straight to a card’s Q&amp;A, because its page numbers are Konami’s own and aren’t in this app’s card data.</li>'
+      + '</ul>'
+      + '<p class="adv-help-s">These labels are a reading aid. For an official answer, use the card’s Q&amp;A in the Konami Card Database.</p>'
+      + '</div>';
+  }
+
   function _renderCardAdvanced() {
     var panel = document.getElementById('cdetailAdv'), card = _currentDetailCard;
     if (!panel || !card) return;
-    var html = '<div class="adv-head"><span>🔬 ADVANCED VIEW</span><em>read from this card’s own text</em></div>';
+    var html = '<div class="adv-head"><span>🔬 ADVANCED VIEW</span><button class="adv-q' + (_advHelp ? ' on' : '') + '" data-advhelp="1" title="How was this worked out?" aria-label="How was this worked out?">?</button><em>read from this card’s own text</em></div>' + (_advHelp ? _advHelpHTML() : '');
     if (!card.desc) { panel.innerHTML = html + '<div class="conn-empty">No card text loaded for this card yet.</div>'; return; }
     var a = _advParse(card);
     if (a.flavor) {
@@ -12765,8 +12856,8 @@
         r.opt.forEach(function(o) { chips += _advChip('t', '🔁 ' + _escHtml(o.label), o.txt); });
         if (r.zone) chips += _advChip('t', '📍 From: ' + _escHtml(r.zone), 'The text says “this card” in or from this location.');
         if (r.zone === 'Hand' && /Quick/.test(r.kind)) chips += _advChip('t', '✋ Hand-trap style', 'A Quick Effect that works from your hand.');
-        if (r.timing === 'when') chips += _advChip('c', '⏱ “When…you can”: can miss the timing', 'Community-explained rule, not checked against a Konami page here: if something else happens after the trigger event, an optional “When” effect can’t be activated.');
-        else if (r.timing === 'if') chips += _advChip('c', '⏱ “If…you can”: won’t miss the timing', 'Community-explained rule, not checked against a Konami page here: optional “If” effects can still be activated after other things happen.');
+        if (r.timing === 'when') chips += _advChip('k', '⏱ “When…you can”: can miss the timing', 'Konami’s PSCT Part 7 says “can” with “when” can usually only respond if the trigger event was the last thing that happened.');
+        else if (r.timing === 'if') chips += _advChip('c', '⏱ “If…you can”: won’t miss the timing', 'Community-explained idea, not found on a Konami page: optional “If” effects don’t miss the timing. Tap ? for details.');
         r.does.forEach(function(d) { chips += _advChip('d', _escHtml(d)); });
         var parts = '';
         if ((r.hasColon || r.hasSemi) && r.kind !== 'No effect text') {
@@ -12774,7 +12865,8 @@
           if (r.hasSemi && r.cost) parts += '<div class="adv-part"><b>' + (r.hasCost && r.target ? 'Cost &amp; target' : r.target ? 'Target' : r.hasCost ? 'Cost' : 'Before the semicolon') + '</b> <small>(before the semicolon)</small> ' + _escHtml(r.cost) + '</div>';
           if (r.res) parts += '<div class="adv-part"><b>Resolves</b> <small>(after the ' + (r.hasSemi ? 'semicolon' : 'colon') + ')</small> ' + _escHtml(r.res) + '</div>';
         }
-        html += '<div class="adv-row ' + _advRowClass(r.kind) + '"><div class="adv-kind">' + _escHtml(r.kind) + '</div>'
+        html += '<div class="adv-row ' + _advRowClass(r.kind) + '"><div class="adv-kindline"><div class="adv-kind">' + _escHtml(r.kind) + '</div><button class="adv-rq" data-advwhy="1" title="How was this decided?" aria-label="How was this decided?">?</button></div>'
+          + '<ul class="adv-whybox" hidden>' + _advWhyHTML(r) + '</ul>'
           + (chips ? '<div class="adv-chips">' + chips + '</div>' : '')
           + '<div class="adv-text">“' + _escHtml(r.text) + '”</div>'
           + (r.bullets && r.bullets.length ? '<ul class="adv-bul">' + r.bullets.map(function(b) { return '<li>' + _escHtml(b) + '</li>'; }).join('') + '</ul>' : '')
@@ -12784,13 +12876,14 @@
           + '</div>';
       });
     });
-    html += '<details class="adv-foot"><summary>How these labels are decided</summary>'
-      + '<p><b>From Konami’s rules (solid lines):</b> a colon or semicolon on a monster (or Continuous Spell/Trap) effect means it starts a chain; Spells and Traps always start one when activated; the text before a colon is the condition, before a semicolon is the cost/target, and after is the resolution; Quick Effects are marked “(Quick Effect)”; a parenthesised “(from your hand)” Special Summon is a Built-In Summon, which doesn’t start a chain.</p>'
-      + '<p><b>Read from the wording (dashed lines):</b> Optional vs. mandatory (“you can”), once-per-turn limits, where the effect works from, and the “does what” tags come from the card’s own words. Konami’s rulebook doesn’t define those labels, so they are good guides, not rulings.</p>'
-      + '<p><b>Community-explained (amber):</b> the “If” vs. “When” timing note comes from community rules guides; I couldn’t confirm it on a Konami page for this build.</p>'
-      + '<p><b>Older cards:</b> text printed before “(Quick Effect)” tags may show a Quick Effect as Trigger or Ignition. When it matters, check the card’s Q&amp;A in the <a href="https://www.db.yugioh-card.com/yugiohdb/" target="_blank" rel="noopener">Konami Card Database</a>.</p>'
-      + '</details>';
+    html += '<div class="adv-foot">Tap <b>?</b> at the top, or on any effect, to see how it was worked out. <b>Older cards:</b> text printed before “(Quick Effect)” tags can show a Quick Effect as Trigger or Ignition. When it matters, check the card’s Q&amp;A in the <a href="https://www.db.yugioh-card.com/yugiohdb/" target="_blank" rel="noopener">Konami Card Database</a>.</div>';
     panel.innerHTML = html;
+    panel.onclick = function(e) {
+      var h = e.target.closest('[data-advhelp]');
+      if (h) { _advToggleHelp(); return; }
+      var q = e.target.closest('[data-advwhy]');
+      if (q) { var row = q.closest('.adv-row'), box = row && row.querySelector('.adv-whybox'); if (box) { box.hidden = !box.hidden; q.classList.toggle('on', !box.hidden); } }
+    };
   }
 
   function toggleCardConnections(forceOpen) {
@@ -14725,7 +14818,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 56;
+  var APP_VERSION = 57;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }

@@ -66,6 +66,8 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
 - `_advParse(card)` (index.html, between the `ADV-BEGIN` / `ADV-END` markers) splits a card's own text into effects and labels each one. No external data; it only reads `card.desc`.
 - **Konami-grounded labels** (PSCT / Rulebook v10): colon or semicolon on a monster or Continuous S/T effect = starts a chain; Spells/Traps always start a chain when activated; condition before the colon, cost/target before the semicolon, resolution after; "(Quick Effect)"; parenthesised "(from your hand)" = Built-In Summon (no chain).
 - **Text-read labels** (not defined by Konami): optional vs mandatory ("you can"), once-per-turn wording, "works from" zone, "does what" tags. Keep them styled as dashed chips and described as guides.
-- **Community-explained** (amber): If/When missing-timing note. Not verified on a Konami page (the Konami blog/rulebook fetches failed). Don't upgrade it without a Konami source.
+- **Community-explained** (amber): only the "If…you can doesn't miss the timing" half. Konami PSCT Part 7 (yugioh-card.com/en/play/psct/psct-7/) supports the "When…you can" half (can only respond if the trigger was the last thing that happened) but doesn't compare it with "If". Don't upgrade the "If" half without a Konami source. The Rulebook v10 PDF and the Konami blog copy of PSCT 7 failed to load when checked (site-side errors, not permissions).
 - Limitation: older card text may lack "(Quick Effect)", so a Quick Effect can read as Trigger/Ignition. The panel footnote says so and links the Konami Card Database.
 - Offline check: run `_advParse` over the full card export (14.7K cards) and look for crashes and odd `kind` values before shipping parser changes.
+
+- Every row has a "?" (`_advWhy`) listing why it got each label, tagged Konami page / read from the wording / community. Keep it in step with `_advClassify`: if you add a label, add its reason line.
