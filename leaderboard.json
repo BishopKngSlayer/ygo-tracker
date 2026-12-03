@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T22:40:45.861Z",
+  "updated": "2026-12-03T01:07:49.007Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -109,7 +109,7 @@
       "losses": 0,
       "tier": null,
       "ranked": false,
-      "linked": false
+      "linked": true
     },
     {
       "rank": null,
