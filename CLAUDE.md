@@ -80,3 +80,4 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
 - 🖐 hand-trap badge = a "Quick Effect" row with zone "Hand" from `_advParse`; older cards missing the "(Quick Effect)" tag won't get it.
 - Consistency test samples random hands (partial Fisher-Yates) for the Forge categories / hand traps the user ticks; results are Monte-Carlo (±~1% at 5,000 hands), not exact.
 - Esc closes the sim before the Forge; `closeForge()` also closes it.
+- (v60) `_fetchParse` `mk()`: when an effect names a card AND a criteria phrase ("add 1 Level 4 Beast monster and/or 1 "Chimera Fusion""), the unquoted half is now also parsed as its own generic effect (shows under 🎯 Generic effects / Hand Lab hints). Added 71 generic items DB-wide, removed none. Only fully-understood phrases are kept (`_genCrit`), and phrases matching >250 cards are dropped.

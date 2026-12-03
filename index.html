@@ -12239,7 +12239,17 @@
         g = _genCrit(obj.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, ''));
         if (g && /\bexcept\s+"/i.test(obj)) { exc = {}; obj.replace(/\bexcept\s+"([^"]+)"/gi, function(_, n) { exc[_normName(n)] = 1; }); }
       }
-      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: vb[0] + '|' + zone + (cost ? '|c' : '') + (top ? '|t' : ''), refs: refs, g: g, exc: exc });
+      var key = vb[0] + '|' + zone + (cost ? '|c' : '') + (top ? '|t' : '');
+      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: key, refs: refs, g: g, exc: exc });
+      /* "add 1 Level 4 Beast monster and/or 1 "Chimera Fusion"": a name AND a criteria phrase in one effect. The named half is handled
+         above; read each unquoted half as its own generic effect (a half that is not fully understood is dropped, as always). */
+      if (refs.length && !top) {
+        obj.split(/\s+(?:and\/or|or|and)\s+(?=(?:\d|up to|one|a |an )\b)/i).forEach(function(seg) {
+          if (/"/.test(seg) || /\bthis card\b/i.test(seg)) return;
+          var g2 = _genCrit(seg);
+          if (g2) out.push({ vb: vb, zone: zone, cost: !!cost, top: false, key: key, refs: [], g: g2, exc: null });
+        });
+      }
     };
     desc.split(/\.\s+|\n/).forEach(function(sent) {
       if (!_RX_ANYVERB.test(sent)) return;
@@ -15145,7 +15155,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 59;
+  var APP_VERSION = 60;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
