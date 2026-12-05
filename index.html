@@ -3558,6 +3558,72 @@
   .adv-help { border:1px solid rgba(190,140,255,0.3); background:rgba(190,140,255,0.06); border-radius:8px; padding:10px 12px; margin:6px 0 10px; font-size:12px; line-height:1.5; color:#cfcfe8; }
   .adv-help p { margin:0 0 8px; } .adv-why-l { margin:0 0 8px; padding:0; }
   .adv-help-t { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--gold); margin-bottom:6px; }
+  /* ═══ ⛓ CHAIN CHECK — tap a chain-starting effect in the Advanced view ═══ */
+  .adv-row.adv-clk { cursor:pointer; transition:border-color .15s, box-shadow .15s, background .15s; }
+  .adv-row.adv-clk:hover, .adv-row.adv-clk:focus-visible { background:rgba(201,162,39,0.07); box-shadow:0 0 0 1px rgba(201,162,39,0.35), 0 0 14px rgba(201,162,39,0.14); outline:none; }
+  .adv-chainpill { margin-left:auto; font-family:'Cinzel',serif; font-size:9.5px; letter-spacing:1px; color:var(--gold); border:1px solid rgba(201,162,39,0.5); background:rgba(201,162,39,0.1); border-radius:11px; padding:2px 9px; white-space:nowrap; }
+  #chkOverlay { display:none; position:fixed; inset:0; z-index:730; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:radial-gradient(ellipse at 50% -10%, rgba(88,58,160,0.38), transparent 62%), radial-gradient(ellipse at 85% 110%, rgba(201,162,39,0.14), transparent 55%), rgba(4,4,12,0.98); }
+  #chkOverlay.open { display:block; }
+  .chn-shell { max-width:760px; margin:0 auto; padding:14px 14px 48px; }
+  .chn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 2px 12px; font-family:'Cinzel',serif; letter-spacing:2.5px; color:var(--gold); font-size:13px; }
+  .chn-x { width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.06); color:#fff; font-size:15px; cursor:pointer; }
+  .chn-link, .chn-pickbox { border:1px solid rgba(201,162,39,0.3); border-radius:12px; background:rgba(12,12,30,0.84); padding:12px; margin-bottom:10px; }
+  .chn-link.two { border-color:rgba(106,168,255,0.4); }
+  .chn-n { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); }
+  .chn-link.two .chn-n { color:#8fbaff; }
+  .chn-side { display:inline-flex; border:1px solid rgba(255,255,255,0.2); border-radius:14px; overflow:hidden; }
+  .chn-side button { font-family:'Cinzel',serif; font-size:9.5px; letter-spacing:1px; padding:4px 10px; border:0; background:transparent; color:var(--dim); cursor:pointer; }
+  .chn-side button.on { background:rgba(201,162,39,0.25); color:#fff; }
+  .chn-card { display:flex; gap:12px; align-items:flex-start; }
+  .chn-card img { border-radius:6px; box-shadow:0 6px 18px rgba(0,0,0,0.6); flex-shrink:0; }
+  .chn-name { font-family:'Cinzel Decorative','Cinzel',serif; font-size:17px; color:var(--gold); letter-spacing:1px; line-height:1.3; }
+  .chn-type { font-family:'Cinzel',serif; font-size:10.5px; letter-spacing:1.5px; color:var(--dim); margin-top:4px; text-transform:uppercase; }
+  .chn-eff { margin-top:10px; border:1px solid rgba(255,200,90,0.5); border-radius:10px; padding:10px 12px; background:rgba(255,190,70,0.07); }
+  .chn-eff.glow { animation:chnGlow 2.4s ease-in-out infinite; }
+  @keyframes chnGlow { 0%,100% { box-shadow:0 0 0 1px rgba(255,200,90,0.3), 0 0 10px rgba(255,190,70,0.22); } 50% { box-shadow:0 0 0 1px rgba(255,214,120,0.85), 0 0 26px rgba(255,190,70,0.55); } }
+  .chn-link.two .chn-eff { border-color:rgba(130,180,255,0.6); background:rgba(106,168,255,0.07); }
+  .chn-link.two .chn-eff.glow { animation-name:chnGlowB; }
+  @keyframes chnGlowB { 0%,100% { box-shadow:0 0 0 1px rgba(130,180,255,0.3), 0 0 10px rgba(106,168,255,0.22); } 50% { box-shadow:0 0 0 1px rgba(150,196,255,0.85), 0 0 26px rgba(106,168,255,0.55); } }
+  .chn-add { display:block; width:100%; padding:14px; border-radius:12px; border:1px dashed rgba(201,162,39,0.6); background:rgba(201,162,39,0.08); color:var(--gold); font-family:'Cinzel',serif; font-size:13px; letter-spacing:2px; cursor:pointer; }
+  .chn-add:hover { background:rgba(201,162,39,0.16); }
+  .chn-note { font-size:11.5px; line-height:1.5; color:var(--dim); text-align:center; margin:8px 6px; }
+  .chn-arrow { text-align:center; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:#8fbaff; margin:2px 0 8px; }
+  .chn-mini { font-family:'Cinzel',serif; font-size:9.5px; letter-spacing:1px; padding:4px 10px; margin-left:6px; border-radius:12px; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.05); color:#d4d4ee; cursor:pointer; }
+  .chn-mini.wide { display:block; margin:10px 0 0; }
+  .chn-input { width:100%; box-sizing:border-box; padding:11px 12px; border-radius:8px; border:1px solid rgba(201,162,39,0.4); background:rgba(0,0,0,0.4); color:#fff; font-size:15px; }
+  .chn-reslist { margin-top:8px; display:flex; flex-direction:column; gap:4px; max-height:46vh; overflow-y:auto; }
+  .chn-res { display:flex; align-items:center; gap:10px; text-align:left; width:100%; padding:6px 8px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#e4e4f4; cursor:pointer; }
+  .chn-res:hover { border-color:rgba(201,162,39,0.5); }
+  .chn-res img { border-radius:3px; } .chn-res span { display:flex; flex-direction:column; min-width:0; } .chn-res b { font-size:13px; font-weight:600; } .chn-res small { color:var(--dim); font-size:10.5px; }
+  .chn-sub { font-family:'Cinzel',serif; font-size:9.5px; letter-spacing:1.5px; color:var(--dim); margin:12px 0 6px; }
+  .chn-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chn-pick { font-size:12px; padding:6px 11px; border-radius:14px; border:1px solid rgba(190,140,255,0.5); background:rgba(190,140,255,0.1); color:#e0ccff; cursor:pointer; }
+  .chn-tile { display:flex; flex-direction:column; gap:3px; width:100%; text-align:left; margin-top:7px; padding:9px 11px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.03); color:#e4e4f4; cursor:pointer; transition:box-shadow .15s, border-color .15s; }
+  .chn-tile:hover, .chn-tile:focus-visible { border-color:rgba(130,180,255,0.7); box-shadow:0 0 14px rgba(106,168,255,0.3); outline:none; }
+  .chn-tile.neg { border-color:rgba(255,120,120,0.45); }
+  .chn-tk { font-family:'Cinzel',serif; font-size:10.5px; letter-spacing:1px; color:#fff; } .chn-tk em { font-style:normal; color:#ff9c9c; margin-left:6px; }
+  .chn-tt { font-size:12px; line-height:1.45; color:#cfcfe8; }
+  .chn-verdict { border-radius:12px; padding:14px; margin-top:4px; border:1px solid rgba(255,255,255,0.2); background:rgba(12,12,30,0.9); animation:chnPop .38s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes chnPop { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+  .chn-verdict.yes { border-color:rgba(111,216,166,0.7); box-shadow:0 0 22px rgba(111,216,166,0.18); }
+  .chn-verdict.no { border-color:rgba(255,120,120,0.7); box-shadow:0 0 22px rgba(255,120,120,0.16); }
+  .chn-verdict.unclear { border-color:rgba(255,190,80,0.7); }
+  .chn-vh { display:flex; align-items:center; gap:10px; font-family:'Cinzel',serif; font-size:15px; letter-spacing:.5px; color:#fff; line-height:1.35; }
+  .chn-vi { flex-shrink:0; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; }
+  .chn-verdict.yes .chn-vi { background:rgba(111,216,166,0.22); color:#8ff0c0; } .chn-verdict.no .chn-vi { background:rgba(255,120,120,0.22); color:#ff9c9c; } .chn-verdict.unclear .chn-vi { background:rgba(255,190,80,0.22); color:#ffd27a; }
+  .chn-vwhy { margin-top:8px; font-size:13px; line-height:1.5; color:#ffd2d2; }
+  .chn-lines { list-style:none; margin:12px 0 0; padding:0; }
+  .chn-lines li { margin:0 0 8px; padding:6px 10px 6px 12px; border-left:3px solid #8a8aa8; background:rgba(255,255,255,0.03); border-radius:0 6px 6px 0; font-size:12.5px; line-height:1.5; color:#d8d8ee; }
+  .chn-lines li.ok { border-left-color:#6fd8a6; } .chn-lines li.bad { border-left-color:#ff8a8a; } .chn-lines li.warn { border-left-color:#ffbd5a; } .chn-lines li.info { border-left-color:#8aa4ff; }
+  .chn-lines li em { display:block; font-style:normal; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:#8f90b0; margin-bottom:2px; }
+  .chn-lines li.c em { color:#ffcf7a; }
+  .chn-q { color:#b9b9d8; font-style:italic; }
+  .chn-needs { margin-top:10px; padding:9px 11px; border-radius:8px; background:rgba(255,184,77,0.08); border:1px solid rgba(255,184,77,0.4); font-size:12.5px; color:#ffe2a8; }
+  .chn-needs ul { margin:6px 0 0 18px; padding:0; line-height:1.5; }
+  .chn-foot { margin-top:10px; font-size:10.5px; line-height:1.5; color:#8a8ab0; } .chn-foot a { color:#9fe6c3; }
+  @media (prefers-reduced-motion: reduce) { .chn-eff.glow, .chn-verdict { animation:none; } .chn-eff.glow { box-shadow:0 0 0 1px rgba(255,214,120,0.7), 0 0 16px rgba(255,190,70,0.4); } }
+
   .adv-help-s { color:#a9a9c9; margin-bottom:0 !important; }
   .adv-foot { margin-top:10px; font-size:11.5px; line-height:1.5; color:#b4b4d4; }
   .adv-foot summary { cursor:pointer; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
@@ -5110,6 +5176,9 @@
     </div>
   </div>
 </div>
+
+<!-- ⛓ CHAIN CHECK overlay (Advanced view) -->
+<div id="chkOverlay" role="dialog" aria-label="Chain check"><div class="chn-shell" id="chkShell"></div></div>
 
 <!-- ⚡ DECK FORGE — Full-screen overlay -->
 <div id="forgeOverlay">
@@ -12888,6 +12957,254 @@
 /* ADV-END */
 
 
+  /* CHAIN-BEGIN — Chain Check: tap a chain-starting effect in the Advanced view, add a card that answers it, and see whether it can negate it */
+  var _chk = { a: null, ar: null, b: null, br: null, mine: false, picking: false, q: '', tm: 0 };
+  var _chkNegMemo = {};
+
+  /* Spell Speed of one effect row. Konami: Quick Effects, Quick-Play Spells and Traps are fast effects (Spell Speed 2+). Counter Trap = 3 is the standard rule. */
+  function _chkSpeed(card, r) {
+    var t = (card && card.type) || '', k = (r && r.kind) || '';
+    if (/Counter Trap/.test(k) || (/Trap/.test(t) && card.race === 'Counter')) return 3;
+    if (/Trap/.test(t)) return 2;
+    if (/Quick Effect/.test(k) || /Quick-Play Spell activation/.test(k)) return 2;
+    return 1;
+  }
+  var _CHK_SPEED_NAME = { 1: 'Spell Speed 1', 2: 'Spell Speed 2', 3: 'Spell Speed 3' };
+
+  /* What does this effect negate, and what does it need? Everything is read from the wording of the row. */
+  function _chkNegInfo(card, r) {
+    var res = _advMask(r.res || r.text).q, rl = res.toLowerCase();
+    if (!/\bnegat(?:e|es|ed)\b/.test(rl)) return { negates: false };
+    var how = /negate the activation/.test(rl) ? 'activation'
+      : (/negate (?:that|its|their|the|this|those|all)(?: \w+)? effects?\b|negate that card'?s? effects?\b|negate the effects?\b/.test(rl) ? 'effect'
+      : (/negate the (?:normal |special |flip |tribute )?summon/.test(rl) ? 'summon' : (/negate the attack/.test(rl) ? 'attack' : 'other')));
+    var cond = String(r.condition || '').replace(/\(Quick Effect\)/ig, '').trim();
+    var cq = _advMask(cond).q.toLowerCase();
+    var sc = { monster: false, spell: false, trap: false, any: false, summon: false, attack: false, targets: false, opp: false, own: false, stCard: false, stEffect: false };
+    sc.opp = /\byour opponent\b|\bopponent controls\b|\bopponent'?s\b/.test(cq);
+    sc.own = /\byou activate\b|\bmonster you control activates\b|\byou control activates\b/.test(cq);
+    sc.monster = /\bmonster(?:'s)? effects?\b|\bmonster\b[^,:;]*\bactivates? (?:its|their|that|a) effects?\b|\bactivates? (?:a |an )?monster\b/.test(cq);
+    if (/\bspell\/trap\b|\bspell or trap\b/.test(cq)) { sc.spell = true; sc.trap = true; }
+    else { if (/\bspell\b/.test(cq)) sc.spell = true; if (/\btrap\b/.test(cq)) sc.trap = true; }
+    sc.stCard = /\b(?:spell|trap|spell\/trap)\s+cards?\b/.test(cq);
+    sc.stEffect = /\b(?:spell|trap|spell\/trap)\s+effects?\b/.test(cq);
+    sc.any = /\bcard or effect\b|\bcard or its effect\b|\beffect of a card\b/.test(cq);
+    sc.summon = /\bsummon/.test(cq);
+    sc.attack = /\battack/.test(cq);
+    sc.targets = /\btargets?\b/.test(cq);
+    /* “… that Special Summons / that includes any of these effects”: the negate only answers effects of that kind */
+    var qual = '', listQ = /\bincludes? any of these effects\b/.test(cq);
+    if (!listQ) {
+      if (/\bthat[^,:;]*\bspecial summons?\b|\bthat would special summon\b/.test(cq)) qual = 'Special Summon';
+      else if (/\bthat[^,:;]*\b(?:adds?|searches?)\b/.test(cq)) qual = 'Add to hand';
+      else if (/\bthat[^,:;]*\bdraws?\b/.test(cq)) qual = 'Draw';
+      else if (/\bthat[^,:;]*\bdestroy/.test(cq)) qual = 'Destroy';
+      else if (/\bthat[^,:;]*\bbanish/.test(cq)) qual = 'Banish';
+      else if (/\bthat[^,:;]*\bsend/.test(cq)) qual = 'Send to GY';
+      else if (/\bthat[^,:;]*\bnegat/.test(cq)) qual = 'Negate';
+      else if (/\bthat[^,:;]*\btake control/.test(cq)) qual = 'Take control';
+    }
+    var req = '', m = /(?:,\s*|\s+)(?:while|if|and)\s+(you\s+(?:control|have|do not control|don'?t control|have no)\b[^:;]*)$/i.exec(cond);
+    if (m) req = m[1].trim();
+    return { negates: true, how: how, sc: sc, qual: qual, listQ: listQ, bullets: r.bullets || [], cond: cond, req: req, cost: r.cost || '', res: r.res || '', zone: r.zone || '', opt: r.opt || [], hasCost: !!r.hasCost };
+  }
+  function _chkHasNegate(card) {
+    if (!card || !card.desc) return false;
+    if (_chkNegMemo[card.id] !== undefined) return _chkNegMemo[card.id];
+    var yes = false;
+    try { _advParse(card).sections.forEach(function(s) { (s.rows || []).forEach(function(r) { if (r.chain === true && _chkNegInfo(card, r).negates) yes = true; }); }); } catch (e) {}
+    _chkNegMemo[card.id] = yes; return yes;
+  }
+
+  /* The check. Every line says how it was decided, using the same three tiers as the Advanced view. */
+  function _chkVerdict(A, ar, B, br, mine) {
+    var L = [], bad = null, unclear = false, needs = [];
+    function add(tier, st, h) { L.push({ t: tier, s: st, h: h }); if (st === 'bad' && !bad) bad = h; }
+    var an = _escHtml(A.name), bn = _escHtml(B.name);
+    var ni = _chkNegInfo(B, br);
+    if (!ni.negates) {
+      add('t', 'bad', '<b>' + bn + '</b> doesn’t negate anything with this effect. By keyword it does: ' + _escHtml(br.does && br.does.length ? br.does.join(', ') : 'nothing I tag') + '.');
+      return { v: 'no', head: 'This effect doesn’t negate', lines: L, needs: needs, ni: ni };
+    }
+    var aT = A.type || '', fi = { monster: /Monster/.test(aT), spell: /Spell/.test(aT), trap: /Trap/.test(aT), act: /activation/i.test(ar.kind || ''), target: !!ar.target };
+    var as = _chkSpeed(A, ar), bs = _chkSpeed(B, br);
+    // 1. can it answer in time?
+    if (bs < 2) add('k', 'bad', 'Too slow. This is ' + _CHK_SPEED_NAME[bs] + ' (Trigger, Ignition or a Normal/Continuous Spell). Konami lists fast effects (Spell Speed 2 or higher) as Quick Effects, Quick-Play Spells and Traps, so you can’t choose to activate this as a response. A Trigger Effect only joins a chain when its own trigger happens.');
+    else if (bs < as) add('t', 'bad', 'Too slow. <b>' + bn + '</b>’s effect is ' + _CHK_SPEED_NAME[bs] + ' but <b>' + an + '</b>’s is ' + _CHK_SPEED_NAME[as] + '. An effect can only be chained to one of the same or lower speed (the standard rule, but not stated on the Konami page I read).');
+    else add('t', 'ok', 'Fast enough: ' + _CHK_SPEED_NAME[bs] + ' can be chained to ' + _CHK_SPEED_NAME[as] + '.');
+    // 2. whose effect
+    if (ni.sc.opp && mine) add('t', 'bad', 'This only answers your <b>opponent’s</b> cards, but Chain Link 1 is marked as yours.');
+    else if (ni.sc.own && !ni.sc.opp && !mine) add('t', 'bad', 'This only answers <b>your own</b> cards, but Chain Link 1 is marked as your opponent’s.');
+    // 3. what kind of effect
+    var sc = ni.sc, kindOK = false, known = sc.monster || sc.spell || sc.trap || sc.any;
+    if (!known && (sc.summon || sc.attack)) add('t', 'bad', 'This negates a ' + (sc.summon ? 'Summon' : 'attack') + ', not an effect that is on a chain, so it can’t answer <b>' + an + '</b>’s effect.');
+    else if (!known) { unclear = true; add('c', 'warn', 'I can’t tell which effects this one answers from its wording (“' + _escHtml(ni.cond || 'no condition text') + '”). Check the card’s Q&amp;A.'); }
+    else {
+      if (sc.any) kindOK = true;
+      if (sc.monster && fi.monster) kindOK = true;
+      if ((sc.spell && fi.spell) || (sc.trap && fi.trap)) {
+        if (sc.stCard && !sc.stEffect && !fi.act) { /* wording says “Spell/Trap Card”: only the activation of the card counts */ }
+        else kindOK = true;
+      }
+      var want = sc.any ? 'any card or effect' : [sc.monster ? 'monster effects' : '', (sc.spell && sc.trap) ? 'Spell/Trap activations' : sc.spell ? 'Spell activations' : sc.trap ? 'Trap activations' : ''].filter(Boolean).join(' and ');
+      var what = fi.monster ? 'a monster effect' : fi.spell ? (fi.act ? 'a Spell Card activation' : 'an effect of a Spell Card') : fi.trap ? (fi.act ? 'a Trap Card activation' : 'an effect of a Trap Card') : 'this effect';
+      if (kindOK) add('t', 'ok', 'It answers ' + _escHtml(want) + '. <b>' + an + '</b>’s effect is ' + what + '.');
+      else add('t', 'bad', 'It only answers ' + _escHtml(want) + ', and <b>' + an + '</b>’s effect is ' + what + '.');
+    }
+    // 4. “that targets…”
+    if (sc.targets) {
+      if (!fi.target) add('t', 'bad', 'It only answers effects that <b>target</b> a card you control. This effect has no “target” before its semicolon.');
+      else add('t', 'warn', 'It needs the effect to target one of <b>your</b> cards. This effect does target, but I can’t tell whose card it will pick.');
+    }
+    // 4b. “… that Special Summons”, “… that includes any of these effects”
+    if (ni.listQ) { unclear = true; add('c', 'warn', 'It only answers effects that include one of the effects listed on the card' + (ni.bullets.length ? ': ' + _escHtml(ni.bullets.join(' | ').slice(0, 220)) : '') + '. I can’t match those lists to <b>' + an + '</b> automatically, so check it yourself.'); }
+    else if (ni.qual) {
+      var ahas = (ar.does || []).indexOf(ni.qual) >= 0 || (ni.qual === 'Add to hand' && (ar.does || []).indexOf('Search (Deck → hand)') >= 0);
+      if (ahas) add('t', 'ok', 'It only answers effects that do “' + _escHtml(ni.qual) + '”, and this effect is tagged with it (a keyword match).');
+      else { unclear = true; add('c', 'warn', 'It only answers effects that do “' + _escHtml(ni.qual) + '”. I don’t see that in <b>' + an + '</b>’s effect by keyword, but my keyword tags can miss things. Check it yourself.'); }
+    }
+    // 5. “cannot be negated”
+    var prot = /\bcannot be negated\b|\bcan'?t be negated\b/i.exec(ar.text || '');
+    if (prot) add('t', 'bad', 'The effect says it can’t be negated: “' + _escHtml(prot[0]) + '” in “' + _escHtml((ar.text || '').slice(0, 90)) + (ar.text.length > 90 ? '…' : '') + '”.');
+    else if (/\bcannot be negated\b|\bcan'?t be negated\b/i.test(A.desc || '')) add('c', 'warn', 'Another line on <b>' + an + '</b> says something can’t be negated. Check that it isn’t this effect.');
+    // 6. what negating does
+    var hw = ni.how === 'activation' ? 'Negates the <b>activation</b>: the effect never happens.' : ni.how === 'effect' ? 'Negates the <b>effect</b>: it still activates, but does nothing on resolution.' : 'Negation type isn’t clear from the wording.';
+    add('t', 'info', hw + (ni.res ? ' <span class="chn-q">“' + _escHtml(ni.res.length > 190 ? ni.res.slice(0, 187) + '…' : ni.res) + '”</span>' : ''));
+    // 7. things to check yourself
+    if (ni.req) needs.push('Requirement: ' + ni.req);
+    if (ni.hasCost && ni.cost) needs.push('Cost: ' + ni.cost);
+    ni.opt.forEach(function(o) { needs.push('Limit: ' + o.label); });
+    if (ni.zone) needs.push('Works from: ' + ni.zone);
+    if (ar.verify || br.verify) add('c', 'warn', 'One of these effects uses older wording that I can’t read reliably, so treat this answer as a guess.');
+    var v = bad ? 'no' : unclear ? 'unclear' : 'yes';
+    var head = v === 'yes' ? ('Yes: <b>' + bn + '</b> can ' + (ni.how === 'activation' ? 'negate the activation of' : 'negate') + ' <b>' + an + '</b>') : v === 'no' ? 'No: this one can’t stop it' : 'Can’t tell from the wording';
+    return { v: v, head: head, lines: L, needs: needs, ni: ni, bad: bad };
+  }
+
+  /* ── overlay ── */
+  function _chkImg(c, w) { var id = c.card_images && c.card_images[0] ? c.card_images[0].id : c.id; return '<img src="https://images.ygoprodeck.com/images/cards_small/' + id + '.jpg" alt="" style="width:' + w + 'px" onerror="this.style.opacity=0.15">'; }
+  function _chkRows(card) {
+    var out = [];
+    try { _advParse(card).sections.forEach(function(s, si) { (s.rows || []).forEach(function(r, ri) { if (r.chain === true && !r.isMats) out.push({ si: si, ri: ri, r: r }); }); }); } catch (e) {}
+    return out;
+  }
+  function _chkEffBox(card, r, glow) {
+    var chips = _advChip('k', '⛓ ' + _escHtml(r.kind), r.chainNote) + _advChip('n', _CHK_SPEED_NAME[_chkSpeed(card, r)]);
+    if (r.target) chips += _advChip('k', '🎯 Targets');
+    if (r.zone) chips += _advChip('t', '📍 From: ' + _escHtml(r.zone));
+    (r.does || []).forEach(function(d) { chips += _advChip('d', _escHtml(d)); });
+    return '<div class="chn-eff' + (glow ? ' glow' : '') + '"><div class="adv-chips">' + chips + '</div><div class="adv-text">“' + _escHtml(r.text) + '”</div></div>';
+  }
+  function _chkCardHead(card) {
+    var line = [card.type, card.race, card.attribute].filter(Boolean).join('  ·  ');
+    return '<div class="chn-card">' + _chkImg(card, 84) + '<div class="chn-ci"><div class="chn-name">' + _escHtml(card.name) + '</div><div class="chn-type">' + _escHtml(line) + '</div></div></div>';
+  }
+  function _chkResultsHTML() {
+    var q = (_chk.q || '').trim().toLowerCase(), h = '';
+    if (q.length >= 2 && typeof _cardDb !== 'undefined' && _cardDb) {
+      var a = [], b = [];
+      for (var i = 0; i < _cardDb.length && a.length + b.length < 80; i++) {
+        var c = _cardDb[i], n = (c.name || '').toLowerCase(), ix = n.indexOf(q);
+        if (ix === 0) a.push(c); else if (ix > 0) b.push(c);
+      }
+      var list = a.concat(b).slice(0, 30);
+      h += list.length ? list.map(function(c) { return '<button class="chn-res" data-chn="choose" data-id="' + c.id + '">' + _chkImg(c, 34) + '<span><b>' + _escHtml(c.name) + '</b><small>' + _escHtml([c.type, c.race].filter(Boolean).join(' · ')) + '</small></span></button>'; }).join('') : '<div class="conn-empty">No card with that name.</div>';
+    }
+    return h;
+  }
+  function _chkDeckNegatesHTML() {
+    if (typeof _deckList === 'undefined' || !_deckList || !_cardDbReady) return '';
+    var seen = {}, chips = [];
+    ['main', 'extra', 'side'].forEach(function(z) { (_deckList[z] || []).forEach(function(e) {
+      if (seen[e.id]) return; seen[e.id] = 1;
+      var rec = _deckCardRecord(e.id); if (rec && _chkHasNegate(rec)) chips.push(rec);
+    }); });
+    if (!chips.length) return '';
+    return '<div class="chn-sub">Negating cards in your deck</div><div class="chn-chips">' + chips.slice(0, 30).map(function(c) { return '<button class="chn-pick" data-chn="choose" data-id="' + c.id + '">' + _escHtml(c.name) + '</button>'; }).join('') + '</div>';
+  }
+  function _chkRender() {
+    var sh = document.getElementById('chkShell'); if (!sh || !_chk.a) return;
+    var A = _chk.a, B = _chk.b, h = '';
+    h += '<div class="chn-head"><span>⛓ CHAIN CHECK</span><button class="chn-x" data-chn="close" aria-label="Close chain check">✕</button></div>';
+    h += '<div class="chn-link"><div class="chn-n"><span>CHAIN LINK 1</span><span class="chn-side"><button class="' + (!_chk.mine ? 'on' : '') + '" data-chn="side" data-v="opp">Opponent’s</button><button class="' + (_chk.mine ? 'on' : '') + '" data-chn="side" data-v="mine">Mine</button></span></div>'
+      + _chkCardHead(A) + _chkEffBox(A, _chk.ar, true) + '</div>';
+    if (!B) {
+      if (!_chk.picking) h += '<button class="chn-add" data-chn="pick">＋ Add a card to respond</button><div class="chn-note">Pick the card you’d chain to this effect, then tap the effect you’d use to see whether it can negate Chain Link 1.</div>';
+      else {
+        h += '<div class="chn-pickbox"><div class="chn-n"><span>CHAIN LINK 2 — PICK A CARD</span><button class="chn-mini" data-chn="cancelpick">Cancel</button></div>'
+          + '<input id="chkQ" class="chn-input" type="search" placeholder="Search a card by name…" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + _escHtml(_chk.q) + '">'
+          + '<div id="chkRes" class="chn-reslist">' + _chkResultsHTML() + '</div>' + _chkDeckNegatesHTML() + '</div>';
+      }
+    } else {
+      h += '<div class="chn-arrow">↓ Chain Link 2 would resolve first</div>';
+      h += '<div class="chn-link two"><div class="chn-n"><span>CHAIN LINK 2</span><span><button class="chn-mini" data-chn="swap" title="Swap the two cards">⇄ Swap</button><button class="chn-mini" data-chn="pick">Change card</button></span></div>' + _chkCardHead(B);
+      if (!_chk.br) {
+        var rows = _chkRows(B);
+        h += '<div class="chn-sub">Tap the effect you would activate</div>';
+        h += rows.length ? rows.map(function(x, i) {
+          var neg = _chkNegInfo(B, x.r).negates;
+          return '<button class="chn-tile' + (neg ? ' neg' : '') + '" data-chn="tile" data-i="' + i + '"><span class="chn-tk">' + _escHtml(x.r.kind) + (neg ? ' <em>🚫 negates</em>' : '') + '</span><span class="chn-tt">“' + _escHtml(x.r.text.length > 170 ? x.r.text.slice(0, 167) + '…' : x.r.text) + '”</span></button>';
+        }).join('') : '<div class="conn-empty">This card has no effect that can start or join a chain.</div>';
+      } else {
+        h += _chkEffBox(B, _chk.br, true);
+        h += '<button class="chn-mini wide" data-chn="clearbr">Pick a different effect</button>';
+      }
+      h += '</div>';
+      if (_chk.br) {
+        var V = _chkVerdict(A, _chk.ar, B, _chk.br, _chk.mine), tier = { k: 'Konami page', t: 'Read from the wording / my rule', c: 'Community / unclear' };
+        h += '<div class="chn-verdict ' + V.v + '"><div class="chn-vh"><span class="chn-vi">' + (V.v === 'yes' ? '✔' : V.v === 'no' ? '✖' : '?') + '</span><span>' + V.head + '</span></div>';
+        if (V.v === 'no' && V.bad) h += '<div class="chn-vwhy">' + V.bad + '</div>';
+        h += '<ul class="chn-lines">' + V.lines.map(function(x) { return '<li class="' + x.s + ' ' + x.t + '"><em>' + tier[x.t] + '</em>' + x.h + '</li>'; }).join('') + '</ul>';
+        if (V.needs.length && V.v !== 'no') h += '<div class="chn-needs"><b>' + (V.v === 'yes' ? 'Yes, if you can meet these:' : 'Also check:') + '</b><ul>' + V.needs.map(function(n) { return '<li>' + _escHtml(n) + '</li>'; }).join('') + '</ul></div>';
+        h += '<div class="chn-foot">Conditions and costs are not enforced here. This reads the card text only. For an official ruling, use the card’s Q&amp;A in the ' + _advA('db', 'Konami Card Database') + '.</div></div>';
+      }
+    }
+    sh.innerHTML = h;
+    if (_chk.picking && !B) { var qi = document.getElementById('chkQ'); if (qi && !qi.__f) { qi.__f = 1; setTimeout(function() { try { qi.focus(); } catch (e) {} }, 60); } }
+  }
+  function chkOpen(si, ri) {
+    var card = _currentDetailCard; if (!card) return;
+    var sec = _advParse(card).sections[si], r = sec && sec.rows[ri];
+    if (!r || r.chain !== true) return;
+    _chk.a = card; _chk.ar = r; _chk.b = null; _chk.br = null; _chk.picking = false; _chk.q = '';
+    document.getElementById('chkOverlay').classList.add('open');
+    document.getElementById('chkOverlay').scrollTop = 0;
+    _chkRender();
+  }
+  function chkClose() { var o = document.getElementById('chkOverlay'); if (o) o.classList.remove('open'); var s = document.getElementById('chkShell'); if (s) s.innerHTML = ''; }
+  (function() {
+    var ov = document.getElementById('chkOverlay'); if (!ov) return;
+    ov.addEventListener('click', function(e) {
+      if (e.target === ov) { chkClose(); return; }
+      var t = e.target.closest('[data-chn]'); if (!t) return;
+      var a = t.getAttribute('data-chn');
+      if (a === 'close') chkClose();
+      else if (a === 'side') { _chk.mine = t.getAttribute('data-v') === 'mine'; _chkRender(); }
+      else if (a === 'pick') { _chk.picking = true; _chk.b = null; _chk.br = null; _chk.q = ''; _chkRender(); }
+      else if (a === 'cancelpick') { _chk.picking = false; _chkRender(); }
+      else if (a === 'choose') {
+        var c = _deckCardRecord(+t.getAttribute('data-id')); if (!c) return;
+        _chk.b = c; _chk.br = null; _chk.picking = false; _chkRender();
+      }
+      else if (a === 'tile') { var rows = _chkRows(_chk.b), x = rows[+t.getAttribute('data-i')]; if (x) { _chk.br = x.r; _chkRender(); var v = ov.querySelector('.chn-verdict'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest', behavior: _simReduced() ? 'auto' : 'smooth' }); } }
+      else if (a === 'clearbr') { _chk.br = null; _chkRender(); }
+      else if (a === 'swap' && _chk.b) {
+        var oa = _chk.a, nb = _chk.b, nr = _chk.br;
+        if (!nr) { var rr = _chkRows(nb); if (!rr.length) { showToast('That card has no effect that can start a chain', 'info', 2200); return; } nr = rr[0].r; }
+        _chk.a = nb; _chk.ar = nr; _chk.b = oa; _chk.br = null; _chkRender();
+      }
+    });
+    ov.addEventListener('input', function(e) {
+      if (e.target.id !== 'chkQ') return;
+      _chk.q = e.target.value; clearTimeout(_chk.tm);
+      _chk.tm = setTimeout(function() { var r = document.getElementById('chkRes'); if (r) r.innerHTML = _chkResultsHTML(); }, 110);
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && ov.classList.contains('open')) { e.stopImmediatePropagation(); e.preventDefault(); chkClose(); }
+    }, true);
+  })();
+  /* CHAIN-END */
+
   /* ── Advanced Card View: panel ── */
   function _advChip(cls, text, title) { return '<span class="adv-chip ' + cls + '"' + (title ? ' title="' + _escHtml(title) + '"' : '') + '>' + text + '</span>'; }
   function _advRowClass(k) {
@@ -12963,6 +13280,7 @@
       + '<ul class="adv-why-l"><li class="k"><em>Konami page</em> rules I read on Konami’s own site: colon / semicolon and chain, the CONDITIONS : ACTIVATION ; RESOLUTION layout, Spells and Traps always chaining, Built-In Summons, Quick Effects being usable by either player.</li>'
       + '<li class="t"><em>Read from the wording / my rule</em> optional vs. mandatory, use limits, where it works from, the “does what” tags, Trigger vs. Ignition, and Summon procedures. These are good guides, not rulings.</li>'
       + '<li class="c"><em>Community only</em> the “If…you can doesn’t miss the timing” idea, which I couldn’t find on a Konami page.</li></ul>'
+      + '<p><b>Chain check.</b> Tap any effect marked “⛓ Starts a chain” to open the Chain Check. Add a second card and tap one of its effects to see whether it can negate the first. It compares what the second effect says it answers (a monster effect, a Spell/Trap, any card, one that targets) with the kind of effect the first one is, plus how fast each is. It does not check whether you can meet the conditions or pay the costs. Those are listed for you to check.</p>'
       + '<p><b>Konami pages used:</b> ' + _advA('p3', 'PSCT Part 3') + ' (colon, semicolon, chains), ' + _advA('p5', 'PSCT Part 5') + ' (Special Summons, Built-In), ' + _advA('p7', 'PSCT Part 7') + ' (“can” with “when”), ' + _advA('fast', 'Fast Effect Timing') + '.</p>'
       + '<p><b>Pages I couldn’t use, and why:</b></p>'
       + '<ul class="adv-why-l">'
@@ -12996,10 +13314,11 @@
     html += '<div class="adv-sum">' + _escHtml(sum.join('  ·  ')) + '</div>';
     var warnN = 0; a.sections.forEach(function(sec) { (sec.rows || []).forEach(function(r) { if (r.verify) warnN++; }); });
     if (warnN) html += '<div class="adv-banner">⚠ <b>' + warnN + (warnN === 1 ? ' effect on this card is' : ' effects on this card are') + ' not verified.</b> This card’s text is worded in a way I can’t read reliably, so those labels are guesses until the official ruling is checked. Check the card’s Q&amp;A in the <a href="https://www.db.yugioh-card.com/yugiohdb/" target="_blank" rel="noopener">Konami Card Database</a> before relying on them.</div>';
-    a.sections.forEach(function(sec) {
+    a.sections.forEach(function(sec, si) {
       if (a.sections.length > 1 || sec.flavorOnly) html += '<div class="adv-sec-title">' + _escHtml(sec.title) + '</div>';
       if (sec.flavorOnly) { html += '<div class="adv-text adv-flavor">' + _escHtml(sec.text) + '</div>'; return; }
-      sec.rows.forEach(function(r) {
+      sec.rows.forEach(function(r, ri) {
+        var clk = r.chain === true && !r.isMats;
         var chips = '';
         if (r.chain === true) chips += _advChip(/older wording/.test(r.kind) ? 't' : 'k', '⛓ Starts a chain', r.chainNote);
         else if (r.chain === false) chips += _advChip('n', '⛓ No chain', r.chainNote);
@@ -13019,7 +13338,7 @@
           if (r.hasSemi && r.cost) parts += '<div class="adv-part"><b>' + (r.hasCost && r.target ? 'Cost &amp; target' : r.target ? 'Target' : r.hasCost ? 'Cost' : 'Before the semicolon') + '</b> <small>(before the semicolon)</small> ' + _escHtml(r.cost) + '</div>';
           if (r.res) parts += '<div class="adv-part"><b>Resolves</b> <small>(after the ' + (r.hasSemi ? 'semicolon' : 'colon') + ')</small> ' + _escHtml(r.res) + '</div>';
         }
-        html += '<div class="adv-row ' + _advRowClass(r.kind) + '"><div class="adv-kindline"><div class="adv-kind">' + (r.verify ? '<span class="adv-warn" title="Not verified — see the note below">⚠</span> ' : '') + _escHtml(r.kind) + '</div><button class="adv-rq" data-advwhy="1" title="How was this decided?" aria-label="How was this decided?">?</button></div>'
+        html += '<div class="adv-row ' + _advRowClass(r.kind) + (clk ? ' adv-clk' : '') + '"' + (clk ? ' data-advchain="' + si + ':' + ri + '" tabindex="0" role="button" aria-label="Chain check this effect"' : '') + '><div class="adv-kindline"><div class="adv-kind">' + (r.verify ? '<span class="adv-warn" title="Not verified — see the note below">⚠</span> ' : '') + _escHtml(r.kind) + '</div>' + (clk ? '<span class="adv-chainpill">⛓ Chain check ›</span>' : '') + '<button class="adv-rq" data-advwhy="1" title="How was this decided?" aria-label="How was this decided?">?</button></div>'
           + '<ul class="adv-whybox" hidden>' + _advWhyHTML(r) + '</ul>'
           + (chips ? '<div class="adv-chips">' + chips + '</div>' : '')
           + '<div class="adv-text">“' + _escHtml(r.text) + '”</div>'
@@ -13036,7 +13355,15 @@
       var h = e.target.closest('[data-advhelp]');
       if (h) { _advToggleHelp(); return; }
       var q = e.target.closest('[data-advwhy]');
-      if (q) { var row = q.closest('.adv-row'), box = row && row.querySelector('.adv-whybox'); if (box) { box.hidden = !box.hidden; q.classList.toggle('on', !box.hidden); } }
+      if (q) { var row = q.closest('.adv-row'), box = row && row.querySelector('.adv-whybox'); if (box) { box.hidden = !box.hidden; q.classList.toggle('on', !box.hidden); } return; }
+      if (e.target.closest('a') || e.target.closest('.adv-whybox')) return;
+      var cr = e.target.closest('[data-advchain]');
+      if (cr) { var pr = cr.getAttribute('data-advchain').split(':'); chkOpen(+pr[0], +pr[1]); }
+    };
+    panel.onkeydown = function(e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var cr = e.target.closest && e.target.closest('[data-advchain]');
+      if (cr && e.target === cr) { e.preventDefault(); var pr = cr.getAttribute('data-advchain').split(':'); chkOpen(+pr[0], +pr[1]); }
     };
   }
 
@@ -15393,7 +15720,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 62;
+  var APP_VERSION = 63;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
   }
