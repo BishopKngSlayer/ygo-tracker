@@ -3760,6 +3760,32 @@
   .csearch-filter-label {
     font-family:'Cinzel',serif; font-size:8px; letter-spacing:3px; color:var(--dim); text-transform:uppercase;
   }
+
+  /* Cards panel on a phone: the header, search row and results used a 32px desktop layout, which pushed the Close button off the
+     screen and squeezed the search box to 72px. Below 700px everything wraps and the search box gets its own full-width line. */
+  @media (max-width:700px) {
+    #cardSearchModal { padding-top:max(8px, env(safe-area-inset-top)); }
+    .csearch-wrap { width:100vw; max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); border-radius:12px; }
+    .csearch-header { flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px; padding:12px 14px; }
+    .csearch-header > div { display:contents !important; }   /* beats the inline display:flex; lets the buttons wrap with the title */
+    .csearch-header > div > * { order:3; }
+    .csearch-header .csearch-title { order:1; flex:1 1 60%; font-size:18px; letter-spacing:2px; }
+    .csearch-header .csearch-close { order:2; margin-left:auto; font-size:28px; padding:2px 8px; min-width:44px; min-height:44px; }
+    .csearch-header #cardDbStatus { order:4; flex:1 1 100%; font-size:10px !important; letter-spacing:1px !important; }
+    .csearch-header .csearch-deck-toggle { flex:1 1 auto; justify-content:center; padding:10px 12px; font-size:12px; min-height:40px; }
+    .csearch-row { flex-wrap:wrap; gap:8px; padding:12px 14px; }
+    .csearch-input-wrap { flex:1 1 100%; }
+    .csearch-input { font-size:16px; padding:12px 40px 12px 14px; }   /* 16px stops iOS zooming into the box */
+    .csearch-input::placeholder { font-size:14px; }
+    .csearch-row .csearch-filter-toggle, .csearch-row .csearch-btn { flex:1 1 0; min-width:0; padding:11px 8px; font-size:13px; letter-spacing:0; min-height:44px; }
+    .csearch-row #csTextToggle { font-size:12px !important; }
+    .csearch-filters { padding:12px 14px 14px; }
+    .csearch-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; }
+    .csearch-status { padding:8px 14px 0; min-height:28px; letter-spacing:2px; font-size:12px; }
+    .csearch-grid { grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; padding:12px 14px; }
+    .csearch-card { padding:8px 4px; gap:6px; }
+    #cardSearchModal #recentCardsRow { padding:6px 14px; }
+  }
   .csearch-filter-select, .csearch-filter-input {
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:5px;
     color:var(--text); font-family:'Cinzel',serif; font-size:12px; padding:7px 10px;
@@ -3944,7 +3970,7 @@
   .transfer-cancel { display:block; margin:8px auto 0; background:none; border:none; color:var(--dim); font-family:'Cinzel',serif; font-size:9px; cursor:pointer; letter-spacing:1px; }
 
   /* ── Recent cards strip ── */
-  #recentCardsRow { display:none; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+  #recentCardsRow { display:none; padding:6px 32px; border-bottom:1px solid rgba(255,255,255,0.06); }
   #recentCardsRow.has-cards { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .recent-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--dim); white-space:nowrap; }
   .recent-card-chip { display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:3px; padding:3px 8px; cursor:pointer; transition:all 0.15s; }
@@ -15856,7 +15882,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 65;
+  var APP_VERSION = 66;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17253,6 +17279,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="66"><span class="tut-ver">v66</span>📱 <strong>Cards on phones</strong> — header, search box and results now fit a phone screen</div>
           <div class="tut-new" data-since="64"><span class="tut-ver">v64</span>⚔️ <strong>Battle panel</strong> — ½ buttons on each ATK box, a one-shot <strong>×2 Double</strong>, and <strong>Undo battle</strong></div>
           <div class="tut-new" data-since="64"><span class="tut-ver">v64</span>🂠 <strong>Forge card size</strong> — slider in Visual view, remembered between visits</div>
           <div class="tut-new" data-since="63"><span class="tut-ver">v63</span>⛓ <strong>Chain Check</strong> — tap a chain-starting effect, add a card, see if it can negate</div>
