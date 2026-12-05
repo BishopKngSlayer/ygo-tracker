@@ -520,7 +520,7 @@
 
   @media (max-width: 480px) {
     .radial-fab { width: 52px; height: 52px; bottom: 20px; right: 20px; font-size: 22px; }
-    .radial-fab.open { bottom: calc(50vh - 26px); right: calc(50vw - 26px); }
+    .radial-fab.open { width: 56px; height: 56px; bottom: calc(50vh - 28px); right: calc(50vw - 28px); }   /* same centre as .radial-ring.open */
     .radial-ring { bottom: 20px; right: 20px; width: 52px; height: 52px; }
     .radial-ring.open { bottom: calc(50vh - 26px); right: calc(50vw - 26px); }
     .radial-item { width: 75px; height: 75px; margin: -37.5px 0 0 -37.5px; }
@@ -8301,23 +8301,47 @@
       duelBtn.style.visibility = _radialOpen ? 'hidden' : 'visible';
     }
 
-    /* Layout: one ring when it fits, otherwise an outer + inner ring so big buttons never overlap or leave the screen */
-    var S = items[0].offsetWidth || 68, gap = 8;
-    var half = Math.min(window.innerWidth, window.innerHeight) / 2 - 6;
-    var fabR = (fab.offsetWidth || 52) / 2;
-    var pos = [];
-    var rSingle = (S + gap) / (2 * Math.sin(Math.PI / count));
-    if (rSingle + S / 2 <= half) {
-      var r1 = Math.min(Math.max(rSingle, 170), half - S / 2);
-      for (var i = 0; i < count; i++) pos.push({ a: -90 + (360 / count) * i, r: r1 });
-    } else {
-      var rOut = half - S / 2;
-      var nOutMax = Math.floor(Math.PI / Math.asin(Math.min(1, (S + gap) / (2 * rOut))));
-      var nOut = Math.max(1, Math.min(count - 1, nOutMax)), nIn = count - nOut;
-      var rIn = Math.max(fabR + S / 2 + 4, nIn > 1 ? (S + gap) / (2 * Math.sin(Math.PI / nIn)) : 0);
-      for (var o = 0; o < nOut; o++) pos.push({ a: -90 + (360 / nOut) * o, r: rOut });
-      for (var n2 = 0; n2 < nIn; n2++) pos.push({ a: -90 + (360 / nOut) / 2 + (360 / nIn) * n2, r: rIn });
+    /* Layout: one ring when it fits, otherwise a balanced outer + inner ring. If buttons would still overlap each other or the
+       centre button (small phones, phone landscape), shrink them a step at a time (down to 52px) until nothing does. */
+    var S0 = items[0].style.width ? (parseFloat(items[0].dataset.s0) || items[0].offsetWidth) : items[0].offsetWidth;
+    if (!items[0].dataset.s0) items[0].dataset.s0 = S0 || 68;
+    S0 = parseFloat(items[0].dataset.s0) || 68;
+    var gap = 8;
+    var half = Math.min(window.innerWidth, window.innerHeight) / 2 - 10;
+    var fabR = ((_radialOpen ? fab.offsetWidth : 0) || fab.offsetWidth || 52) / 2;
+    function plan(S) {
+      var pos = [], rSingle = (S + gap) / (2 * Math.sin(Math.PI / count));
+      if (rSingle + S / 2 <= half) {
+        var r1 = Math.min(Math.max(rSingle, 170), half - S / 2);
+        for (var i = 0; i < count; i++) pos.push({ a: -90 + (360 / count) * i, r: r1 });
+      } else {
+        var rOut = half - S / 2;
+        var nOutMax = Math.floor(Math.PI / Math.asin(Math.min(1, (S + gap) / (2 * rOut))));
+        /* balance the rings (about 60% outside) so no button is left alone in the middle touching the centre button */
+        var nOut = Math.max(1, Math.min(count - 1, nOutMax, Math.ceil(count * 0.6))), nIn = count - nOut;
+        var rIn = Math.max(fabR + S / 2 + 12, nIn > 1 ? (S + gap) / (2 * Math.sin(Math.PI / nIn)) : 0);
+        for (var o = 0; o < nOut; o++) pos.push({ a: -90 + (360 / nOut) * o, r: rOut });
+        for (var n2 = 0; n2 < nIn; n2++) pos.push({ a: -90 + (360 / nOut) / 2 + (360 / nIn) * n2, r: rIn });
+      }
+      return pos;
     }
+    function fits(pos, S) {
+      var xy = pos.map(function(q) { return { x: Math.cos(q.a * Math.PI / 180) * q.r, y: Math.sin(q.a * Math.PI / 180) * q.r }; });
+      for (var i = 0; i < xy.length; i++) {
+        if (Math.hypot(xy[i].x, xy[i].y) - S / 2 < fabR + 6) return false;                       /* clear of the centre button */
+        for (var j = i + 1; j < xy.length; j++) if (Math.hypot(xy[i].x - xy[j].x, xy[i].y - xy[j].y) < S + 3) return false;
+      }
+      return true;
+    }
+    var S = S0, pos = plan(S);
+    while (!fits(pos, S) && S > 52) { S -= 4; pos = plan(S); }
+    items.forEach(function(item) {
+      if (S === S0) { item.style.width = item.style.height = item.style.margin = ''; item.querySelector('.ri-icon').style.fontSize = item.querySelector('.ri-label').style.fontSize = ''; return; }
+      item.style.width = item.style.height = S + 'px';
+      item.style.margin = (-S / 2) + 'px 0 0 ' + (-S / 2) + 'px';
+      item.querySelector('.ri-icon').style.fontSize = Math.round(S * 0.4) + 'px';
+      item.querySelector('.ri-label').style.fontSize = Math.max(7.5, Math.round(S * 0.135 * 10) / 10) + 'px';
+    });
 
     items.forEach(function(item, i) {
       if (_radialOpen) {
@@ -15882,7 +15906,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 66;
+  var APP_VERSION = 67;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17279,6 +17303,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="67"><span class="tut-ver">v67</span>🎛️ <strong>Menu on phones</strong> — the radial menu is centered and its buttons no longer overlap or touch the screen edges</div>
           <div class="tut-new" data-since="66"><span class="tut-ver">v66</span>📱 <strong>Cards on phones</strong> — header, search box and results now fit a phone screen</div>
           <div class="tut-new" data-since="64"><span class="tut-ver">v64</span>⚔️ <strong>Battle panel</strong> — ½ buttons on each ATK box, a one-shot <strong>×2 Double</strong>, and <strong>Undo battle</strong></div>
           <div class="tut-new" data-since="64"><span class="tut-ver">v64</span>🂠 <strong>Forge card size</strong> — slider in Visual view, remembered between visits</div>
