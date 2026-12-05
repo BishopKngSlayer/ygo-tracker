@@ -3818,6 +3818,19 @@
     padding:36px 32px 28px; position:relative;
   }
   .tutorial-logo { width:280px; height:280px; border-radius:50%; margin-bottom:20px; filter:drop-shadow(0 0 30px rgba(201,162,39,0.4)); }
+  /* Slides after the welcome one drop the big logo so the text and the Next button fit on one screen. */
+  .tutorial-wrap.compact .tutorial-logo { width:110px; height:110px; margin-bottom:6px; }
+  @media (max-height:900px) {
+    .tutorial-logo { width:170px; height:170px; margin-bottom:10px; }
+    .tutorial-wrap.compact .tutorial-logo { width:84px; height:84px; margin-bottom:4px; }
+    .tutorial-wrap { padding-top:22px; padding-bottom:18px; }
+    .tutorial-slide { gap:10px; }
+    .tutorial-slide-body { font-size:19px; line-height:1.55; }
+    .tutorial-slide-body kbd { font-size:17px; }
+    .tutorial-slide-icon { font-size:42px; margin-bottom:0; }
+    .tutorial-slide-title { font-size:24px; }
+    .tutorial-dots { margin:12px 0 10px; }
+  }
   .tutorial-slide { display:none; flex-direction:column; align-items:center; text-align:center; gap:16px; width:100%; }
   .tutorial-slide.active { display:flex; }
   .tutorial-slide-title {
@@ -3834,9 +3847,14 @@
   }
   .tutorial-slide-icon { font-size:56px; margin-bottom:6px; }
   .tutorial-slide-body .tut-list { display:inline-block; font-size:16px; line-height:1.6; text-align:left; }
+  .tutorial-slide-body .tut-new { margin:0 0 3px; }
+  .tut-ver { display:inline-block; min-width:34px; text-align:center; font-family:monospace; font-size:11px; font-weight:700; color:var(--gold);
+    border:1px solid rgba(201,162,39,0.45); border-radius:4px; padding:0 5px; margin-right:7px; vertical-align:1px; }
+  .tut-note { font-size:13px; opacity:0.6; margin-top:8px; }
   .tutorial-dots {
-    display:flex; gap:10px; margin:20px 0 16px;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:20px 0 16px; max-width:100%;
   }
+  @media (max-width:520px) { .tutorial-dots { gap:8px; } .tutorial-dot { width:10px; height:10px; } }
   .tutorial-dot {
     width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,0.15);
     transition:all 0.2s; cursor:pointer;
@@ -15838,15 +15856,21 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 64;
+  var APP_VERSION = 65;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
+    // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
+    document.querySelectorAll('#tutWhatsNew .tut-new').forEach(function(el) {
+      var since = parseInt(el.getAttribute('data-since'), 10);
+      el.style.display = (!isNaN(since) && APP_VERSION - since > 30) ? 'none' : '';
+    });
   }
   var _tutorialSlide = 0;
-  var _tutorialTotal = 13;
+  var _tutorialTotal = 13;   // recounted from the markup every time the tutorial opens, so adding a slide needs no edit here
 
   function openTutorial() {
     _tutorialSlide = 0;
+    _tutorialTotal = document.querySelectorAll('#tutorialOverlay .tutorial-slide').length || _tutorialTotal;
     _renderAppVersion();
     var overlay = document.getElementById('tutorialOverlay');
     overlay.classList.add('open');
@@ -15878,6 +15902,8 @@
 
   function _showTutorialSlide(n) {
     _tutorialSlide = n;
+    var _tw = document.querySelector('#tutorialOverlay .tutorial-wrap');
+    if (_tw) { _tw.classList.toggle('compact', n > 0); _tw.scrollTop = 0; }
     document.querySelectorAll('#tutorialOverlay .tutorial-slide').forEach(function(s, i) {
       s.classList.toggle('active', i === n);
     });
@@ -17225,14 +17251,20 @@
       <div class="tutorial-slide-body">
         Welcome to <strong style="color:var(--gold);">Y.U.G.I.O.H.</strong> <span class="app-ver" style="color:var(--gold);font-weight:700;"></span> — the Yu-Gi-Oh Unified Gameplay Identifier and Operation Hub.<br><br>
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
-        <strong style="color:var(--gold);">🆕 Highlights</strong><br>
-        <span class="tut-list">⚒️ <strong>Deck Forge</strong> — full deck builder with stats, categories &amp; banlist warnings<br>
-          🔨 <strong>Hand Lab</strong> — deal a test hand from your Forge deck, play it out &amp; test consistency<br>
-          🔗 <strong>Card Connections</strong> — see what a card can search, summon or support<br>
-          🛡️ <strong>Field Removal filter</strong> — find cards that remove monsters from the field<br>
-          🏆 <strong>Ladder</strong> — Discord wager rankings, right in the app<br>
-          📡 <strong>Multiplayer Sync</strong> — share a duel across devices<br>
-          🎤 <strong>Voice Commands</strong> — hands-free LP and phase control</span>
+        <strong style="color:var(--gold);">🆕 What's New</strong><br>
+        <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="64"><span class="tut-ver">v64</span>⚔️ <strong>Battle panel</strong> — ½ buttons on each ATK box, a one-shot <strong>×2 Double</strong>, and <strong>Undo battle</strong></div>
+          <div class="tut-new" data-since="64"><span class="tut-ver">v64</span>🂠 <strong>Forge card size</strong> — slider in Visual view, remembered between visits</div>
+          <div class="tut-new" data-since="63"><span class="tut-ver">v63</span>⛓ <strong>Chain Check</strong> — tap a chain-starting effect, add a card, see if it can negate</div>
+          <div class="tut-new" data-since="59"><span class="tut-ver">v59</span>🔨 <strong>Hand Lab</strong> — deal test hands from your Forge deck &amp; test consistency</div>
+          <div class="tut-new" data-since="55"><span class="tut-ver">v55</span>🔬 <strong>Advanced card view</strong> — each effect broken out: speed, chain, cost, target</div>
+          <div class="tut-new" data-since="54"><span class="tut-ver">v54</span>⇄ <strong>Siding swap</strong> — trade a Main/Extra card with a Side Deck card</div>
+          <div class="tut-new" data-since="49"><span class="tut-ver">v49</span>📄 <strong>Card text export</strong> — Forge <em>Details</em> and Cards <em>Export All</em></div>
+          <div class="tut-new" data-since="41"><span class="tut-ver">v41</span>🔗 <strong>Card Connections</strong> — what a card can search, summon or support</div>
+          <div class="tut-new" data-since="40"><span class="tut-ver">v40</span>🛡️ <strong>Field Removal filter</strong> — cards that remove monsters from the field</div>
+          <div class="tut-new" data-since="39"><span class="tut-ver">v39</span>⚠️ <strong>Banlist check</strong> — the deck builder refreshes banlist status and flags illegal cards</div>
+        </div>
+        <div class="tut-note">Shows changes from the last 30 versions.</div>
       </div>
     </div>
 
@@ -17250,7 +17282,11 @@
       <div class="tutorial-slide-title">BATTLE DAMAGE</div>
       <div class="tutorial-slide-body">
         During Battle Phase, a damage calculator appears automatically. Enter ATK values and press <kbd>Enter</kbd> to advance between fields.<br><br>
-        Press <kbd>D</kbd> for direct attack. The <strong>½</strong> button halves the calculated damage.
+        Press <kbd>D</kbd> for direct attack.
+        <span class="tut-list">½ beside a box — halves that number<br>
+          ½ after Apply and Direct — applies half the damage<br>
+          ×2 Double — doubles the next attack, then switches off<br>
+          ↩ Undo battle — reverses the last battle hit</span>
       </div>
     </div>
 
@@ -17291,35 +17327,84 @@
       <div class="tutorial-slide-body">
         Tap any card for its full details. Press <strong>🔗 Connections</strong> for four dropdowns: <strong>How to get it</strong> (<em>Can be searched by</em>, <em>Can be Special Summoned from GY by</em>), <strong>Where it takes you</strong> (<em>Can add from Deck</em>), <strong>Archetype &amp; related</strong> and <strong>Generic effects</strong> (effects that find a card by type, level or attribute instead of by name, like "add 1 Level 4 Warrior"; hover a card to see which).<br><br>
         Tap a connection to jump to it, then use <strong>Back</strong> to return. <strong>Hide Forbidden</strong> removes banned cards from the list.<br><br>
-        Press <strong>🔬 Advanced</strong> to break the card's text into each effect: Quick, Trigger or Ignition, whether it <strong>starts a chain</strong>, its cost and target, optional or mandatory, and once-per-turn limits. Each effect shows the card's own words beside its labels, so you can check it before you buy or play it.<br><br>
-        <span class="tut-list">Connections and the Advanced view are estimated from card text, so treat them as a guide, not a rules check. For official rulings use the Konami Card Database.</span>
+        Press <strong>🔬 Advanced</strong> for the effect-by-effect breakdown (next slide).<br><br>
+        <span class="tut-list">Connections are estimated from card text, so treat them as a guide, not a rules check. For official rulings use the Konami Card Database.</span>
       </div>
     </div>
 
     <div class="tutorial-slide" data-slide="7">
-      <div class="tutorial-slide-icon">⚒️</div>
-      <div class="tutorial-slide-title">DECK FORGE</div>
+      <div class="tutorial-slide-icon">🔬</div>
+      <div class="tutorial-slide-title">ADVANCED VIEW &amp; CHAIN CHECK</div>
       <div class="tutorial-slide-body">
-        Open <strong>Forge</strong> from the menu to build decks with <strong>Main</strong>, <strong>Extra</strong> and <strong>Side</strong> tabs, in <strong>List</strong> or <strong>Visual</strong> view.<br>
-        <span class="tut-list">📊 <strong>Analytics</strong> — level curve, monster types, archetypes, draw &amp; search effects<br>
-          🏷️ <strong>Categories</strong> — tag cards as starters, extenders, hand traps and more<br>
-          ⇄ <strong>Siding</strong> — tap ⇄ on a card to trade it 1-for-1 with a Side Deck card (or, from the Side tab, a Main/Extra card). Deck sizes never change<br>
-          ⚠️ <strong>Banlist warnings</strong> — flags forbidden or over-limit cards<br>
-          🎲 <strong>Draw simulator</strong> — test opening hands<br>
-          📚 <strong>My Decks</strong> · 📋 Text export · ⬇ YDK import/export</span>
+        <strong>🔬 Advanced</strong> (in a card's details) splits the text into each effect: Quick, Trigger or Ignition, whether it <strong>starts a chain</strong>, cost, target, optional or mandatory, and use limits. A <strong>?</strong> explains how each label was decided.<br>
+        <strong>⛓ Chain Check</strong> — tap an effect marked <em>Chain check</em>, press <strong>＋ Add a card to respond</strong>, pick a card and tap its effect to see whether it can <strong>negate</strong> the first. ⇄ swaps the two.<br>
+        <span class="tut-list">Labels are read from card text and flagged when unsure. Costs and conditions are listed, not enforced. Use the Konami Card Database for rulings.</span>
       </div>
     </div>
 
     <div class="tutorial-slide" data-slide="8">
-      <div class="tutorial-slide-icon">🏆</div>
-      <div class="tutorial-slide-title">GAME MODES</div>
+      <div class="tutorial-slide-icon">⚒️</div>
+      <div class="tutorial-slide-title">DECK FORGE</div>
       <div class="tutorial-slide-body">
-        Best of X, single-elimination Tournaments (up to 16, Best of 1 or 3), Team Battles, and King of the Hill — all from the <strong>Mode</strong> menu.<br><br>
-        Supports 2–8 players on one board, with automatic brackets and match tracking. Check the <strong>Log</strong> for match history.
+        Open <strong>Forge</strong> from the menu to build decks with <strong>Main</strong>, <strong>Extra</strong> and <strong>Side</strong> tabs, in <strong>List</strong> or <strong>Visual</strong> view. In Visual view, the <strong>slider</strong> sets the card size.<br>
+        <span class="tut-list">📊 <strong>Analytics</strong> — level curve, monster types, archetypes, draw &amp; search effects<br>
+          🏷️ <strong>Categories</strong> — tag cards as starters, extenders, hand traps and more<br>
+          ⇄ <strong>Siding</strong> — tap ⇄ on a card to trade it 1-for-1 with a Side Deck card (or, from the Side tab, a Main/Extra card). Deck sizes never change<br>
+          ⚠️ <strong>Banlist warnings</strong> — flags forbidden or over-limit cards<br>
+          🎲 <strong>Draw simulator</strong> — quick opening hand<br>
+          🔨 <strong>Hand Lab</strong> — full test-hand sandbox (next slide)<br>
+          📚 <strong>My Decks</strong> · 📋 Text export · ⬇ YDK import/export</span>
       </div>
     </div>
 
     <div class="tutorial-slide" data-slide="9">
+      <div class="tutorial-slide-icon">🔨</div>
+      <div class="tutorial-slide-title">HAND LAB</div>
+      <div class="tutorial-slide-body">
+        In the Forge, press <strong>🔨 Hand Lab</strong> to deal a random test hand from the deck you're building.
+        <span class="tut-list">Going 1st (5 cards) or Going 2nd (6)<br>
+          Move cards between zones and draw from the pile; <strong>↶ Undo</strong> steps back<br>
+          Connections hints show what your hand can search or summon<br>
+          🖐 Hand-trap badges, read from card text<br>
+          🎲 <strong>Consistency test</strong> — deals 1,000 to 20,000 random hands and shows how often they hold at least 1 or 2 cards from the groups you tick (starters, extenders…), or none at all</span><br><br>
+        Tag cards with a 🏷 category in the Forge first, so the test knows what counts.
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="10">
+      <div class="tutorial-slide-icon">🏆</div>
+      <div class="tutorial-slide-title">GAME MODES</div>
+      <div class="tutorial-slide-body">
+        Best of X, single-elimination Tournaments (up to 16, Best of 1 or 3), Team Battles, and King of the Hill — all from the <strong>Mode</strong> menu.<br><br>
+        Supports 2–8 players on one board, with automatic brackets and match tracking. In a tournament you can <strong>edit matchups</strong>, mark a <strong>player left</strong> (Best of 3), and pick the bracket back up after a reload.
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="11">
+      <div class="tutorial-slide-icon">⚖️</div>
+      <div class="tutorial-slide-title">GAME RULES &amp; DISCORD</div>
+      <div class="tutorial-slide-body">
+        <strong>Mode → Rules</strong> holds the settings that apply to every game mode:
+        <span class="tut-list">💎 <strong>Starting Life Points</strong><br>
+          ⏱ <strong>Turn Time Limit</strong> — eliminates the active player who runs over<br>
+          🔒 <strong>Lock Controls for Viewers</strong> — only the host can change the board while syncing<br>
+          ⚠️ <strong>Low LP Warning</strong> — cards pulse red at or below your threshold<br>
+          💬 <strong>Discord Posting</strong> — paste a channel webhook to post duel results when a duel ends</span>
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="12">
+      <div class="tutorial-slide-icon">🧮</div>
+      <div class="tutorial-slide-title">CALC, RECORDS &amp; ROSTER</div>
+      <div class="tutorial-slide-body">
+        <span class="tut-list">🧮 <strong>Calc</strong> — a calculator for LP math<br>
+          📜 <strong>Log</strong> — <em>Game Log</em>, <em>Turn Log</em> and <em>Match History</em><br>
+          👥 <strong>Roster</strong> — saved players with W / L / F records, sortable. Import, export or copy your list, back it up to a folder (desktop Chrome/Edge only), or post the leaderboard to Discord<br>
+          🔊 <strong>Sounds</strong> — in the Roster: built-in effects, the phase announcer, and your own sounds per event</span>
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="13">
       <div class="tutorial-slide-icon">🎤</div>
       <div class="tutorial-slide-title">VOICE COMMANDS</div>
       <div class="tutorial-slide-body">
@@ -17328,7 +17413,7 @@
       </div>
     </div>
 
-    <div class="tutorial-slide" data-slide="10">
+    <div class="tutorial-slide" data-slide="14">
       <div class="tutorial-slide-icon">📡</div>
       <div class="tutorial-slide-title">MULTIPLAYER SYNC</div>
       <div class="tutorial-slide-body">
@@ -17337,7 +17422,7 @@
       </div>
     </div>
 
-    <div class="tutorial-slide" data-slide="11">
+    <div class="tutorial-slide" data-slide="15">
       <div class="tutorial-slide-icon">🤝</div>
       <div class="tutorial-slide-title">LADDER &amp; JOIN US</div>
       <div class="tutorial-slide-body">
@@ -17346,7 +17431,7 @@
       </div>
     </div>
 
-    <div class="tutorial-slide" data-slide="12">
+    <div class="tutorial-slide" data-slide="16">
       <div class="tutorial-slide-icon">⭐</div>
       <div class="tutorial-slide-title">YOU'RE READY!</div>
       <div class="tutorial-slide-body">
