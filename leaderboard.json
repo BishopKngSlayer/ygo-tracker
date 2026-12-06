@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T23:21:02.039Z",
+  "updated": "2026-12-06T23:31:09.648Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -80,22 +80,33 @@
     },
     {
       "rank": 5,
-      "name": "BishopKngSlayer",
-      "rating": 1420,
-      "points": 200,
-      "wins": 16,
-      "losses": 25,
+      "name": "Quann",
+      "rating": 1500,
+      "points": 130,
+      "wins": 3,
+      "losses": 2,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": false
+    },
+    {
+      "rank": 6,
+      "name": "MacMetaslayerUDC",
+      "rating": 1433,
+      "points": 240,
+      "wins": 21,
+      "losses": 31,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
     },
     {
-      "rank": 6,
-      "name": "MacMetaslayerUDC",
-      "rating": 1412,
-      "points": 230,
-      "wins": 20,
-      "losses": 31,
+      "rank": 7,
+      "name": "BishopKngSlayer",
+      "rating": 1420,
+      "points": 200,
+      "wins": 16,
+      "losses": 25,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -110,17 +121,6 @@
       "tier": null,
       "ranked": false,
       "linked": true
-    },
-    {
-      "rank": null,
-      "name": "Quann",
-      "rating": 1521,
-      "points": 130,
-      "wins": 3,
-      "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": false
     },
     {
       "rank": null,
@@ -313,6 +313,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "MacMetaslayerUDC defeated Quann. MacMetaslayerUDC +10 pts, rating ±21. MacMetaslayerUDC has earned from Quann 2/3 times this month.",
+      "at": "2026-12-06 23:25:09Z"
+    },
+    {
+      "kind": "rated",
       "summary": "Quann defeated MacMetaslayerUDC. Quann +10 pts, rating ±12. Quann has earned from MacMetaslayerUDC 3/3 times this month.",
       "at": "2026-12-06 23:15:01Z"
     },
@@ -355,11 +360,6 @@
       "kind": "rated",
       "summary": "BishopKngSlayer defeated Dracozy. BishopKngSlayer +10 pts, rating ±20. BishopKngSlayer has earned from Dracozy 1/3 times this month.",
       "at": "2026-12-05 03:33:08Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Dracozy defeated BishopKngSlayer. Dracozy +10 pts, rating ±13. Dracozy has earned from BishopKngSlayer 1/3 times this month.",
-      "at": "2026-12-05 03:33:06Z"
     }
   ]
 }
