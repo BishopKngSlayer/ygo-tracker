@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:38:15.262Z",
+  "updated": "2026-12-06T02:50:38.582Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -81,9 +81,9 @@
     {
       "rank": 5,
       "name": "MacMetaslayerUDC",
-      "rating": 1429,
-      "points": 210,
-      "wins": 18,
+      "rating": 1448,
+      "points": 220,
+      "wins": 19,
       "losses": 27,
       "tier": "Rookie",
       "ranked": true,
@@ -267,6 +267,17 @@
     },
     {
       "rank": null,
+      "name": "tcgmany",
+      "rating": 1481,
+      "points": 100,
+      "wins": 0,
+      "losses": 1,
+      "tier": null,
+      "ranked": false,
+      "linked": true
+    },
+    {
+      "rank": null,
       "name": "wolfmaster",
       "rating": 1482,
       "points": 100,
@@ -278,17 +289,22 @@
     },
     {
       "rank": null,
-      "name": "tcgmany",
+      "name": "Johnnymob",
       "rating": 1500,
       "points": 100,
       "wins": 0,
       "losses": 0,
       "tier": null,
       "ranked": false,
-      "linked": true
+      "linked": false
     }
   ],
   "recent": [
+    {
+      "kind": "rated",
+      "summary": "MacMetaslayerUDC defeated tcgmany. MacMetaslayerUDC +10 pts, rating ±19. MacMetaslayerUDC has earned from tcgmany 1/3 times this month.",
+      "at": "2026-12-06 02:44:36Z"
+    },
     {
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated BishopKngSlayer. MacMetaslayerUDC +10 pts, rating ±17. MacMetaslayerUDC has earned from BishopKngSlayer 1/3 times this month.",
@@ -333,11 +349,6 @@
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated Russell. MacMetaslayerUDC +10 pts, rating ±21. MacMetaslayerUDC has earned from Russell 2/3 times this month.",
       "at": "2026-12-02 22:34:45Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MikeEst95 defeated MacMetaslayerUDC. MikeEst95 +0 pts (monthly cap), rating ±10. MikeEst95 has earned from MacMetaslayerUDC 3/3 times this month.",
-      "at": "2026-12-02 21:01:21Z"
     }
   ]
 }
