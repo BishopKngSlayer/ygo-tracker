@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T06:11:56.042Z",
+  "updated": "2026-12-06T03:22:10.898Z",
   "banlist": {
     "current": "2026-10-19",
     "upcoming": null,
@@ -6119,82 +6119,75 @@
   },
   "tournaments": {
     "decks": 20,
-    "savedAt": "2026-11-29T00:48:20.506Z",
+    "savedAt": "2026-12-06T03:17:55.644Z",
     "minCards": 3,
     "archetypes": {
-      "Elemental HERO": {
-        "using": 1,
-        "with": [
-          [
-            "Destiny HERO",
-            1
-          ],
-          [
-            "HERO",
-            1
-          ],
-          [
-            "Kuriboh",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Destiny HERO",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ]
-        ]
-      },
       "Unchained": {
-        "using": 1,
+        "using": 2,
         "with": [
           [
-            "Light and Darkness Ritual",
-            1
-          ],
-          [
             "Mulcharmy",
-            1
-          ],
-          [
-            "Phantasm",
-            1
+            2
           ],
           [
             "Yo-kai Girl",
+            2
+          ],
+          [
+            "Dominus",
             1
           ]
         ],
         "e": [
           [
-            "Yubel Sacred Beasts",
-            "Australian Open Eumemmerring 2027",
+            "Unchained",
+            "Gap WCQ Regional",
             "Top 8"
-          ]
-        ]
-      },
-      "Phantasm": {
-        "using": 1,
-        "with": [
-          [
-            "Light and Darkness Ritual",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
           ],
           [
             "Unchained",
+            "YCS Santiago",
+            "Top 16"
+          ]
+        ]
+      },
+      "Magician": {
+        "using": 1,
+        "with": [
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Radiant Typhoon",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Dark Time Wizard Radiant Typhoon",
+            "Reken WCQ Regional",
+            "Top 4"
+          ]
+        ]
+      },
+      "Despia": {
+        "using": 1,
+        "with": [
+          [
+            "Albaz Dragon",
+            1
+          ],
+          [
+            "Branded",
+            1
+          ],
+          [
+            "Dogmatika",
+            1
+          ],
+          [
+            "Mulcharmy",
             1
           ],
           [
@@ -6204,17 +6197,54 @@
         ],
         "e": [
           [
-            "Yubel Sacred Beasts",
-            "Australian Open Eumemmerring 2027",
+            "Despia Branded",
+            "Chesterfield WCQ Regional",
             "Top 8"
           ]
         ]
       },
       "Sky Striker": {
+        "using": 2,
+        "with": [
+          [
+            "Branded",
+            2
+          ],
+          [
+            "Radiant Typhoon",
+            2
+          ],
+          [
+            "Yo-kai Girl",
+            2
+          ],
+          [
+            "Greed",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Radiant Typhoon Sky Striker",
+            "The Side Deck Remote Duel WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Radiant Typhoon Sky Striker",
+            "Lyon WCQ Regional",
+            "Winner"
+          ]
+        ]
+      },
+      "Magistus": {
         "using": 1,
         "with": [
           [
-            "Mekk-Knight",
+            "Endymion",
+            1
+          ],
+          [
+            "Fairy Tail",
             1
           ],
           [
@@ -6222,11 +6252,7 @@
             1
           ],
           [
-            "R.B.",
-            1
-          ],
-          [
-            "Train",
+            "Witchcrafter",
             1
           ],
           [
@@ -6236,8 +6262,118 @@
         ],
         "e": [
           [
-            "R.B.",
-            "Jeddah WCQ Regional",
+            "Witchcrafter Magistus Fairy Tail",
+            "Halle WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Albaz Dragon": {
+        "using": 1,
+        "with": [
+          [
+            "Branded",
+            1
+          ],
+          [
+            "Despia",
+            1
+          ],
+          [
+            "Dogmatika",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Despia Branded",
+            "Chesterfield WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Branded": {
+        "using": 3,
+        "with": [
+          [
+            "Yo-kai Girl",
+            3
+          ],
+          [
+            "Radiant Typhoon",
+            2
+          ],
+          [
+            "Sky Striker",
+            2
+          ],
+          [
+            "Albaz Dragon",
+            1
+          ],
+          [
+            "Despia",
+            1
+          ],
+          [
+            "Dogmatika",
+            1
+          ],
+          [
+            "Greed",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Radiant Typhoon Sky Striker",
+            "The Side Deck Remote Duel WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Despia Branded",
+            "Chesterfield WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Radiant Typhoon Sky Striker",
+            "Lyon WCQ Regional",
+            "Winner"
+          ]
+        ]
+      },
+      "Dark Magician": {
+        "using": 1,
+        "with": [
+          [
+            "Horus",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Horus Light and Darkness Ritual",
+            "UK Open London 2027",
             "Top 8"
           ]
         ]
@@ -6247,194 +6383,192 @@
         "with": [
           [
             "Dominus",
-            3
+            2
           ],
           [
             "Yo-kai Girl",
-            3
+            2
+          ],
+          [
+            "Chaos",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
           ],
           [
             "Mulcharmy",
-            2
+            1
           ]
         ],
         "e": [
           [
             "Angelechy",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ],
-          [
-            "Angelechy",
-            "Australian Open Eumemmerring 2027",
+            "Gap WCQ Regional",
             "Runner-Up"
           ],
           [
             "Angelechy",
-            "Rende WCQ Regional",
+            "Tuggerah WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Branded Angelechy Light and Darkness Ritual",
+            "YCS Santiago",
             "Runner-Up"
           ]
         ]
       },
       "Kuriboh": {
-        "using": 4,
+        "using": 1,
         "with": [
           [
-            "Mulcharmy",
-            4
-          ],
-          [
-            "Yo-kai Girl",
-            4
-          ],
-          [
             "Ars Magna",
-            3
-          ],
-          [
-            "Medius",
-            3
-          ],
-          [
-            "Power Patron",
-            3
-          ],
-          [
-            "Elfnote",
-            2
+            1
           ],
           [
             "Artmage",
             1
-          ],
-          [
-            "Destiny HERO",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Top 4"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Winner"
-          ],
-          [
-            "Destiny HERO",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ]
-        ]
-      },
-      "Ars Magna": {
-        "using": 7,
-        "with": [
-          [
-            "Medius",
-            7
-          ],
-          [
-            "Mulcharmy",
-            7
-          ],
-          [
-            "Power Patron",
-            7
-          ],
-          [
-            "Artmage",
-            5
-          ],
-          [
-            "Yo-kai Girl",
-            5
-          ],
-          [
-            "Elfnote",
-            3
-          ],
-          [
-            "Kuriboh",
-            3
-          ],
-          [
-            "Pendulum",
-            3
-          ]
-        ],
-        "e": [
-          [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Top 4"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Winner"
-          ]
-        ]
-      },
-      "Artmage": {
-        "using": 5,
-        "with": [
-          [
-            "Ars Magna",
-            5
-          ],
-          [
-            "Medius",
-            5
-          ],
-          [
-            "Mulcharmy",
-            5
-          ],
-          [
-            "Power Patron",
-            5
-          ],
-          [
-            "Pendulum",
-            3
-          ],
-          [
-            "Yo-kai Girl",
-            3
           ],
           [
             "Cyclone",
             1
           ],
           [
-            "Elfnote",
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Pendulum",
+            1
+          ],
+          [
+            "Power Patron",
             1
           ]
         ],
         "e": [
           [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
-            "Runner-Up"
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
+            "Top 4"
+          ]
+        ]
+      },
+      "Ars Magna": {
+        "using": 8,
+        "with": [
+          [
+            "Medius",
+            8
           ],
           [
-            "Ars Magna Power Patron",
-            "Australian Open Eumemmerring 2027",
+            "Mulcharmy",
+            8
+          ],
+          [
+            "Power Patron",
+            8
+          ],
+          [
+            "Yo-kai Girl",
+            7
+          ],
+          [
+            "Artmage",
+            6
+          ],
+          [
+            "Pendulum",
+            4
+          ],
+          [
+            "Elfnote",
+            3
+          ],
+          [
+            "Light and Darkness Ritual",
+            2
+          ]
+        ],
+        "e": [
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
             "Top 4"
           ],
           [
-            "Ars Magna Power Patron Artmage",
-            "Henin-Beaumont WCQ Regional",
-            "Top 8"
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Gap WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron Elfnote",
+            "Tuggerah WCQ Regional",
+            "Top 4"
+          ]
+        ]
+      },
+      "Artmage": {
+        "using": 6,
+        "with": [
+          [
+            "Ars Magna",
+            6
+          ],
+          [
+            "Medius",
+            6
+          ],
+          [
+            "Mulcharmy",
+            6
+          ],
+          [
+            "Power Patron",
+            6
+          ],
+          [
+            "Yo-kai Girl",
+            5
+          ],
+          [
+            "Pendulum",
+            4
+          ],
+          [
+            "Light and Darkness Ritual",
+            2
+          ],
+          [
+            "Cyclone",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Gap WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron Elfnote",
+            "Tuggerah WCQ Regional",
+            "Top 4"
           ]
         ]
       },
@@ -6443,68 +6577,64 @@
         "with": [
           [
             "Mulcharmy",
-            14
+            13
           ],
           [
             "Ars Magna",
+            7
+          ],
+          [
+            "Medius",
+            7
+          ],
+          [
+            "Power Patron",
+            7
+          ],
+          [
+            "Artmage",
             5
           ],
           [
             "Dominus",
-            5
-          ],
-          [
-            "Medius",
-            5
-          ],
-          [
-            "Power Patron",
-            5
-          ],
-          [
-            "Kuriboh",
             4
           ],
           [
-            "Angelechy",
+            "Branded",
             3
           ],
           [
-            "Artmage",
+            "Elfnote",
             3
           ]
         ],
         "e": [
           [
-            "Radiant Typhoon",
-            "Doha WCQ Regional",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
             "Top 4"
           ],
           [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Top 4"
+            "Witchcrafter Magistus Fairy Tail",
+            "Halle WCQ Regional",
+            "Runner-Up"
           ],
           [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Winner"
+            "Unchained",
+            "Gap WCQ Regional",
+            "Top 8"
           ]
         ]
       },
-      "Train": {
+      "Greed": {
         "using": 1,
         "with": [
           [
-            "Mekk-Knight",
+            "Branded",
             1
           ],
           [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "R.B.",
+            "Radiant Typhoon",
             1
           ],
           [
@@ -6518,112 +6648,99 @@
         ],
         "e": [
           [
-            "R.B.",
-            "Jeddah WCQ Regional",
-            "Top 8"
+            "Radiant Typhoon Sky Striker",
+            "The Side Deck Remote Duel WCQ Regional",
+            "Top 4"
+          ]
+        ]
+      },
+      "Blue-Eyes": {
+        "using": 1,
+        "with": [
+          [
+            "Dominus",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Primite",
+            1
+          ],
+          [
+            "with Eyes of Blue",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Primite Blue-Eyes",
+            "Ourense WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
       "Pendulum": {
-        "using": 3,
+        "using": 4,
         "with": [
           [
             "Ars Magna",
-            3
+            4
           ],
           [
             "Artmage",
-            3
+            4
           ],
           [
             "Medius",
-            3
+            4
           ],
           [
             "Mulcharmy",
-            3
+            4
           ],
           [
             "Power Patron",
+            4
+          ],
+          [
+            "Yo-kai Girl",
             3
+          ],
+          [
+            "Light and Darkness Ritual",
+            2
           ],
           [
             "Cyclone",
             1
-          ],
-          [
-            "Yo-kai Girl",
-            1
           ]
         ],
         "e": [
           [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Ars Magna Power Patron",
-            "Australian Open Eumemmerring 2027",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
             "Top 4"
           ],
           [
-            "Ars Magna Power Patron Artmage",
-            "Henin-Beaumont WCQ Regional",
-            "Top 8"
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Gap WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron",
+            "Gap WCQ Regional",
+            "Winner"
           ]
         ]
       },
       "Light and Darkness Ritual": {
-        "using": 2,
-        "with": [
-          [
-            "Mulcharmy",
-            2
-          ],
-          [
-            "Yo-kai Girl",
-            2
-          ],
-          [
-            "Ars Magna",
-            1
-          ],
-          [
-            "Artmage",
-            1
-          ],
-          [
-            "Kuriboh",
-            1
-          ],
-          [
-            "Medius",
-            1
-          ],
-          [
-            "Phantasm",
-            1
-          ],
-          [
-            "Power Patron",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Yubel Sacred Beasts",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ],
-          [
-            "Ars Magna Power Patron Light and Darkness Ritual",
-            "Rende WCQ Regional",
-            "Top 8"
-          ]
-        ]
-      },
-      "Toon": {
         "using": 4,
         "with": [
           [
@@ -6631,145 +6748,55 @@
             3
           ],
           [
+            "Ars Magna",
+            2
+          ],
+          [
+            "Artmage",
+            2
+          ],
+          [
+            "Medius",
+            2
+          ],
+          [
+            "Pendulum",
+            2
+          ],
+          [
+            "Power Patron",
+            2
+          ],
+          [
             "Yo-kai Girl",
-            3
-          ],
-          [
-            "Dominus",
             2
           ],
           [
-            "Fire Formation",
-            2
-          ],
-          [
-            "Tri-Brigade",
-            2
-          ],
-          [
-            "Cyclone",
-            1
-          ],
-          [
-            "Lunalight",
+            "Angelechy",
             1
           ]
         ],
         "e": [
           [
-            "Tri-Brigade Toon",
-            "Jeddah WCQ Regional",
-            "Top 8"
-          ],
-          [
-            "Tri-Brigade Toon Lunalight",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ],
-          [
-            "Toon",
-            "Centurion WCQ Regional",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
             "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Gap WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Horus Light and Darkness Ritual",
+            "UK Open London 2027",
+            "Top 8"
           ]
         ]
       },
-      "Destiny HERO": {
+      "Toon": {
         "using": 1,
         "with": [
-          [
-            "Elemental HERO",
-            1
-          ],
-          [
-            "HERO",
-            1
-          ],
-          [
-            "Kuriboh",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Destiny HERO",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ]
-        ]
-      },
-      "Clown Crew": {
-        "using": 1,
-        "with": [
-          [
-            "Dominus",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Clown Crew",
-            "Rende WCQ Regional",
-            "Top 8"
-          ]
-        ]
-      },
-      "Dominus": {
-        "using": 6,
-        "with": [
-          [
-            "Yo-kai Girl",
-            5
-          ],
-          [
-            "Angelechy",
-            3
-          ],
-          [
-            "Mulcharmy",
-            3
-          ],
-          [
-            "Toon",
-            2
-          ],
-          [
-            "Clown Crew",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Angelechy",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ],
-          [
-            "Angelechy",
-            "Australian Open Eumemmerring 2027",
-            "Runner-Up"
-          ],
-          [
-            "Toon",
-            "Centurion WCQ Regional",
-            "Top 4"
-          ]
-        ]
-      },
-      "Cyclone": {
-        "using": 2,
-        "with": [
-          [
-            "Mulcharmy",
-            2
-          ],
           [
             "Ars Magna",
             1
@@ -6779,15 +6806,233 @@
             1
           ],
           [
-            "Fire Formation",
-            1
-          ],
-          [
-            "Lunalight",
+            "DoomZ",
             1
           ],
           [
             "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Power Patron",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Ars Magna Power Patron Toon",
+            "Rennes WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Chaos": {
+        "using": 1,
+        "with": [
+          [
+            "Angelechy",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Branded Angelechy Light and Darkness Ritual",
+            "YCS Santiago",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Endymion": {
+        "using": 1,
+        "with": [
+          [
+            "Fairy Tail",
+            1
+          ],
+          [
+            "Magistus",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Witchcrafter",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Halle WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Dogmatika": {
+        "using": 1,
+        "with": [
+          [
+            "Albaz Dragon",
+            1
+          ],
+          [
+            "Branded",
+            1
+          ],
+          [
+            "Despia",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Despia Branded",
+            "Chesterfield WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Dominus": {
+        "using": 4,
+        "with": [
+          [
+            "Yo-kai Girl",
+            4
+          ],
+          [
+            "Mulcharmy",
+            3
+          ],
+          [
+            "Angelechy",
+            2
+          ],
+          [
+            "Blue-Eyes",
+            1
+          ],
+          [
+            "Primite",
+            1
+          ],
+          [
+            "Unchained",
+            1
+          ],
+          [
+            "with Eyes of Blue",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Angelechy",
+            "Gap WCQ Regional",
+            "Runner-Up"
+          ],
+          [
+            "Angelechy",
+            "Tuggerah WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Unchained",
+            "YCS Santiago",
+            "Top 16"
+          ]
+        ]
+      },
+      "DoomZ": {
+        "using": 1,
+        "with": [
+          [
+            "Ars Magna",
+            1
+          ],
+          [
+            "Artmage",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Power Patron",
+            1
+          ],
+          [
+            "Toon",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Ars Magna Power Patron Toon",
+            "Rennes WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Cyclone": {
+        "using": 1,
+        "with": [
+          [
+            "Ars Magna",
+            1
+          ],
+          [
+            "Artmage",
+            1
+          ],
+          [
+            "Kuriboh",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
             1
           ],
           [
@@ -6801,13 +7046,32 @@
         ],
         "e": [
           [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
-            "Runner-Up"
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
+            "Top 4"
+          ]
+        ]
+      },
+      "Horus": {
+        "using": 1,
+        "with": [
+          [
+            "Dark Magician",
+            1
           ],
           [
-            "Tri-Brigade Toon Lunalight",
-            "Australian Open Eumemmerring 2027",
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Horus Light and Darkness Ritual",
+            "UK Open London 2027",
             "Top 8"
           ]
         ]
@@ -6836,49 +7100,45 @@
             3
           ],
           [
-            "Kuriboh",
-            2
-          ],
-          [
             "Artmage",
             1
           ]
         ],
         "e": [
           [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
+            "Ars Magna Power Patron Elfnote",
+            "Tuggerah WCQ Regional",
             "Top 4"
           ],
           [
             "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Winner"
+            "YCS Santiago",
+            "Top 32"
           ],
           [
-            "Ars Magna Power Patron Elfnote",
-            "Ourense WCQ Regional",
+            "Ars Magna Elfnote",
+            "Rennes WCQ Regional",
             "Top 8"
           ]
         ]
       },
-      "Mekk-Knight": {
+      "Fairy Tail": {
         "using": 1,
         "with": [
           [
+            "Endymion",
+            1
+          ],
+          [
+            "Magistus",
+            1
+          ],
+          [
             "Mulcharmy",
             1
           ],
           [
-            "R.B.",
-            1
-          ],
-          [
-            "Sky Striker",
-            1
-          ],
-          [
-            "Train",
+            "Witchcrafter",
             1
           ],
           [
@@ -6888,250 +7148,145 @@
         ],
         "e": [
           [
-            "R.B.",
-            "Jeddah WCQ Regional",
-            "Top 8"
-          ]
-        ]
-      },
-      "Fire Formation": {
-        "using": 2,
-        "with": [
-          [
-            "Mulcharmy",
-            2
-          ],
-          [
-            "Toon",
-            2
-          ],
-          [
-            "Tri-Brigade",
-            2
-          ],
-          [
-            "Cyclone",
-            1
-          ],
-          [
-            "Lunalight",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Tri-Brigade Toon",
-            "Jeddah WCQ Regional",
-            "Top 8"
-          ],
-          [
-            "Tri-Brigade Toon Lunalight",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
-          ]
-        ]
-      },
-      "HERO": {
-        "using": 1,
-        "with": [
-          [
-            "Destiny HERO",
-            1
-          ],
-          [
-            "Elemental HERO",
-            1
-          ],
-          [
-            "Kuriboh",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Destiny HERO",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
+            "Witchcrafter Magistus Fairy Tail",
+            "Halle WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
       "Power Patron": {
-        "using": 7,
+        "using": 8,
         "with": [
           [
             "Ars Magna",
-            7
+            8
           ],
           [
             "Medius",
-            7
+            8
           ],
           [
             "Mulcharmy",
+            8
+          ],
+          [
+            "Yo-kai Girl",
             7
           ],
           [
             "Artmage",
-            5
+            6
           ],
           [
-            "Yo-kai Girl",
-            5
+            "Pendulum",
+            4
           ],
           [
             "Elfnote",
             3
           ],
           [
-            "Kuriboh",
-            3
-          ],
-          [
-            "Pendulum",
-            3
+            "Light and Darkness Ritual",
+            2
           ]
         ],
         "e": [
           [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
             "Top 4"
           ],
           [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Winner"
-          ]
-        ]
-      },
-      "Lunalight": {
-        "using": 1,
-        "with": [
-          [
-            "Cyclone",
-            1
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Gap WCQ Regional",
+            "Top 4"
           ],
           [
-            "Fire Formation",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Toon",
-            1
-          ],
-          [
-            "Tri-Brigade",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Tri-Brigade Toon Lunalight",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
+            "Ars Magna Power Patron Elfnote",
+            "Tuggerah WCQ Regional",
+            "Top 4"
           ]
         ]
       },
       "Medius": {
-        "using": 7,
+        "using": 8,
         "with": [
           [
             "Ars Magna",
-            7
+            8
           ],
           [
             "Mulcharmy",
-            7
+            8
           ],
           [
             "Power Patron",
+            8
+          ],
+          [
+            "Yo-kai Girl",
             7
           ],
           [
             "Artmage",
-            5
+            6
           ],
           [
-            "Yo-kai Girl",
-            5
+            "Pendulum",
+            4
           ],
           [
             "Elfnote",
             3
           ],
           [
-            "Kuriboh",
-            3
-          ],
-          [
-            "Pendulum",
-            3
+            "Light and Darkness Ritual",
+            2
           ]
         ],
         "e": [
           [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
             "Top 4"
           ],
           [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Winner"
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Gap WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron Elfnote",
+            "Tuggerah WCQ Regional",
+            "Top 4"
           ]
         ]
       },
       "Mulcharmy": {
-        "using": 17,
+        "using": 16,
         "with": [
           [
             "Yo-kai Girl",
-            14
+            13
           ],
           [
             "Ars Magna",
-            7
+            8
           ],
           [
             "Medius",
-            7
+            8
           ],
           [
             "Power Patron",
-            7
+            8
           ],
           [
             "Artmage",
-            5
+            6
           ],
           [
-            "Kuriboh",
+            "Pendulum",
             4
           ],
           [
@@ -7145,27 +7300,31 @@
         ],
         "e": [
           [
-            "Ars Magna Power Patron Artmage",
-            "Eindhoven WCQ Regional",
+            "Dark Time Wizard Radiant Typhoon",
+            "Reken WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Halle WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Halle WCQ Regional",
             "Runner-Up"
-          ],
-          [
-            "Radiant Typhoon",
-            "Doha WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Australian Open Eumemmerring 2027",
-            "Top 4"
           ]
         ]
       },
-      "R.B.": {
+      "Primite": {
         "using": 1,
         "with": [
           [
-            "Mekk-Knight",
+            "Blue-Eyes",
+            1
+          ],
+          [
+            "Dominus",
             1
           ],
           [
@@ -7173,11 +7332,7 @@
             1
           ],
           [
-            "Sky Striker",
-            1
-          ],
-          [
-            "Train",
+            "with Eyes of Blue",
             1
           ],
           [
@@ -7187,58 +7342,115 @@
         ],
         "e": [
           [
-            "R.B.",
-            "Jeddah WCQ Regional",
-            "Top 8"
+            "Primite Blue-Eyes",
+            "Ourense WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
-      "Radiant Typhoon": {
-        "using": 2,
+      "PSY-Frame": {
+        "using": 1,
         "with": [
           [
+            "Ars Magna",
+            1
+          ],
+          [
+            "Artmage",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
             "Mulcharmy",
-            2
+            1
+          ],
+          [
+            "Pendulum",
+            1
+          ],
+          [
+            "Power Patron",
+            1
           ],
           [
             "Yo-kai Girl",
-            2
+            1
           ]
         ],
         "e": [
           [
-            "Radiant Typhoon",
-            "Doha WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Radiant Typhoon",
-            "Jeddah WCQ Regional",
+            "Ars Magna Power Patron",
+            "Gap WCQ Regional",
             "Winner"
           ]
         ]
       },
-      "Tri-Brigade": {
-        "using": 2,
+      "Radiant Typhoon": {
+        "using": 3,
         "with": [
           [
-            "Fire Formation",
+            "Branded",
             2
           ],
           [
-            "Mulcharmy",
+            "Sky Striker",
             2
           ],
           [
-            "Toon",
+            "Yo-kai Girl",
             2
           ],
           [
-            "Cyclone",
+            "Greed",
             1
           ],
           [
-            "Lunalight",
+            "Magician",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Dark Time Wizard Radiant Typhoon",
+            "Reken WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Radiant Typhoon Sky Striker",
+            "The Side Deck Remote Duel WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Radiant Typhoon Sky Striker",
+            "Lyon WCQ Regional",
+            "Winner"
+          ]
+        ]
+      },
+      "with Eyes of Blue": {
+        "using": 1,
+        "with": [
+          [
+            "Blue-Eyes",
+            1
+          ],
+          [
+            "Dominus",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Primite",
             1
           ],
           [
@@ -7248,14 +7460,41 @@
         ],
         "e": [
           [
-            "Tri-Brigade Toon",
-            "Jeddah WCQ Regional",
-            "Top 8"
+            "Primite Blue-Eyes",
+            "Ourense WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Witchcrafter": {
+        "using": 1,
+        "with": [
+          [
+            "Endymion",
+            1
           ],
           [
-            "Tri-Brigade Toon Lunalight",
-            "Australian Open Eumemmerring 2027",
-            "Top 8"
+            "Fairy Tail",
+            1
+          ],
+          [
+            "Magistus",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Halle WCQ Regional",
+            "Runner-Up"
           ]
         ]
       }
