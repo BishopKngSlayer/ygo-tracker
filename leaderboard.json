@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T00:09:48.449Z",
+  "updated": "2026-12-07T00:16:46.230Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -81,22 +81,22 @@
     {
       "rank": 5,
       "name": "Quann",
-      "rating": 1500,
+      "rating": 1481,
       "points": 130,
       "wins": 3,
-      "losses": 2,
-      "tier": "Silver",
+      "losses": 3,
+      "tier": "Bronze",
       "ranked": true,
       "linked": false
     },
     {
       "rank": 6,
       "name": "MacMetaslayerUDC",
-      "rating": 1433,
-      "points": 240,
-      "wins": 21,
+      "rating": 1452,
+      "points": 250,
+      "wins": 22,
       "losses": 31,
-      "tier": "Rookie",
+      "tier": "Bronze",
       "ranked": true,
       "linked": true
     },
@@ -324,6 +324,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "MacMetaslayerUDC defeated Quann. MacMetaslayerUDC +10 pts, rating ±19. MacMetaslayerUDC has earned from Quann 3/3 times this month.",
+      "at": "2026-12-07 00:10:45Z"
+    },
+    {
+      "kind": "rated",
       "summary": "MacMetaslayerUDC defeated Quann. MacMetaslayerUDC +10 pts, rating ±21. MacMetaslayerUDC has earned from Quann 2/3 times this month.",
       "at": "2026-12-06 23:25:09Z"
     },
@@ -366,11 +371,6 @@
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated MikeEst95. MacMetaslayerUDC +10 pts, rating ±23. MacMetaslayerUDC has earned from MikeEst95 1/3 times this month.",
       "at": "2026-12-05 14:21:24Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BishopKngSlayer defeated Dracozy. BishopKngSlayer +10 pts, rating ±20. BishopKngSlayer has earned from Dracozy 1/3 times this month.",
-      "at": "2026-12-05 03:33:08Z"
     }
   ]
 }
