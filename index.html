@@ -12949,16 +12949,17 @@
     var rest = line.slice(start).trim(); if (rest) out.push(rest);
     return out;
   }
-  var _ADV_LIMIT_RE = /^(?:You can only|You cannot|Only once|This (?:effect|card) can only)\b[^]*\b(?:once|twice|per turn|per Duel|per Chain|that turn|while)\b/i;
+  var _ADV_LIMIT_RE = /^(?:(?:You can only|You cannot|Only once|This (?:effect|card) can only)\b[^]*\b(?:once|twice|per turn|per Duel|per Chain|that turn|while)\b|You can only activate 1 other\b)/i;
   var _ADV_CONT_RE = /^(?:\(|Also,|Then,|After that|If you do|If you cannot|If this effect|Otherwise|Neither player|You must|The (?:effect|activation)|Those|These|Both)\b/i;
   function _advLimit(s) {          // a limiter sentence → {scope,kind,txt}
     var q = _advMask(s).q, named = /"[^"]+"/.test(s);
-    var kind = /once per Duel/i.test(q) ? 'duel' : /once per Chain/i.test(q) ? 'chain' : /twice per turn/i.test(q) ? 'twice'
+    var kind = /^You can only activate 1 other\b/i.test(q) ? 'other' : /once per Duel/i.test(q) ? 'duel' : /once per Chain/i.test(q) ? 'chain' : /twice per turn/i.test(q) ? 'twice'
       : /once while/i.test(q) ? 'while' : /per turn/i.test(q) || /once each turn/i.test(q) ? 'turn' : 'turn';
     var scope = /each effect|1 of the following|1 [^"]*"[^"]+" effect|1 effect/i.test(q) || /\b(?:each|1) of (?:its|the) effects\b/i.test(q) ? 'all' : /1 "[^"]+" per turn|activate 1/i.test(q) ? 'activation' : 'prev';
     return { scope: scope, kind: kind, named: named, txt: s };
   }
   function _advOptLabel(kind, named) {
+    if (kind === 'other') return 'Limits your other effects that turn';
     if (kind === 'duel') return 'Once per Duel';
     if (kind === 'chain') return 'Once per Chain';
     if (kind === 'while') return 'Once while it stays face-up';
@@ -13041,9 +13042,16 @@
         r.kind = 'Built-in summon procedure'; r.chain = false;
         r.chainNote = 'A parenthesised Special Summon is a Built-In Summon: it doesn’t start a chain, but the “Summon” itself can be negated by effects that negate a Summon';
         r.optional = /\byou can\b/i.test(q);
-      } else if (/\b(?:Normal Summon|Tribute Summon|Set)\s+this card\b[^]*\bby\b/i.test(q) && !isST) {
+      } else if (!isST && (/\b(?:Normal Summon|Tribute Summon|Set)\s+this card\b[^]*\bby\b/i.test(q)
+                 || /\byou can (?:also )?(?:Normal Summon(?:\/Set)?|Tribute Summon|Ritual Summon|Fusion Summon|Synchro Summon|Xyz Summon|Link Summon|Pendulum Summon)\s+(?:this card\b|"[^"]+")/i.test(q)
+                 || /\byou can also (?:use|treat)\b[^.:;]*\b(?:as|for)\b[^.:;]*\bSummon(?:ing)?\b[^.:;]*\bthis card\b/i.test(q)
+                 || /\bto Tribute Summon \(but not Set\) this card\b|\bfor the Tribute Summon of this card\b|\bPendulum Summon this face-up card\b/i.test(q)
+                 || /^You can Special Summon this card by (?:Tributing|banishing|removing|sending|returning|discarding|releasing)\b/i.test(t))) {
         r.kind = 'Summon procedure'; r.chain = false; r.optional = /\byou can\b/i.test(q);
         r.chainNote = 'A way of Summoning this card, not an activated effect (no colon or semicolon). Summoning itself never starts a chain';
+      } else if (!isST && (/^You can substitute this card for\b/i.test(t) || /\byou can treat (?:it|this card)\b[^.:;]*\bas (?:a |an )?(?:non-Tuner|Tuner|Fusion|Synchro|Xyz|Link|Level)/i.test(q))) {
+        r.kind = 'Material rule'; r.chain = false; r.optional = /\byou can\b/i.test(q);
+        r.chainNote = 'A rule about how this card counts as Summoning material — not an activated effect (no colon or semicolon), so it never uses the chain';
       } else if (/\binstead\b/i.test(q) && /^(?:If|When|During|While)\b/i.test(t) && !isST) {
         r.kind = 'Replacement effect'; r.chain = false; r.chainNote = 'An “instead” effect replaces an event as it happens — it isn’t activated, so it doesn’t start a chain'; r.optional = /\byou can\b/i.test(q);
       } else if (/^(?:Once per turn[,:]?\s*)?You can\s/i.test(t) && !isST) {
@@ -13455,7 +13463,8 @@
     else if (/Trigger/.test(k)) add('t', 'It has a colon, starts with If/When/After (or a phase), and the condition names an event such as being Summoned, destroyed or sent. Splitting Trigger from Ignition by the event wording is my own rule of thumb, not a Konami rule.');
     else if (/Ignition/.test(k)) add('t', 'It has a colon or semicolon but no “(Quick Effect)” tag and no event wording in the condition, so I call it an Ignition Effect: something you activate yourself, in your own Main Phase. This is my rule of thumb; older printings can hide a Quick Effect here.');
     else if (/Built-in/.test(k)) add('k', 'It Special Summons this card with the location in (parentheses) and has no colon or semicolon. Konami’s ' + _advA('p5', 'PSCT Part 5') + ' calls that a Built-In Summon, which is not an effect.');
-    else if (/^Summon procedure/.test(k)) add('t', 'It says you can Tribute Summon / Normal Summon / Set this card by doing something, with no colon or semicolon, so I treat it as a way of Summoning rather than an activated effect. Konami’s parentheses rule (' + _advA('p5', 'PSCT Part 5') + ') is written for Special Summons. Extending it to Tribute Summons is my reading.');
+    else if (/^Summon procedure/.test(k)) add('t', 'It says you can Normal / Tribute / Ritual / Xyz / Link Summon this card in some way (or also use certain monsters as material for it), with no colon or semicolon, so I treat it as a way of Summoning rather than an activated effect. Konami’s parentheses rule (' + _advA('p5', 'PSCT Part 5') + ') is written for Special Summons. Extending it to these Summon lines is my reading.');
+    else if (/^Material rule/.test(k)) add('t', 'It says this card can stand in for, or be treated as, something when used as Summoning material, with no colon or semicolon. I treat that as a rule about material, not an activated effect. That is my reading, not a quoted Konami rule.');
     else if (/Summoning condition/.test(k)) add('t', 'The sentence starts with “Must…”, “Cannot be … Summoned” or similar and has no colon, so I treat it as a rule about how the card can be Summoned, not an effect.');
     else if (/Control limit/.test(k)) add('t', 'The sentence is “You can only control…”, which limits how many you can have. It has no colon or semicolon, so it is not an activated effect.');
     else if (/Replacement/.test(k)) add('t', 'The sentence contains “instead” after an “If/When … would …” condition, so I call it a replacement effect. That it doesn’t start a chain is a general rule I know, not one I confirmed on a Konami page.');
@@ -15964,7 +15973,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 68;
+  var APP_VERSION = 69;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17361,6 +17370,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="69"><span class="tut-ver">v69</span>🏷️ <strong>Advanced view labels</strong> — Summon lines (Ritual, alternate Xyz/Link material, Normal Summon without Tributing) and material rules are no longer shown as chain-starting effects</div>
           <div class="tut-new" data-since="68"><span class="tut-ver">v68</span>⚡ <strong>Deck Forge on phones</strong> — Search / Deck / Analysis tabs, header buttons fit, nothing cut off the edge</div>
           <div class="tut-new" data-since="67"><span class="tut-ver">v67</span>🎛️ <strong>Menu on phones</strong> — the radial menu is centered and its buttons no longer overlap or touch the screen edges</div>
           <div class="tut-new" data-since="66"><span class="tut-ver">v66</span>📱 <strong>Cards on phones</strong> — header, search box and results now fit a phone screen</div>
