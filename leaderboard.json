@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T23:31:09.648Z",
+  "updated": "2026-12-07T00:09:48.449Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -294,6 +294,17 @@
       "points": 100,
       "wins": 0,
       "losses": 1,
+      "tier": null,
+      "ranked": false,
+      "linked": true
+    },
+    {
+      "rank": null,
+      "name": "Deadmantokyo",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
       "tier": null,
       "ranked": false,
       "linked": true
