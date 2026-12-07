@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T00:16:46.230Z",
+  "updated": "2026-12-07T00:47:01.887Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -92,11 +92,11 @@
     {
       "rank": 6,
       "name": "MacMetaslayerUDC",
-      "rating": 1452,
+      "rating": 1426,
       "points": 250,
       "wins": 22,
-      "losses": 31,
-      "tier": "Bronze",
+      "losses": 33,
+      "tier": "Rookie",
       "ranked": true,
       "linked": true
     },
@@ -154,6 +154,17 @@
       "tier": null,
       "ranked": false,
       "linked": false
+    },
+    {
+      "rank": null,
+      "name": "Deadmantokyo",
+      "rating": 1526,
+      "points": 120,
+      "wins": 2,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": true
     },
     {
       "rank": null,
@@ -300,17 +311,6 @@
     },
     {
       "rank": null,
-      "name": "Deadmantokyo",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": true
-    },
-    {
-      "rank": null,
       "name": "Johnnymob",
       "rating": 1500,
       "points": 100,
@@ -322,6 +322,16 @@
     }
   ],
   "recent": [
+    {
+      "kind": "rated",
+      "summary": "Deadmantokyo defeated MacMetaslayerUDC. Deadmantokyo +10 pts, rating ±13. Deadmantokyo has earned from MacMetaslayerUDC 2/3 times this month.",
+      "at": "2026-12-07 00:41:35Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "Deadmantokyo defeated MacMetaslayerUDC. Deadmantokyo +10 pts, rating ±14. Deadmantokyo has earned from MacMetaslayerUDC 1/3 times this month.",
+      "at": "2026-12-07 00:41:01Z"
+    },
     {
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated Quann. MacMetaslayerUDC +10 pts, rating ±19. MacMetaslayerUDC has earned from Quann 3/3 times this month.",
@@ -361,16 +371,6 @@
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated tcgmany. MacMetaslayerUDC +10 pts, rating ±19. MacMetaslayerUDC has earned from tcgmany 1/3 times this month.",
       "at": "2026-12-06 02:44:36Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated BishopKngSlayer. MacMetaslayerUDC +10 pts, rating ±17. MacMetaslayerUDC has earned from BishopKngSlayer 1/3 times this month.",
-      "at": "2026-12-05 21:32:14Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated MikeEst95. MacMetaslayerUDC +10 pts, rating ±23. MacMetaslayerUDC has earned from MikeEst95 1/3 times this month.",
-      "at": "2026-12-05 14:21:24Z"
     }
   ]
 }
