@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T03:47:20.080Z",
+  "updated": "2026-12-07T04:33:49.825Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -114,9 +114,9 @@
     {
       "rank": 8,
       "name": "BishopKngSlayer",
-      "rating": 1429,
-      "points": 190,
-      "wins": 17,
+      "rating": 1448,
+      "points": 200,
+      "wins": 18,
       "losses": 26,
       "tier": "Rookie",
       "ranked": true,
@@ -198,6 +198,17 @@
       "tier": null,
       "ranked": false,
       "linked": true
+    },
+    {
+      "rank": null,
+      "name": "Jinwoo",
+      "rating": 1462,
+      "points": 100,
+      "wins": 0,
+      "losses": 2,
+      "tier": null,
+      "ranked": false,
+      "linked": false
     },
     {
       "rank": null,
@@ -289,17 +300,6 @@
     },
     {
       "rank": null,
-      "name": "Jinwoo",
-      "rating": 1480,
-      "points": 100,
-      "wins": 0,
-      "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
       "name": "PhilipAdkins30",
       "rating": 1516,
       "points": 110,
@@ -322,6 +322,11 @@
     }
   ],
   "recent": [
+    {
+      "kind": "rated",
+      "summary": "BishopKngSlayer defeated Jinwoo. BishopKngSlayer +10 pts, rating ±18. BishopKngSlayer has earned from Jinwoo 2/3 times this month.",
+      "at": "2026-12-07 04:27:49Z"
+    },
     {
       "kind": "rated",
       "summary": "BishopKngSlayer defeated Jinwoo. BishopKngSlayer +10 pts, rating ±20. BishopKngSlayer has earned from Jinwoo 1/3 times this month.",
@@ -366,11 +371,6 @@
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated Quann. MacMetaslayerUDC +10 pts, rating ±21. MacMetaslayerUDC has earned from Quann 2/3 times this month.",
       "at": "2026-12-06 23:25:09Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Quann defeated MacMetaslayerUDC. Quann +10 pts, rating ±12. Quann has earned from MacMetaslayerUDC 3/3 times this month.",
-      "at": "2026-12-06 23:15:01Z"
     }
   ]
 }
