@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T00:47:01.887Z",
+  "updated": "2026-12-07T01:51:54.070Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -103,10 +103,10 @@
     {
       "rank": 7,
       "name": "BishopKngSlayer",
-      "rating": 1420,
-      "points": 200,
+      "rating": 1409,
+      "points": 180,
       "wins": 16,
-      "losses": 25,
+      "losses": 26,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -118,6 +118,17 @@
       "points": 120,
       "wins": 2,
       "losses": 2,
+      "tier": null,
+      "ranked": false,
+      "linked": true
+    },
+    {
+      "rank": null,
+      "name": "Deadmantokyo",
+      "rating": 1538,
+      "points": 130,
+      "wins": 3,
+      "losses": 0,
       "tier": null,
       "ranked": false,
       "linked": true
@@ -154,17 +165,6 @@
       "tier": null,
       "ranked": false,
       "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Deadmantokyo",
-      "rating": 1526,
-      "points": 120,
-      "wins": 2,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": true
     },
     {
       "rank": null,
@@ -323,6 +323,11 @@
   ],
   "recent": [
     {
+      "kind": "wager_defend",
+      "summary": "Deadmantokyo defended against BishopKngSlayer's 20-point wager. BishopKngSlayer −20 pts, Deadmantokyo +10 pts, rating ±11. 10 pts removed from circulation.",
+      "at": "2026-12-07 01:45:52Z"
+    },
+    {
       "kind": "rated",
       "summary": "Deadmantokyo defeated MacMetaslayerUDC. Deadmantokyo +10 pts, rating ±13. Deadmantokyo has earned from MacMetaslayerUDC 2/3 times this month.",
       "at": "2026-12-07 00:41:35Z"
@@ -366,11 +371,6 @@
       "kind": "rated",
       "summary": "tcgmany defeated MacMetaslayerUDC. tcgmany +10 pts, rating ±14. tcgmany has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2026-12-06 13:31:52Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated tcgmany. MacMetaslayerUDC +10 pts, rating ±19. MacMetaslayerUDC has earned from tcgmany 1/3 times this month.",
-      "at": "2026-12-06 02:44:36Z"
     }
   ]
 }
