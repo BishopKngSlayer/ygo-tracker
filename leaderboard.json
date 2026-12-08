@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T03:06:50.329Z",
+  "updated": "2026-12-08T04:02:48.308Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -102,6 +102,17 @@
     },
     {
       "rank": 7,
+      "name": "BishopKngSlayer",
+      "rating": 1483,
+      "points": 220,
+      "wins": 20,
+      "losses": 26,
+      "tier": "Bronze",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 8,
       "name": "Quann",
       "rating": 1481,
       "points": 130,
@@ -110,17 +121,6 @@
       "tier": "Bronze",
       "ranked": true,
       "linked": false
-    },
-    {
-      "rank": 8,
-      "name": "BishopKngSlayer",
-      "rating": 1466,
-      "points": 210,
-      "wins": 19,
-      "losses": 26,
-      "tier": "Bronze",
-      "ranked": true,
-      "linked": true
     },
     {
       "rank": 9,
@@ -234,6 +234,17 @@
     },
     {
       "rank": null,
+      "name": "Reptorex",
+      "rating": 1465,
+      "points": 100,
+      "wins": 0,
+      "losses": 2,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
       "name": "tcgmany",
       "rating": 1495,
       "points": 110,
@@ -311,17 +322,6 @@
     },
     {
       "rank": null,
-      "name": "Reptorex",
-      "rating": 1482,
-      "points": 100,
-      "wins": 0,
-      "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
       "name": "wolfmaster",
       "rating": 1482,
       "points": 100,
@@ -333,6 +333,11 @@
     }
   ],
   "recent": [
+    {
+      "kind": "rated",
+      "summary": "BishopKngSlayer defeated Reptorex. BishopKngSlayer +10 pts, rating ±17. BishopKngSlayer has earned from Reptorex 2/3 times this month.",
+      "at": "2026-12-08 03:56:47Z"
+    },
     {
       "kind": "rated",
       "summary": "BishopKngSlayer defeated Reptorex. BishopKngSlayer +10 pts, rating ±18. BishopKngSlayer has earned from Reptorex 1/3 times this month.",
@@ -377,11 +382,6 @@
       "kind": "rated",
       "summary": "Deadmantokyo defeated MacMetaslayerUDC. Deadmantokyo +10 pts, rating ±14. Deadmantokyo has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2026-12-07 00:41:01Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated Quann. MacMetaslayerUDC +10 pts, rating ±19. MacMetaslayerUDC has earned from Quann 3/3 times this month.",
-      "at": "2026-12-07 00:10:45Z"
     }
   ]
 }
