@@ -542,6 +542,10 @@
   .at-msg { font-size:14px; margin-top:8px; line-height:1.45; }
   .at-msg.ok { color:#88ffbb; } .at-msg.err { color:#ff9999; } .at-msg.wait { color:rgba(220,220,220,.6); }
   .at-done { font-size:13px; color:rgba(220,220,220,.55); margin-top:10px; }
+  .at-limits { margin-top:14px; border:1px solid rgba(255,204,102,.35); background:rgba(255,204,102,.06); border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.5; color:rgba(235,225,200,.9); }
+  .at-limits summary { cursor:pointer; color:#ffcc66; font-weight:600; min-height:28px; }
+  .at-limits ul { margin:6px 0 0 18px; padding:0; }
+  .at-limits li { margin-bottom:4px; }
 
   /* (v70) Card detail: ban list dates, similar cards and tournament pairings from Omega's card-data.json */
   .cd-baninfo { font-size:13px; color:rgba(220,220,220,.8); margin:-4px 0 12px; line-height:1.5; }
@@ -9855,7 +9859,23 @@
         + '</div>' + (st ? '<div class="at-msg ' + st.cls + '">' + esc(st.msg) + '</div>' : '') + '</div>';
     });
     h += '<div class="at-done">' + done + ' of ' + all + ' matches played so far.</div>';
+    h += _atLimitsHTML(true);
     box.innerHTML = h;
+  }
+  /* Known limits of duel rooms, shown in the sheet (open the first time on this device) */
+  var _atLimitsFirst = null;
+  function _atLimitsHTML(open) {
+    if (_atLimitsFirst === null) {   // decided once per visit, so re-renders don't fold it while it's being read
+      try { _atLimitsFirst = localStorage.getItem('ygo_troom_limits_seen') !== '1'; localStorage.setItem('ygo_troom_limits_seen', '1'); } catch (e) { _atLimitsFirst = true; }
+    }
+    return '<details class="at-limits"' + (open && _atLimitsFirst ? ' open' : '') + '><summary>&#x26A0;&#xFE0F; Before you play: how duel rooms work</summary><ul>'
+      + '<li><b>One device per match.</b> The duel room is a single board. It does not sync both players\' phones; one person runs it for the match.</li>'
+      + '<li><b>Play each match in one place only.</b> If a mod is also running the bracket on another tracker, don\'t play the same match on both. The first result recorded wins; the other is refused.</li>'
+      + '<li><b>Duelist links wait for approval.</b> A result from a duelist\'s link posts and counts after the tournament owner approves it in Discord. A mod\'s link counts straight away.</li>'
+      + '<li><b>Needs a Discord link.</b> Omega can only DM names linked to Discord on the ladder (<b>/register</b>). Otherwise pick Recording as a mod.</li>'
+      + '<li><b>Needs Omega online.</b> If Omega doesn\'t answer, ask a mod in Discord. A result played offline is kept on that device and sent the next time the tracker opens online.</li>'
+      + '<li><b>Don\'t close or reload mid-game.</b> Opening the same link again keeps the match score (best of 3), but the current game\'s life points start over.</li>'
+      + '</ul></details>';
   }
   function _atAsk(ri, mi, who) {
     var v = _activeTourn, ref = _tournRef();
@@ -9942,6 +9962,7 @@
     _troomSave();
     render(); updateMatchBanner();
     showToast('🏟️ Duel room: ' + r.tname + ' · ' + r.round + ' · ' + m.p1 + ' vs ' + m.p2 + (r.bo3 ? ' (best of 3)' : '') + '. When the match ends the result goes to Omega.', 'info', 9000);
+    setTimeout(function () { showToast('⚠️ Play this match on this one device only, and don\'t reload mid-game: the score of games already won is kept, the current game\'s LP is not.' + (r.token ? '' : ''), 'info', 9000); }, 1500);
   }
   function _troomSave() {
     try { if (matchCtx && matchCtx.troom) localStorage.setItem(_TROOM_KEY, JSON.stringify({ r: matchCtx.troom, scores: matchCtx.scores, duelNum: matchCtx.duelNum, ts: Date.now() })); } catch (e) {}
@@ -16305,7 +16326,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 70;
+  var APP_VERSION = 71;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
