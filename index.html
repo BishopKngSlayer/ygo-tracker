@@ -506,6 +506,52 @@
     box-shadow: 0 0 44px rgba(201,162,39,0.5), 0 4px 24px rgba(0,0,0,0.6);
   }
   .duel-start-btn:active { transform: translate(-50%, -50%) scale(0.96); }
+  /* (v70) The DUEL button sits in the bottom bar so it no longer covers names, LP or buttons. While its duel-type
+     picker is open it moves back to the middle of the screen as the picker's hub (it is moved to <body> then). */
+  .turn-controls .duel-start-btn { position:static; transform:none; padding:8px 18px; font-size:13px; letter-spacing:3px; border-radius:24px; align-self:center; white-space:nowrap; }
+  .turn-controls .duel-start-btn:hover { transform:scale(1.04); }
+  .turn-controls .duel-start-btn:active { transform:scale(0.96); }
+  /* (v70) The ✦ menu button is docked at the right end of the bottom bar; the bar keeps room for it (no overlap). */
+  body.fab-docked .radial-fab:not(.open), body.fab-docked .radial-ring:not(.open) { bottom: var(--fab-b, 28px); right: 12px; }
+  body.fab-docked .turn-controls { padding-right: calc(var(--fab-w, 60px) + 20px); }
+  @media (min-width: 700px) { body.fab-docked .turn-controls { padding-left: calc(var(--fab-w, 60px) + 20px); } }
+  body.touch-ui .turn-controls .duel-start-btn { min-height:44px; padding:6px 12px; font-size:12px; letter-spacing:2px; }
+  body.touch-ui.fab-docked .turn-controls .btn { letter-spacing:1px; padding-left:8px; padding-right:8px; }
+
+  /* (v70) Active tournament button (top bar) and its sheet */
+  .tourn-active-btn { font-size:15px !important; min-width:36px; padding:2px 8px !important; border-color:rgba(204,136,255,.45) !important; color:#cc88ff !important; }
+  .tourn-active-btn .ta-dot { display:none; position:absolute; top:3px; right:3px; width:8px; height:8px; border-radius:50%; background:#66dd88; box-shadow:0 0 6px #66dd88; animation:taPulse 1.6s ease-in-out infinite; }
+  .tourn-active-btn.live { box-shadow:0 0 12px rgba(102,221,136,.35); }
+  .tourn-active-btn.live .ta-dot { display:block; }
+  @keyframes taPulse { 50% { opacity:.35; } }
+  body.touch-ui .tourn-active-btn { min-height:34px; min-width:44px; }
+  #activeTournModal { display:none; position:fixed; inset:0; z-index:9990; background:rgba(0,0,0,.78); align-items:center; justify-content:center; padding:16px; }
+  #activeTournModal.open { display:flex; }
+  .at-wrap { width:min(560px,100%); max-height:90vh; overflow:auto; background:#0d0d1a; border:1px solid rgba(204,136,255,.4); border-radius:12px; padding:16px 18px 22px; color:var(--text); font-family:'Segoe UI',sans-serif; }
+  .at-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .at-title { font-family:'Cinzel',serif; font-size:15px; letter-spacing:2px; color:#cc88ff; flex:1; }
+  .at-close { background:none; border:1px solid rgba(255,255,255,.15); color:var(--dim); font-size:18px; width:44px; height:44px; border-radius:8px; cursor:pointer; flex-shrink:0; }
+  .at-sub { font-size:14px; color:rgba(220,220,220,.75); margin-bottom:12px; line-height:1.55; }
+  .at-round { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); margin:14px 0 6px; }
+  .at-match { border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:rgba(255,255,255,.02); }
+  .at-vs { font-size:16px; margin-bottom:8px; overflow-wrap:anywhere; }
+  .at-btns { display:flex; flex-wrap:wrap; gap:6px; }
+  .at-btn { flex:1 1 130px; min-height:44px; padding:6px 10px; border-radius:8px; border:1px solid rgba(204,136,255,.45); background:rgba(204,136,255,.08); color:#e6ccff; font-size:14px; cursor:pointer; overflow-wrap:anywhere; }
+  .at-btn.mod { border-color:rgba(201,162,39,.5); background:rgba(201,162,39,.08); color:var(--gold-light); }
+  .at-btn:disabled { opacity:.5; cursor:default; }
+  .at-msg { font-size:14px; margin-top:8px; line-height:1.45; }
+  .at-msg.ok { color:#88ffbb; } .at-msg.err { color:#ff9999; } .at-msg.wait { color:rgba(220,220,220,.6); }
+  .at-done { font-size:13px; color:rgba(220,220,220,.55); margin-top:10px; }
+
+  /* (v70) Card detail: ban list dates, similar cards and tournament pairings from Omega's card-data.json */
+  .cd-baninfo { font-size:13px; color:rgba(220,220,220,.8); margin:-4px 0 12px; line-height:1.5; }
+  .cd-baninfo a { color:#cc88ff; }
+  #cdetailExtra:empty { display:none; }
+  #cdetailExtra { border-top:1px solid rgba(255,255,255,.06); margin-top:16px; padding-top:6px; }
+  .cd-x-title { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); margin:12px 0 6px; }
+  .cd-x-line { font-size:13px; line-height:1.55; color:rgba(220,220,220,.85); }
+  .cd-chip { display:block; width:100%; text-align:left; min-height:44px; margin:0 0 6px; padding:8px 12px; border-radius:8px; border:1px solid rgba(204,136,255,.35); background:rgba(204,136,255,.06); color:var(--text); font-size:14px; cursor:pointer; }
+  .cd-chip span { color:var(--dim); font-size:12px; }
 
   @keyframes duelPulse {
     0%, 100% {
@@ -635,7 +681,7 @@
     50%       { box-shadow: 0 0 0 1px rgba(100,100,255,0.5), 0 0 50px rgba(68,68,204,0.45), inset 0 0 50px rgba(68,68,204,0.08); }
   }
   .player-card.active::before {
-    content: '\u25b6 TURN';
+    content: '\25b6  TURN';   /* CSS escape is \25b6 (one space after it is eaten), not \u25b6 */
     position: absolute; top: -1px; right: 14px;
     font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2px;
     color: #aaaaff; background: var(--active);
@@ -4321,6 +4367,7 @@
   <div class="timer-sep"></div>
   <button class="timer-btn start" id="timerToggleBtn" onclick="timerToggle()">▶ Start</button>
   <button class="timer-btn" onclick="confirmNewGame()" style="border-color:rgba(255,80,80,0.35);color:#ff8888;display:none;">✕ New Game</button>
+  <button class="timer-btn tourn-active-btn" id="tournActiveBtn" onclick="openActiveTourn()" title="Active tournament: find your match and get your duel room link" aria-label="Active tournament">&#x1F3DF;&#xFE0F;<span class="ta-dot"></span></button>
   <div class="timer-sep"></div>
   <div style="position:relative;display:inline-block;" id="soundMenuWrap">
     <button class="timer-btn" id="soundToggleBtn" onclick="toggleSoundMenu()" title="Sound options" style="font-size:16px;min-width:32px;padding:2px 6px;">🔊</button>
@@ -4388,6 +4435,14 @@
   <span id="turnLabel" style="font-family:'Cinzel',serif;font-size:11px;color:var(--dim);letter-spacing:3px;align-self:center;"></span>
   <button class="btn btn-dim"  onclick="advancePhase()">⟶ Next Phase <kbd style="font-family:monospace;font-size:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">Space</kbd></button>
   <button class="btn btn-gold" onclick="nextTurn()">Next Turn ▶ <kbd style="font-family:monospace;font-size:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">→</kbd></button>
+</div>
+
+<!-- Active tournament (v70) -->
+<div id="activeTournModal" onclick="if(event.target===this)closeActiveTourn()">
+  <div class="at-wrap">
+    <div class="at-head"><span class="at-title">&#x1F3DF;&#xFE0F; Active tournament</span><button class="at-close" onclick="closeActiveTourn()" aria-label="Close">&#x2715;</button></div>
+    <div id="atBody"></div>
+  </div>
 </div>
 
 <!-- Players Modal -->
@@ -5285,8 +5340,10 @@
       <div class="cdetail-name" id="cdetailName"></div>
       <div class="cdetail-type" id="cdetailType"></div>
       <div class="cdetail-ban" id="cdetailBan"></div>
+      <div id="cdetailBanInfo"></div>
       <div class="cdetail-stats" id="cdetailStats"></div>
       <div class="cdetail-desc" id="cdetailDesc"></div>
+      <div id="cdetailExtra"></div>
       <div class="cdetail-actions">
         <button class="cdetail-action-btn deck"  onclick="_detailAdd(false)">➕ Add to Deck</button>
         <button class="cdetail-action-btn" style="background:rgba(80,120,200,0.1);border:1px solid rgba(80,120,200,0.3);color:#aabbee;" onclick="_detailAdd(true)">🔄 Side Deck</button>
@@ -8135,7 +8192,9 @@
         }
       }
       var tournSynced = gameMode === 'tournament' && !!(matchCtx && matchCtx.tid && !matchCtx.noSync);
-      if (tournSynced) {
+      var troomPlay = gameMode === 'bestof' && !!(matchCtx && matchCtx.troom);
+      if (tournSynced || troomPlay) {
+        // Duel room (v70): the match result goes to Omega through rooms/TRNACTIVE/reports (see _troomReport), not as a normal duel.
         // Synced tournament: Omega counts each match on the ladder and posts it (after the owner approves), so don't post it twice.
       } else if (_discordReady()) {
         discordPostDuelResult('🏆 ' + winner.name + ' wins!', dLines);
@@ -8444,8 +8503,9 @@
 
     backdrop.classList.add('open');
 
-    /* keep duel button visible on top as the center hub, relabel as Quick Duel */
+    /* keep duel button visible on top as the center hub, relabel as Quick Duel (it lives in the bottom bar otherwise) */
     if (duelBtn) {
+      if (duelBtn.parentNode !== document.body) document.body.appendChild(duelBtn);
       duelBtn.style.zIndex = '10002';
       duelBtn.style.animation = 'none';
       duelBtn.textContent = '⚔️ QUICK DUEL';
@@ -8484,8 +8544,9 @@
       item.classList.remove('open');
     });
 
-    /* restore duel button z-index, label, and pulse animation */
+    /* restore duel button z-index, label, and pulse animation, and put it back in the bottom bar */
     if (duelBtn) {
+      _duelBtnToBar();
       duelBtn.style.zIndex = '';
       duelBtn.style.animation = '';
       duelBtn.textContent = '⚔️ DUEL';
@@ -8519,7 +8580,7 @@
 
   /* ── View mode: PC (default), Touch (bigger buttons, bottom sheets for damage/heal), or Auto (Touch on tablets/phones).
         Saved per device. Choosing Touch only adds a class to <body>; the PC layout is untouched. ── */
-  function _viewPref() { try { return localStorage.getItem('ygo_view') || 'pc'; } catch (e) { return 'pc'; } }
+  function _viewPref() { try { return localStorage.getItem('ygo_view') || 'auto'; } catch (e) { return 'auto'; } }   // auto: touch layout on phones/tablets, PC layout elsewhere
   function _autoIsTouch() {
     try { return window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Macintosh|iPad|iPhone|Android/.test(navigator.userAgent)); }
     catch (e) { return false; }
@@ -9493,6 +9554,7 @@
     if (!matchCtx) return showSummary(winner);
     var wi = players.indexOf(winner);
     matchCtx.scores[wi]++;
+    if (matchCtx.troom) _troomSave();
     // update roster for this duel
     showSummary(winner);  // show standard duel summary with extra buttons
     // patch the summary buttons
@@ -9511,6 +9573,7 @@
         '<button class="summary-btn gold" onclick="closeSummary(false)">&#x21A9; Review Board</button>'
         + '<button class="summary-btn dim" onclick="openMatchHistory();">&#x1F4CB; Match Record</button>'
         + '<button class="summary-btn dim" onclick="closeSummary(true)">&#x2715; End Match</button>';
+      if (matchCtx.troom) _troomReport(mwinner);
     } else {
       matchCtx.duelNum++;
       if (btns) btns.innerHTML =
@@ -9647,7 +9710,12 @@
     if (!matchCtx || !matchCtx.rounds || matchCtx.noSync) return;
     var ref = _tournRef();
     if (!ref) return;
+    // Pull in results recorded from duel rooms first, so this device never overwrites them (v70).
     var send = function () {
+      ref.once('value').then(function (s) { try { _tournMergeRemote(s.val()); } catch (e) {} }, function () {}).then(sendNow);
+    };
+    var sendNow = function () {
+      if (!matchCtx || !matchCtx.rounds) return;
       var status = forceStatus || (matchCtx && matchCtx.champion ? 'done' : 'live');
       var t = matchCtx;
       var data = JSON.parse(JSON.stringify({
@@ -9727,7 +9795,9 @@
     _tournListening = true;
     ref.on('value', function (snap) {
       var v = snap.val();
+      _activeTourn = v; _atBadge(); _atRender();
       var localHas = !!(matchCtx && matchCtx.tid && v && matchCtx.tid === v.id);
+      if (localHas && gameMode === 'tournament') { try { _tournMergeRemote(v); } catch (e) {} }
       var resumable = !!(v && v.source === 'omega' && v.status === 'live' && v.rounds && !v.champion && !localHas);
       _discordTourn = (v && v.source === 'omega' && (v.status === 'ready' || resumable) && v.rounds) ? v : null;
       renderDiscordTournCard();
@@ -9740,6 +9810,253 @@
     }, function () { _tournListening = false; });
   }
   window.addEventListener('load', function () { setTimeout(tournListen, 1200); setTimeout(tournListen, 6000); });
+
+
+  /* ━━ ACTIVE TOURNAMENT BUTTON + DUEL ROOMS (v70) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     The 🏟️ button in the top bar is always there and glows while a tournament runs. It lists the open matches: a
+     duelist taps their own name (or "Recording as a mod") and this writes rooms/TRNACTIVE/requests/<id>. Omega
+     (ygo-wager-ledger src/duelroom.js) answers on that node and sends the duel room link by Discord DM, or to the mod
+     channel. The link opens this tracker with ?troom=<tid>.<ri>.<mi>.<token>: the two duelists are set up as a best-of
+     match (best of 3 or one game, like the bracket); when it ends the result goes to rooms/TRNACTIVE/reports/<key> and
+     Omega checks the token and writes it into the bracket. A device running the same bracket merges those results in
+     (_tournMergeRemote) before it publishes, so it never overwrites them. */
+  var _activeTourn = null, _atReqs = {};
+  function _atIsLive(v) { return !!(v && v.rounds && (v.status === 'ready' || v.status === 'live') && !v.champion); }
+  function _atBadge() { var b = document.getElementById('tournActiveBtn'); if (b) b.classList.toggle('live', _atIsLive(_activeTourn)); }
+  function openActiveTourn() {
+    document.getElementById('activeTournModal').classList.add('open');
+    try { tournListen(); } catch (e) {}
+    var ref = _tournRef();
+    if (ref) ref.once('value').then(function (s) { _activeTourn = s.val(); _atBadge(); _atRender(); }, function () { _atRender(); });
+    _atRender();
+  }
+  function closeActiveTourn() { document.getElementById('activeTournModal').classList.remove('open'); }
+  function _atRender() {
+    var box = document.getElementById('atBody'), modal = document.getElementById('activeTournModal');
+    if (!box || !modal || !modal.classList.contains('open')) return;
+    var v = _activeTourn, esc = _escHtml;
+    if (!_tournRef()) { box.innerHTML = '<div class="at-sub">This device can\'t reach the tournament server right now. Check the connection and try again.</div>'; return; }
+    if (!_atIsLive(v)) { box.innerHTML = '<div class="at-sub">No tournament is running right now. When a mod starts one in Discord (<b>/tournament start</b>) or on a tracker, it shows up here and this button glows green.</div>'; return; }
+    var n = _tournNormalize(v), total = n.rounds.length, open = [], done = 0, all = 0;
+    n.rounds.forEach(function (r, ri) { r.forEach(function (mt, mi) { if (mt.p1 && mt.p2) { all++; if (mt.winner) done++; else open.push({ ri: ri, mi: mi, m: mt }); } }); });
+    var h = '<div class="at-sub"><b style="color:var(--text)">' + esc(v.name || 'Tournament') + '</b> &middot; ' + n.entrants.length + ' players &middot; ' + (v.bo3 ? 'Best of 3' : 'Single game') + '<br>'
+      + 'Find your match and tap your name. Omega sends you a <b>duel room link</b> on Discord: play the match there and it counts when it ends. Not linked to Discord? Pick <b>Recording as a mod</b>.</div>';
+    if (!open.length) h += '<div class="at-sub">No match is ready right now. The next round opens when the current matches finish.</div>';
+    var lastRi = -1;
+    open.forEach(function (o) {
+      if (o.ri !== lastRi) { h += '<div class="at-round">' + esc(tournRoundLabel(o.ri, total)) + '</div>'; lastRi = o.ri; }
+      var st = _atReqs[o.ri + '_' + o.mi], dis = st && st.busy ? ' disabled' : '';
+      h += '<div class="at-match"><div class="at-vs">' + esc(o.m.p1) + ' <span style="color:var(--dim)">vs</span> ' + esc(o.m.p2)
+        + (v.bo3 && (o.m.scores.p1 || o.m.scores.p2) ? ' <span style="color:var(--dim);font-size:13px">(' + o.m.scores.p1 + '–' + o.m.scores.p2 + ')</span>' : '') + '</div>'
+        + '<div class="at-btns">'
+        + '<button class="at-btn"' + dis + ' onclick="_atAsk(' + o.ri + ',' + o.mi + ',\'p1\')">I\'m ' + esc(o.m.p1) + '</button>'
+        + '<button class="at-btn"' + dis + ' onclick="_atAsk(' + o.ri + ',' + o.mi + ',\'p2\')">I\'m ' + esc(o.m.p2) + '</button>'
+        + '<button class="at-btn mod"' + dis + ' onclick="_atAsk(' + o.ri + ',' + o.mi + ',\'mod\')">Recording as a mod</button>'
+        + '</div>' + (st ? '<div class="at-msg ' + st.cls + '">' + esc(st.msg) + '</div>' : '') + '</div>';
+    });
+    h += '<div class="at-done">' + done + ' of ' + all + ' matches played so far.</div>';
+    box.innerHTML = h;
+  }
+  function _atAsk(ri, mi, who) {
+    var v = _activeTourn, ref = _tournRef();
+    if (!v || !ref) return;
+    var k = ri + '_' + mi, req = ref.parent.child('requests').push();
+    _atReqs[k] = { busy: true, cls: 'wait', msg: 'Asking Omega…', id: req.key }; _atRender();
+    var timer = null;
+    var finish = function (ok, msg) {
+      if (!_atReqs[k] || _atReqs[k].id !== req.key) return;
+      clearTimeout(timer);
+      _atReqs[k] = { busy: false, cls: ok ? 'ok' : 'err', msg: msg }; _atRender();
+      try { req.child('reply').off(); } catch (e) {}
+    };
+    timer = setTimeout(function () { finish(false, 'Omega didn\'t answer. It may be offline right now; ask a mod in Discord.'); }, 25000);
+    req.set({ tid: v.id, ri: ri, mi: mi, who: who, ts: Date.now() }).then(function () {
+      req.child('reply').on('value', function (s) { var r = s.val(); if (r) finish(!!r.ok, r.msg || (r.ok ? 'Sent.' : 'Not sent.')); });
+    }, function () { finish(false, 'Could not reach the tournament server. Check the connection and try again.'); });
+  }
+
+  /* Results recorded from duel rooms, merged into the bracket this device is running. */
+  function _tournMergeRemote(v) {
+    if (!v || !matchCtx || !matchCtx.rounds || matchCtx.tid !== v.id || matchCtx.champion) return false;
+    var n = _tournNormalize(v), changed = false, curHit = false;
+    for (var ri = 0; ri < n.rounds.length; ri++) {
+      for (var mi = 0; mi < n.rounds[ri].length; mi++) {
+        var rm = n.rounds[ri][mi], lm = matchCtx.rounds[ri] && matchCtx.rounds[ri][mi];
+        if (!lm || lm.winner || !rm.winner || !rm.p1 || !rm.p2 || lm.p1 !== rm.p1 || lm.p2 !== rm.p2) continue;
+        lm.scores = { p1: rm.scores.p1, p2: rm.scores.p2 };
+        propagateWinner(matchCtx.rounds, ri, mi, rm.winner);
+        if (ri === matchCtx.rounds.length - 1) matchCtx.champion = rm.winner;
+        if (matchCtx.currentRound === ri && matchCtx.currentMatch === mi) curHit = true;
+        changed = true;
+      }
+    }
+    if (!changed) return false;
+    if (curHit) {
+      matchCtx.currentRound = null; matchCtx.currentMatch = null;
+      if (!dueling) setTimeout(function () { try { loadNextTournamentMatch(); } catch (e) {} }, 300);
+      showToast('🏟️ The match on this device was just recorded from a duel room. ' + (dueling ? 'Reset this board, then pick the next match in the bracket.' : 'Loading the next match.'), 'info', 8000);
+    } else {
+      showToast('🏟️ A duel room result came in. The bracket is updated.', 'info', 5000);
+    }
+    _tournSessionSave(); renderBracket(); updateMatchBanner();
+    return true;
+  }
+
+  var _TROOM_KEY = 'ygo_troom', _TROOM_OUT = 'ygo_troom_report';
+  function _troomParse() {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('troom'); } catch (e) {}
+    if (!q) return null;
+    var p = String(q).split('.');
+    if (p.length !== 4 || !/^[A-Za-z0-9_-]{2,40}$/.test(p[0]) || !/^\d+$/.test(p[1]) || !/^\d+$/.test(p[2]) || !/^[0-9a-f]{8,64}$/.test(p[3])) return null;
+    return { tid: p[0], ri: Number(p[1]), mi: Number(p[2]), token: p[3] };
+  }
+  function _troomKeyOf(r) { return (r.tid + '_' + r.ri + '_' + r.mi).replace(/[.#$\/\[\]]/g, '-'); }
+  function _troomStart() {
+    var r = _troomParse();
+    try { if (location.search.indexOf('troom=') >= 0) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    _troomResend();
+    if (!r) return;
+    var ref = _tournRef();
+    if (!ref) { showToast('⚠️ Could not reach the tournament server, so the duel room can\'t open. Check the connection and open the link again.', 'info', 8000); return; }
+    ref.once('value').then(function (s) {
+      var v = s.val();
+      if (!v || v.id !== r.tid || !_atIsLive(v)) { showToast('That duel room is for a tournament that is no longer running.', 'info', 7000); return; }
+      var n = _tournNormalize(v), m = n.rounds[r.ri] && n.rounds[r.ri][r.mi];
+      if (!m || !m.p1 || !m.p2) { showToast('That match isn\'t ready yet: both duelists have to be known.', 'info', 6000); return; }
+      if (m.winner) { showToast('That match is already recorded: ' + m.winner + ' won.', 'info', 7000); return; }
+      if ((gameMode !== 'standard' || matchCtx || dueling) && !confirm('Open the duel room for ' + m.p1 + ' vs ' + m.p2 + '? This replaces the game on this device.')) return;
+      _troomOpen(r, v, n, m);
+    }, function () { showToast('⚠️ Could not reach the tournament server. Open the link again when you\'re online.', 'info', 7000); });
+  }
+  function _troomOpen(r, v, n, m) {
+    r.tname = v.name || 'Tournament'; r.round = tournRoundLabel(r.ri, n.rounds.length); r.bo3 = !!v.bo3; r.p1 = m.p1; r.p2 = m.p2;
+    var prev = null;
+    try { prev = JSON.parse(localStorage.getItem(_TROOM_KEY) || 'null'); } catch (e) {}
+    var same = prev && prev.r && prev.r.tid === r.tid && prev.r.ri === r.ri && prev.r.mi === r.mi;
+    gameMode = 'bestof';
+    matchCtx = { winsNeeded: r.bo3 ? 2 : 1, format: r.bo3 ? '3' : '1', names: [m.p1, m.p2],
+                 scores: same && prev.scores ? prev.scores.slice(0, 2) : [0, 0], duelNum: same && prev.duelNum ? prev.duelNum : 1, troom: r };
+    _duelBtnVisible = false;
+    initPlayers(2); players[0].name = m.p1; players[1].name = m.p2; currentPhase = 1;
+    _troomSave();
+    render(); updateMatchBanner();
+    showToast('🏟️ Duel room: ' + r.tname + ' · ' + r.round + ' · ' + m.p1 + ' vs ' + m.p2 + (r.bo3 ? ' (best of 3)' : '') + '. When the match ends the result goes to Omega.', 'info', 9000);
+  }
+  function _troomSave() {
+    try { if (matchCtx && matchCtx.troom) localStorage.setItem(_TROOM_KEY, JSON.stringify({ r: matchCtx.troom, scores: matchCtx.scores, duelNum: matchCtx.duelNum, ts: Date.now() })); } catch (e) {}
+  }
+  function _troomReport(winnerName) {
+    var r = matchCtx.troom, s = matchCtx.scores;
+    var rep = { tid: r.tid, ri: r.ri, mi: r.mi, token: r.token, winner: winnerName, scores: { p1: s[0], p2: s[1] }, ts: Date.now() };
+    try { localStorage.setItem(_TROOM_OUT, JSON.stringify(rep)); } catch (e) {}
+    _troomSend(rep, true);
+  }
+  function _troomSend(rep, loud) {
+    var sub = document.getElementById('summarySubtitle'), base = loud && sub ? sub.textContent : '';
+    var say = function (t) { if (loud && sub) sub.textContent = (base ? base + '  ·  ' : '') + t; };
+    var ref = _tournRef();
+    if (!ref) { say('⚠️ Offline: the result is saved on this device and is sent the next time the tracker opens online.'); return; }
+    var node = ref.parent.child('reports').child(_troomKeyOf(rep));
+    say('Sending the result to Omega…');
+    node.set(rep).then(function () {
+      var to = setTimeout(function () { say('Result sent. Omega hasn\'t confirmed yet (it may be offline); it picks it up when it\'s back.'); }, 20000);
+      node.on('value', function (snap) {
+        var v = snap.val();
+        if (!v || !v.status) return;
+        clearTimeout(to); node.off();
+        try { localStorage.removeItem(_TROOM_OUT); localStorage.removeItem(_TROOM_KEY); } catch (e) {}
+        var icon = v.status === 'rejected' ? '⚠️ ' : '✅ ';
+        say(icon + (v.msg || v.status));
+        showToast(icon + (v.msg || v.status), 'info', 9000);
+      });
+    }, function () { say('⚠️ Could not send the result. It is saved on this device and is sent the next time the tracker opens online.'); });
+  }
+  function _troomResend() {
+    var rep = null;
+    try { rep = JSON.parse(localStorage.getItem(_TROOM_OUT) || 'null'); } catch (e) {}
+    if (rep && Date.now() - rep.ts < 24 * 3600 * 1000) _troomSend(rep, false);
+    else if (rep) { try { localStorage.removeItem(_TROOM_OUT); } catch (e) {} }
+  }
+  window.addEventListener('load', function () { setTimeout(_troomStart, 900); });
+
+  /* ━━ CARD DATA FROM OMEGA (card-data.json, v70) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Omega publishes next to leaderboard.json: the TCG ban list with the date each card got its status (and the
+     upcoming list), similar-card suggestions for restricted cards, and tournament pairings by archetype. Shown in the
+     card detail and as upcoming-change warnings in the Forge. */
+  var _cardData = null, _cardDataLoading = null;
+  function _cardDataLoad() {
+    if (_cardData) return Promise.resolve(_cardData);
+    if (_cardDataLoading) return _cardDataLoading;
+    _cardDataLoading = fetch('card-data.json?v=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { _cardData = d && d.banlist ? d : null; return _cardData; }, function () { return null; })
+      .then(function (d) { _cardDataLoading = null; return d; });
+    return _cardDataLoading;
+  }
+  window.addEventListener('load', function () { setTimeout(_cardDataLoad, 4000); });
+  function _cdDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+    if (!m) return s || '';
+    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1] + ' ' + Number(m[3]) + ', ' + m[1];
+  }
+  function _cdRenderExtra(card) {
+    var a = document.getElementById('cdetailBanInfo'), b = document.getElementById('cdetailExtra');
+    if (a) a.innerHTML = '';
+    if (b) b.innerHTML = '';
+    if (!card) return;
+    if (!_cardData) {
+      _cardDataLoad().then(function (d) { if (d && _currentDetailCard && _currentDetailCard.name === card.name) _cdRenderExtra(card); });
+      return;
+    }
+    var d = _cardData, esc = _escHtml, bl = d.banlist || {}, e = bl.cards && bl.cards[card.name], lines = [];
+    if (e && e.s !== 'Unlimited') lines.push(esc(e.s) + (e.since ? (e.exact ? ' since ' : ' since at least ') + _cdDate(e.since) : '') + (e.was ? ' (' + esc(e.was) + ')' : ''));
+    if (e && e.next) lines.push('<b style="color:#ffcc66">' + (e.next.s === 'Unlimited' ? 'Comes off the list' : 'Becomes ' + esc(e.next.s)) + ' on ' + _cdDate(e.next.on) + '</b>');
+    if (lines.length && a) a.innerHTML = '<div class="cd-baninfo">' + lines.join(' &middot; ') + ' &middot; <a href="' + esc(bl.url || 'https://www.yugioh-card.com/en/limited/') + '" target="_blank" rel="noopener">TCG list of ' + _cdDate(bl.current) + '</a></div>';
+    var html = '', sim = d.similar && d.similar[card.name];
+    if (sim && sim.length) {
+      html += '<div class="cd-x-title">Similar cards</div>' + sim.map(function (x) {
+        return '<button class="cd-chip" data-n="' + esc(x.name) + '" onclick="_cdOpenByName(this.getAttribute(\'data-n\'))">' + esc(x.name) + ' <span>' + esc(x.s) + (x.why ? ' &middot; ' + esc(x.why) : '') + '</span></button>';
+      }).join('');
+    }
+    var t = d.tournaments, arch = card.archetype && t && t.archetypes && t.archetypes[card.archetype];
+    if (arch) {
+      html += '<div class="cd-x-title">' + esc(card.archetype) + ' in recent tournaments</div>'
+        + '<div class="cd-x-line">In ' + arch.using + ' of ' + t.decks + ' saved top decks'
+        + (arch.with && arch.with.length ? ', often with ' + arch.with.slice(0, 4).map(function (w) { return esc(w[0]) + ' (' + w[1] + ')'; }).join(', ') : '') + '.</div>'
+        + (arch.e && arch.e.length ? '<div class="cd-x-line" style="color:var(--dim);margin-top:4px;">' + arch.e.slice(0, 3).map(function (x) { return esc(x[0]) + ' — ' + esc(x[1]) + ' (' + esc(x[2]) + ')'; }).join('<br>') + '</div>' : '');
+    }
+    if (b) b.innerHTML = html;
+  }
+  function _cdOpenByName(n) {
+    var c = (typeof _cardDb !== 'undefined' && _cardDb || []).find(function (x) { return x.name === n; });
+    if (c) openCardDetail(c);
+  }
+
+  /* ━━ BOTTOM BAR DOCKING (v70): the DUEL button and the ✦ menu live in the bottom bar instead of over the board ━━ */
+  function _duelBtnToBar() {
+    var btn = document.getElementById('duelStartBtn'), bar = document.querySelector('.turn-controls');
+    if (btn && bar && btn.parentNode !== bar) bar.insertBefore(btn, bar.firstChild);
+  }
+  function _fabDock() {
+    var bar = document.querySelector('.turn-controls'), fab = document.getElementById('radialFab');
+    if (!bar || !fab) return;
+    var on = bar.offsetHeight > 0 && getComputedStyle(bar).display !== 'none';
+    document.body.classList.toggle('fab-docked', on);
+    if (!on || fab.classList.contains('open')) return;
+    var fw = fab.offsetWidth || 52, btn = bar.querySelector('.btn'), r = (btn || bar).getBoundingClientRect();
+    var cy = r.top + r.height / 2;
+    var root = document.documentElement.style;
+    root.setProperty('--fab-w', fw + 'px');
+    root.setProperty('--fab-b', Math.max(6, Math.round(window.innerHeight - cy - fw / 2)) + 'px');
+  }
+  (function () {
+    var go = function () { try { _duelBtnToBar(); _fabDock(); } catch (e) {} };
+    window.addEventListener('load', function () { go(); setTimeout(go, 600); });
+    window.addEventListener('resize', go);
+    window.addEventListener('orientationchange', function () { setTimeout(go, 300); });
+    setInterval(_fabDock, 2000);
+    go();
+  })();
 
   // ── Tournament ──────────────────────────────
   function renderTournamentSlots() {
@@ -10428,7 +10745,7 @@
     if (!banner) return;
     if (gameMode === 'bestof' && matchCtx) {
       banner.classList.add('visible');
-      label.textContent = 'Best of ' + matchCtx.format;
+      label.textContent = matchCtx.troom ? '\u{1F3DF}\uFE0F ' + matchCtx.troom.round + (matchCtx.troom.bo3 ? ' \u00b7 Bo3' : '') : 'Best of ' + matchCtx.format;
       bbtn.style.display = 'none';
       var s = matchCtx.scores;
       var needed = matchCtx.winsNeeded;
@@ -12270,6 +12587,7 @@
     if (card.scale   != null) stats.push('<div class="cdetail-stat">Scale <span>'   + card.scale   + '</span></div>');
     document.getElementById('cdetailStats').innerHTML = stats.join('');
     document.getElementById('cdetailDesc').textContent = card.desc || '';
+    try { _cdRenderExtra(card); } catch (e) {}
     document.getElementById('cardDetailOverlay').classList.add('open');
     var wrap = document.querySelector('#cardDetailOverlay .cdetail-wrap'); if (wrap) wrap.scrollTop = 0;
     if (wantAdv) toggleCardAdvanced(true);
@@ -15554,6 +15872,20 @@
       });
       body.appendChild(vCard);
     }
+    // (v70) Upcoming ban list changes for cards in this deck (from Omega's card-data.json)
+    if (_cardData && _cardData.banlist && _cardData.banlist.cards) {
+      var _up = [], _upSeen = {};
+      ['main', 'extra', 'side'].forEach(function (z) { (_deckList[z] || []).forEach(function (e) {
+        var b = _cardData.banlist.cards[e.name];
+        if (b && b.next && !_upSeen[e.name]) { _upSeen[e.name] = 1; _up.push({ name: e.name, n: b.next }); }
+      }); });
+      if (_up.length) {
+        var uCard = _forgeStatCard('⏳ UPCOMING BAN LIST');
+        uCard.classList.add('forge-warn-card');
+        _up.forEach(function (u) { uCard.innerHTML += '<div class="forge-warn-row"><span>' + _escHtml(u.name) + '</span><span>' + _escHtml(u.n.s) + ' from ' + _escHtml(_cdDate(u.n.on)) + '</span></div>'; });
+        body.appendChild(uCard);
+      }
+    } else if (!_cardData) { _cardDataLoad().then(function (d) { if (d) { try { var fo = document.getElementById('forgeOverlay'); if (fo && fo.classList.contains('open')) forgeRenderRight(); } catch (e) {} } }); }
 
     if (!mc && !ec) {
       body.innerHTML += '<div style="font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.15);text-align:center;padding:24px 0;">Add cards to see analytics</div>';
@@ -15973,7 +16305,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 69;
+  var APP_VERSION = 70;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17370,6 +17702,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="70"><span class="tut-ver">v70</span>🏟️ <strong>Active tournament button</strong> — find your match and get a duel room link from Omega; card details show ban list dates, similar cards and tournament pairings; Duel and menu buttons moved to the bottom bar</div>
           <div class="tut-new" data-since="69"><span class="tut-ver">v69</span>🏷️ <strong>Advanced view labels</strong> — Summon lines (Ritual, alternate Xyz/Link material, Normal Summon without Tributing) and material rules are no longer shown as chain-starting effects</div>
           <div class="tut-new" data-since="68"><span class="tut-ver">v68</span>⚡ <strong>Deck Forge on phones</strong> — Search / Deck / Analysis tabs, header buttons fit, nothing cut off the edge</div>
           <div class="tut-new" data-since="67"><span class="tut-ver">v67</span>🎛️ <strong>Menu on phones</strong> — the radial menu is centered and its buttons no longer overlap or touch the screen edges</div>
@@ -17428,7 +17761,7 @@
         <span class="tut-list">🔄 <strong>New Game</strong> · 🏆 <strong>Mode</strong> · 🧮 <strong>Calc</strong> · 📜 <strong>Log</strong><br>
           👥 <strong>Roster</strong> · 🃏 <strong>Cards</strong> · ⚒️ <strong>Forge</strong> · 🎤 <strong>Voice</strong><br>
           📖 <strong>Tutorial</strong> · 🤝 <strong>Join Us</strong> · 🖥️ <strong>View</strong> · 🏆 <strong>Ladder</strong></span><br><br>
-        <strong>View</strong> cycles the layout between PC, Touch and Auto.
+        The menu button and <strong>⚔️ Duel</strong> sit in the bottom bar. <strong>View</strong> cycles the layout between PC, Touch and Auto (Auto is the default: Touch on phones and tablets).
       </div>
     </div>
 
@@ -17497,7 +17830,8 @@
       <div class="tutorial-slide-title">GAME MODES</div>
       <div class="tutorial-slide-body">
         Best of X, single-elimination Tournaments (up to 16, Best of 1 or 3), Team Battles, and King of the Hill — all from the <strong>Mode</strong> menu.<br><br>
-        Supports 2–8 players on one board, with automatic brackets and match tracking. In a tournament you can <strong>edit matchups</strong>, mark a <strong>player left</strong> (Best of 3), and pick the bracket back up after a reload.
+        Supports 2–8 players on one board, with automatic brackets and match tracking. In a tournament you can <strong>edit matchups</strong>, mark a <strong>player left</strong> (Best of 3), and pick the bracket back up after a reload.<br><br>
+        <strong>🏟️ Active tournament</strong> (top bar, glows green while one runs): find your match, tap your name, and Omega DMs you a <strong>duel room link</strong>. Play the match on any phone with it and the result goes to the bracket. Not on Discord? Pick <strong>Recording as a mod</strong>.
       </div>
     </div>
 
