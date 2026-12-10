@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T00:12:16.137Z",
+  "updated": "2026-12-10T02:41:57.448Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -91,22 +91,22 @@
     },
     {
       "rank": 6,
-      "name": "Hydrakura",
-      "rating": 1498,
-      "points": 130,
-      "wins": 3,
-      "losses": 3,
+      "name": "BishopKngSlayer",
+      "rating": 1500,
+      "points": 230,
+      "wins": 21,
+      "losses": 26,
       "tier": "Bronze",
       "ranked": true,
       "linked": true
     },
     {
       "rank": 7,
-      "name": "BishopKngSlayer",
-      "rating": 1483,
-      "points": 220,
-      "wins": 20,
-      "losses": 26,
+      "name": "Hydrakura",
+      "rating": 1498,
+      "points": 130,
+      "wins": 3,
+      "losses": 3,
       "tier": "Bronze",
       "ranked": true,
       "linked": true
@@ -146,6 +146,17 @@
     },
     {
       "rank": null,
+      "name": "Tray",
+      "rating": 1492,
+      "points": 120,
+      "wins": 2,
+      "losses": 2,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
       "name": "Drew",
       "rating": 1481,
       "points": 110,
@@ -162,17 +173,6 @@
       "points": 110,
       "wins": 1,
       "losses": 2,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Tray",
-      "rating": 1509,
-      "points": 120,
-      "wins": 2,
-      "losses": 1,
       "tier": null,
       "ranked": false,
       "linked": false
@@ -335,6 +335,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "BishopKngSlayer defeated Tray. BishopKngSlayer +10 pts, rating ±17. BishopKngSlayer has earned from Tray 2/3 times this month.",
+      "at": "2026-12-10 02:35:56Z"
+    },
+    {
+      "kind": "rated",
       "summary": "Hydrakura defeated MacMetaslayerUDC. Hydrakura +10 pts, rating ±13. Hydrakura has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2026-12-09 09:44:10Z"
     },
@@ -377,11 +382,6 @@
       "kind": "wager_defend",
       "summary": "Deadmantokyo defended against BishopKngSlayer's 20-point wager. BishopKngSlayer −20 pts, Deadmantokyo +10 pts, rating ±11. 10 pts removed from circulation.",
       "at": "2026-12-07 01:45:52Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Deadmantokyo defeated MacMetaslayerUDC. Deadmantokyo +10 pts, rating ±13. Deadmantokyo has earned from MacMetaslayerUDC 2/3 times this month.",
-      "at": "2026-12-07 00:41:35Z"
     }
   ]
 }
