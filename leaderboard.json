@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T03:30:44.618Z",
+  "updated": "2026-12-11T03:37:39.536Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -69,17 +69,6 @@
     },
     {
       "rank": 4,
-      "name": "BishopKngSlayer",
-      "rating": 1521,
-      "points": 260,
-      "wins": 24,
-      "losses": 28,
-      "tier": "Silver",
-      "ranked": true,
-      "linked": true
-    },
-    {
-      "rank": 5,
       "name": "D_Brah",
       "rating": 1521,
       "points": 160,
@@ -88,6 +77,17 @@
       "tier": "Silver",
       "ranked": true,
       "linked": true
+    },
+    {
+      "rank": 5,
+      "name": "Tray",
+      "rating": 1509,
+      "points": 130,
+      "wins": 3,
+      "losses": 2,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": false
     },
     {
       "rank": 6,
@@ -102,6 +102,17 @@
     },
     {
       "rank": 7,
+      "name": "BishopKngSlayer",
+      "rating": 1504,
+      "points": 260,
+      "wins": 24,
+      "losses": 29,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 8,
       "name": "Hydrakura",
       "rating": 1498,
       "points": 130,
@@ -112,7 +123,7 @@
       "linked": true
     },
     {
-      "rank": 8,
+      "rank": 9,
       "name": "Quann",
       "rating": 1481,
       "points": 130,
@@ -123,7 +134,7 @@
       "linked": false
     },
     {
-      "rank": 9,
+      "rank": 10,
       "name": "MacMetaslayerUDC",
       "rating": 1400,
       "points": 250,
@@ -143,17 +154,6 @@
       "tier": null,
       "ranked": false,
       "linked": true
-    },
-    {
-      "rank": null,
-      "name": "Tray",
-      "rating": 1492,
-      "points": 120,
-      "wins": 2,
-      "losses": 2,
-      "tier": null,
-      "ranked": false,
-      "linked": false
     },
     {
       "rank": null,
@@ -345,6 +345,11 @@
   ],
   "recent": [
     {
+      "kind": "rated",
+      "summary": "Tray defeated BishopKngSlayer. Tray +10 pts, rating ±17. Tray has earned from BishopKngSlayer 3/3 times this month.",
+      "at": "2026-12-11 03:31:38Z"
+    },
+    {
       "kind": "undo",
       "summary": "Duel #112 (BrakerGaming beat BishopKngSlayer) was undone by a mod. Rating ±11, BrakerGaming −10 pts.",
       "at": "2026-12-11 03:30:16Z"
@@ -388,11 +393,6 @@
       "kind": "rated",
       "summary": "BishopKngSlayer defeated Tray. BishopKngSlayer +10 pts, rating ±17. BishopKngSlayer has earned from Tray 2/3 times this month.",
       "at": "2026-12-10 02:35:56Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Hydrakura defeated MacMetaslayerUDC. Hydrakura +10 pts, rating ±13. Hydrakura has earned from MacMetaslayerUDC 1/3 times this month.",
-      "at": "2026-12-09 09:44:10Z"
     }
   ]
 }
