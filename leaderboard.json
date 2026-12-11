@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T02:41:57.448Z",
+  "updated": "2026-12-11T03:13:08.464Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -330,6 +330,17 @@
       "tier": null,
       "ranked": false,
       "linked": true
+    },
+    {
+      "rank": null,
+      "name": "Roxas",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
     }
   ],
   "recent": [
