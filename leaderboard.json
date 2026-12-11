@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T05:32:35.013Z",
+  "updated": "2026-12-11T06:37:59.785Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -80,6 +80,17 @@
     },
     {
       "rank": 5,
+      "name": "Quann",
+      "rating": 1514,
+      "points": 150,
+      "wins": 5,
+      "losses": 3,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": false
+    },
+    {
+      "rank": 6,
       "name": "Tray",
       "rating": 1509,
       "points": 130,
@@ -90,7 +101,7 @@
       "linked": false
     },
     {
-      "rank": 6,
+      "rank": 7,
       "name": "MikeEst95",
       "rating": 1506,
       "points": 130,
@@ -99,17 +110,6 @@
       "tier": "Silver",
       "ranked": true,
       "linked": true
-    },
-    {
-      "rank": 7,
-      "name": "Quann",
-      "rating": 1498,
-      "points": 140,
-      "wins": 4,
-      "losses": 3,
-      "tier": "Bronze",
-      "ranked": true,
-      "linked": false
     },
     {
       "rank": 8,
@@ -125,11 +125,11 @@
     {
       "rank": 9,
       "name": "BishopKngSlayer",
-      "rating": 1487,
+      "rating": 1443,
       "points": 260,
       "wins": 24,
-      "losses": 30,
-      "tier": "Bronze",
+      "losses": 33,
+      "tier": "Rookie",
       "ranked": true,
       "linked": true
     },
@@ -195,6 +195,17 @@
       "points": 110,
       "wins": 1,
       "losses": 1,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
+      "name": "Fang King",
+      "rating": 1528,
+      "points": 120,
+      "wins": 2,
+      "losses": 0,
       "tier": null,
       "ranked": false,
       "linked": false
@@ -341,20 +352,24 @@
       "tier": null,
       "ranked": false,
       "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Fang King",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
     }
   ],
   "recent": [
+    {
+      "kind": "rated",
+      "summary": "Fang King defeated BishopKngSlayer. Fang King +10 pts, rating ±13. Fang King has earned from BishopKngSlayer 2/3 times this month.",
+      "at": "2026-12-11 06:32:04Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "Fang King defeated BishopKngSlayer. Fang King +10 pts, rating ±15. Fang King has earned from BishopKngSlayer 1/3 times this month.",
+      "at": "2026-12-11 06:32:01Z"
+    },
+    {
+      "kind": "rated",
+      "summary": "Quann defeated BishopKngSlayer. Quann +10 pts, rating ±15. Quann has earned from BishopKngSlayer 2/3 times this month.",
+      "at": "2026-12-11 06:31:59Z"
+    },
     {
       "kind": "rated",
       "summary": "Quann defeated BishopKngSlayer. Quann +10 pts, rating ±17. Quann has earned from BishopKngSlayer 1/3 times this month.",
@@ -389,21 +404,6 @@
       "kind": "rated",
       "summary": "BrakerGaming defeated BishopKngSlayer. BrakerGaming +10 pts, rating ±13. BrakerGaming has earned from BishopKngSlayer 1/3 times this month.",
       "at": "2026-12-11 03:26:31Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BishopKngSlayer defeated MikeEst95. BishopKngSlayer +10 pts, rating ±16. BishopKngSlayer has earned from MikeEst95 1/3 times this month.",
-      "at": "2026-12-11 03:26:20Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +10 pts, rating ±13. wolfmaster has earned from MacMetaslayerUDC 1/3 times this month.",
-      "at": "2026-12-11 03:25:41Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BishopKngSlayer defeated Roxas. BishopKngSlayer +10 pts, rating ±15. BishopKngSlayer has earned from Roxas 2/3 times this month.",
-      "at": "2026-12-11 03:24:46Z"
     }
   ]
 }
