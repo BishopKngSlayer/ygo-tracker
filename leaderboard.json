@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T05:30:56.741Z",
+  "updated": "2026-12-15T20:11:26.230Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -80,6 +80,17 @@
     },
     {
       "rank": 5,
+      "name": "MikeEst95",
+      "rating": 1517,
+      "points": 130,
+      "wins": 5,
+      "losses": 2,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 6,
       "name": "Quann",
       "rating": 1514,
       "points": 150,
@@ -90,7 +101,7 @@
       "linked": false
     },
     {
-      "rank": 6,
+      "rank": 7,
       "name": "Hydrakura",
       "rating": 1511,
       "points": 140,
@@ -101,7 +112,7 @@
       "linked": true
     },
     {
-      "rank": 7,
+      "rank": 8,
       "name": "Tray",
       "rating": 1509,
       "points": 130,
@@ -110,17 +121,6 @@
       "tier": "Silver",
       "ranked": true,
       "linked": false
-    },
-    {
-      "rank": 8,
-      "name": "MikeEst95",
-      "rating": 1506,
-      "points": 130,
-      "wins": 4,
-      "losses": 2,
-      "tier": "Silver",
-      "ranked": true,
-      "linked": true
     },
     {
       "rank": 9,
@@ -136,10 +136,10 @@
     {
       "rank": 10,
       "name": "MacMetaslayerUDC",
-      "rating": 1407,
+      "rating": 1396,
       "points": 260,
       "wins": 23,
-      "losses": 36,
+      "losses": 37,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -357,6 +357,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "MikeEst95 defeated MacMetaslayerUDC. MikeEst95 +0 pts (monthly cap), rating ±12. MikeEst95 has earned from MacMetaslayerUDC 3/3 times this month.",
+      "at": "2026-12-15 20:05:25Z"
+    },
+    {
+      "kind": "rated",
       "summary": "Hydrakura defeated MacMetaslayerUDC. Hydrakura +10 pts, rating ±12. Hydrakura has earned from MacMetaslayerUDC 2/3 times this month.",
       "at": "2026-12-11 10:27:11Z"
     },
@@ -399,11 +404,6 @@
       "kind": "rated",
       "summary": "BrakerGaming defeated BishopKngSlayer. BrakerGaming +10 pts, rating ±11. BrakerGaming has earned from BishopKngSlayer 3/3 times this month.",
       "at": "2026-12-11 03:29:39Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BrakerGaming defeated BishopKngSlayer. BrakerGaming +10 pts, rating ±12. BrakerGaming has earned from BishopKngSlayer 2/3 times this month.",
-      "at": "2026-12-11 03:27:26Z"
     }
   ]
 }
