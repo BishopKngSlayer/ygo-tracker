@@ -4696,10 +4696,10 @@
     <h2>Damage All Players</h2>
     <p style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);letter-spacing:2px;margin:0 0 4px;text-align:center;">APPLIES TO ALL LIVING PLAYERS</p>
     <div class="all-dmg-presets">
+      <button class="preset-btn" onclick="applyAllDmg(50)">&#x2212;50</button>
       <button class="preset-btn" onclick="applyAllDmg(100)">&#x2212;100</button>
       <button class="preset-btn" onclick="applyAllDmg(500)">&#x2212;500</button>
       <button class="preset-btn" onclick="applyAllDmg(1000)">&#x2212;1000</button>
-      <button class="preset-btn" onclick="applyAllDmg(2000)">&#x2212;2000</button>
     </div>
     <div class="all-dmg-custom">
       <input type="number" class="panel-input" id="allDmgInput" placeholder="Custom amount" min="0" style="flex:1;font-size:13px;">
@@ -5758,7 +5758,7 @@
   let dmgTypeState = {}; // key: "i" -> 'battle'|'effect', default 'effect'
   let lpHistory    = {}; // key: i -> [{lp, teamLP}] for undo
 
-  const PRESETS = [100, 500, 1000, 2000];
+  const PRESETS = [50, 100, 500, 1000];   // damage quick buttons (v72)
 
   let players     = [];
   let activeTurn  = 0;
@@ -5993,7 +5993,7 @@
             </div>
             <div class="preset-row">
               <button class="preset-btn half-btn" onclick="applyHalfLP(${i})" title="Deal half current LP">½</button>
-              ${[500,1000,2000,3000].map(v=>`<button class="preset-btn" onclick="applyPreset(${i},-${v})">${v}</button>`).join('')}
+              ${[50,100,500,1000].map(v=>`<button class="preset-btn" onclick="applyPreset(${i},-${v})">${v}</button>`).join('')}
               <button class="preset-btn hit-all-btn" onclick="applyAllPreset(${i})" title="Deal to all active players">All</button>
             </div>
             <select class="source-select" id="src-${i}">
@@ -16326,7 +16326,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 71;
+  var APP_VERSION = 72;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17723,6 +17723,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="72"><span class="tut-ver">v72</span>➖ <strong>Damage buttons</strong> — quick damage is now 50 / 100 / 500 / 1000 (Effect and Battle, and Damage All)</div>
           <div class="tut-new" data-since="70"><span class="tut-ver">v70</span>🏟️ <strong>Active tournament button</strong> — find your match and get a duel room link from Omega; card details show ban list dates, similar cards and tournament pairings; Duel and menu buttons moved to the bottom bar</div>
           <div class="tut-new" data-since="69"><span class="tut-ver">v69</span>🏷️ <strong>Advanced view labels</strong> — Summon lines (Ritual, alternate Xyz/Link material, Normal Summon without Tributing) and material rules are no longer shown as chain-starting effects</div>
           <div class="tut-new" data-since="68"><span class="tut-ver">v68</span>⚡ <strong>Deck Forge on phones</strong> — Search / Deck / Analysis tabs, header buttons fit, nothing cut off the edge</div>
