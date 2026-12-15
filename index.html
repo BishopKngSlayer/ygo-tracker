@@ -2398,6 +2398,14 @@
   }
   .battle-half-btn:hover { background:rgba(255,180,0,0.2); border-color:rgba(255,200,0,0.6); }
   .battle-extra-row { margin-top:6px; gap:6px; flex-wrap:wrap; }
+  /* (v73) quick battle damage: 50 / 100 / 500 / 1000 to the selected player (honours ×2, Undo battle undoes it) */
+  .battle-quick-row { margin-top:6px; gap:6px; align-items:center; }
+  .battle-quick-label { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--dim); text-transform:uppercase; flex-shrink:0; }
+  .battle-quick-btn { flex:1 1 0; min-width:0; min-height:30px; padding:4px 2px; border-radius:3px; cursor:pointer; font-family:'Cinzel',serif; font-size:12px;
+    background:rgba(204,34,0,0.08); border:1px solid rgba(204,34,0,0.35); color:#ff9999; transition:background .15s, transform .1s; }
+  .battle-quick-btn:hover { background:rgba(204,34,0,0.2); }
+  .battle-quick-btn:active { transform:scale(0.95); }
+  body.touch-ui .battle-quick-btn { min-height:44px; font-size:14px; }
   .battle-double-btn {
     font-family:'Cinzel Decorative',serif; font-size:11px; font-weight:900; min-height:26px;
     padding:4px 9px; border-radius:3px; cursor:pointer; flex-shrink:0;
@@ -5964,6 +5972,10 @@
             <button class="battle-apply-btn" onclick="directAttack(${i})" style="background:rgba(255,140,0,0.1);border-color:rgba(255,140,0,0.4);color:#ffaa44;">Direct</button>
             <button class="battle-apply-btn" onclick="applyHalfBattle(${i})" style="background:rgba(255,180,40,0.08);border-color:rgba(255,180,40,0.35);color:#ffcc88;font-size:15px;" title="Apply half the battle damage">½</button>
           </div>
+          <div class="battle-panel-row battle-quick-row">
+            <span class="battle-quick-label">Hit</span>
+            ${[50,100,500,1000].map(v=>`<button class="battle-quick-btn" onclick="battleQuickHit(${i},${v})" title="Deal ${v} battle damage to the selected player">${v}</button>`).join('')}
+          </div>
           <div class="battle-panel-row battle-extra-row">
             <button class="battle-double-btn${_battleDouble[i]?' active':''}" id="bdbl-${i}" onclick="toggleBattleDouble(${i})" title="Double the damage of the next attack (Limiter Removal, Megamorph…)" aria-pressed="${_battleDouble[i]?'true':'false'}">×2 Double</button>
             <button class="battle-apply-btn battle-undo-btn" id="bundo-${i}" onclick="undoBattle(${i})" title="Undo the last battle damage">↩ Undo battle</button>
@@ -7430,6 +7442,16 @@
   }
 
   // ── Direct attack: full ATK as damage, no DEF needed ────────
+  /* Quick battle damage from the Battle panel (v73): deals a fixed amount to the selected target as battle damage */
+  function battleQuickHit(i, amt) {
+    var sel = document.getElementById('btgt-' + i);
+    var target = sel ? parseInt(sel.value) : NaN;
+    if (isNaN(target)) return;
+    _lastBattleTarget[i] = target;
+    adjustLP(target, -(_battleDouble[i] ? amt * 2 : amt), 'battle', i);
+    _battleDoubleReset(i);
+  }
+
   function directAttack(i) {
     var atkInp = document.getElementById('batk-' + i);
     var atk = parseInt(atkInp ? atkInp.value : '');
@@ -16326,7 +16348,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 72;
+  var APP_VERSION = 73;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17723,6 +17745,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="73"><span class="tut-ver">v73</span>⚔️ <strong>Battle quick hits</strong> — 50 / 100 / 500 / 1000 buttons in the Battle panel (work with ×2 and Undo battle)</div>
           <div class="tut-new" data-since="72"><span class="tut-ver">v72</span>➖ <strong>Damage buttons</strong> — quick damage is now 50 / 100 / 500 / 1000 (Effect and Battle, and Damage All)</div>
           <div class="tut-new" data-since="70"><span class="tut-ver">v70</span>🏟️ <strong>Active tournament button</strong> — find your match and get a duel room link from Omega; card details show ban list dates, similar cards and tournament pairings; Duel and menu buttons moved to the bottom bar</div>
           <div class="tut-new" data-since="69"><span class="tut-ver">v69</span>🏷️ <strong>Advanced view labels</strong> — Summon lines (Ritual, alternate Xyz/Link material, Normal Summon without Tributing) and material rules are no longer shown as chain-starting effects</div>
