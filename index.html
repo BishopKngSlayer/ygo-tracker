@@ -3106,6 +3106,26 @@
   .sim-insp { display:flex; gap:12px; align-items:flex-start; }
   .sim-big { width:128px; flex:none; }
   .sim-big .sim-fan { transform:none; }
+  /* (v74) turn + phase bar and "playable now" highlights */
+  .sim-phase { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; }
+  .sim-turn { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); margin-right:4px; }
+  .sim-ph { font-family:'Cinzel',serif; font-size:11px; padding:6px 10px; min-height:34px; border-radius:7px; cursor:pointer; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.14); color:var(--dim); }
+  .sim-ph.on { color:#fff; border-color:#66aaff; background:rgba(102,170,255,.18); box-shadow:0 0 10px rgba(102,170,255,.35); }
+  .sim-ph.nxt { color:var(--gold); border-color:rgba(201,162,39,.45); background:rgba(201,162,39,.1); }
+  .sim-ns { margin-left:auto; font-size:11px; padding:6px 10px; min-height:34px; border-radius:7px; cursor:pointer; background:rgba(102,221,136,.08); border:1px solid rgba(102,221,136,.4); color:#88ffbb; }
+  .sim-ns.used { background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.12); color:var(--dim); }
+  .sim-legend { font-size:11px; color:var(--dim); margin-bottom:8px; line-height:1.45; }
+  body.touch-ui .sim-ph, body.touch-ui .sim-ns { min-height:44px; }
+  .sim-card.play .sim-fan::after { content:''; position:absolute; inset:-3px; border-radius:8px; pointer-events:none; z-index:5; box-shadow:0 0 0 2px #66dd88, 0 0 14px 3px rgba(102,221,136,.65); animation:simPlay 1.6s ease-in-out infinite; }
+  @keyframes simPlay { 50% { box-shadow:0 0 0 2px #66dd88, 0 0 6px 1px rgba(102,221,136,.3); } }
+  .sim-playb { position:absolute; top:-7px; right:-5px; z-index:9; font-size:11px; background:rgba(8,28,16,.94); border:1px solid #66dd88; border-radius:9px; padding:1px 5px; line-height:1.4; pointer-events:none; white-space:nowrap; }
+  .sim-use { display:flex; flex-direction:column; gap:6px; margin:6px 0 4px; }
+  .sim-use-b { text-align:left; font-size:12px; line-height:1.35; padding:8px 10px; border-radius:7px; cursor:pointer; background:rgba(102,221,136,.07); border:1px solid rgba(102,221,136,.4); color:var(--text); min-height:40px; }
+  .sim-use-b b { color:#88ffbb; font-weight:600; }
+  .sim-use-b:disabled { opacity:.45; cursor:default; }
+  .sim-use-b.trig { background:rgba(255,204,102,.06); border-color:rgba(255,204,102,.35); }
+  .sim-use-b.trig b { color:#ffcc66; }
+  @media (prefers-reduced-motion: reduce) { .sim-card.play .sim-fan::after { animation:none; } }
   .sim-insp-t { min-width:0; }
   .sim-note { font-size:11px; line-height:1.4; color:var(--dim); }
   .sim-sel-name { font-family:'Cinzel',serif; font-size:14px; color:var(--text); margin-bottom:3px; }
@@ -15102,6 +15122,7 @@
     _sim.deck = _dsimShuffle(flat); _sim.extra = ex;
     _sim.hand = []; _sim.field = []; _sim.gy = []; _sim.ban = [];
     _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
+    _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false;   // (v74) the opening hand starts in Main Phase 1 of turn 1
   }
   function simOpen() {
     if (!_deckList.main.length) { showToast('⚠️ Add cards to the Main Deck first', 'warning', 2500); return; }
@@ -15164,20 +15185,22 @@
     return null;
   }
   function _simSnap() {
-    _sim.undo.push(JSON.stringify({ deck: _sim.deck, hand: _sim.hand, field: _sim.field, gy: _sim.gy, ban: _sim.ban, extra: _sim.extra, n: _sim.log.length }));
+    _sim.undo.push(JSON.stringify({ deck: _sim.deck, hand: _sim.hand, field: _sim.field, gy: _sim.gy, ban: _sim.ban, extra: _sim.extra, n: _sim.log.length,
+                                    tp: { turn: _sim.turn, phase: _sim.phase, used: _sim.used, ns: _sim.ns } }));
     if (_sim.undo.length > 80) _sim.undo.shift();
   }
   function simUndo() {
     if (!_sim.undo.length) return;
     var s = JSON.parse(_sim.undo.pop());
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra'].forEach(function(z) { _sim[z] = s[z]; });
+    if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
   }
   function _simGhost(u) {
     var el = document.querySelector('#forgeSimOverlay .sim-card[data-u="' + u + '"]');
     if (el && !_simReduced()) _simToPile(el, 0, 420);
   }
-  function simMove(u, to, why, keepSel) {
+  function simMove(u, to, why, keepSel, noSnap) {
     var f = _simFind(u); if (!f) return;
     var c = f.c;
     if (c.x && to === 'hand') { showToast('Extra Deck monsters can’t be added to the hand', 'warning', 2000); return; }
@@ -15185,7 +15208,9 @@
     if (!c.x && to === 'extra') { showToast('Only Extra Deck monsters go back to the Extra Deck', 'warning', 2000); return; }
     var dest = (to === 'deck-top' || to === 'deck-bot') ? 'deck' : to;
     if (f.z === dest && dest !== 'deck') return;
-    _simSnap();
+    if (!noSnap) _simSnap();
+    if (dest === 'field' && f.z !== 'field') { c.setT = _sim.turn; c.fu = false; }   // S/T placed on the field = Set this turn
+    if (dest !== 'field') { delete c.setT; delete c.fu; }
     if (dest === 'deck') _simGhost(u);
     _sim[f.z].splice(f.i, 1);
     if (to === 'deck-top') _sim.deck.unshift(c); else _sim[dest].push(c);
@@ -15197,6 +15222,133 @@
     _simRender();
   }
 
+  /* ── (v74) Turn, phases and "playable now" ────────────────────────────────────────────────────────────────────
+     Each card's effects come from the Advanced view (_advParse): kind (Ignition / Quick / Trigger / Spell or Trap
+     activation / Built-in summon), the zone it works from and its once-per-turn wording. A card glows when, in the
+     current phase, it has an effect it can start from where it sits (or a Normal Summon from the hand). Costs,
+     conditions and targets are NOT checked: this is a guide read from the card text, the player decides what is legal.
+     "Use" marks the effect used for its once-per-turn limit and moves the card when the activation itself does that
+     (a Normal Spell goes to the GY, "discard this card" goes to the GY, a built-in summon goes to the field…). */
+  var _SIM_PH = ['Draw', 'Standby', 'Main 1', 'Battle', 'Main 2', 'End'];
+  var _simAdvCache = {};
+  function _simTP() { if (_sim.turn == null) { _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; } if (!_sim.used) _sim.used = {}; }
+  function _simRows(id) {
+    if (_simAdvCache[id] !== undefined) return _simAdvCache[id];
+    var r = _simRecord(id), rows = [];
+    if (r && r.desc) { try { var i = 0; (_advParse(r).sections || []).forEach(function(s) { (s.rows || []).forEach(function(row) { rows.push({ i: i++, row: row }); }); }); } catch (e) {} }
+    return (_simAdvCache[id] = rows);
+  }
+  function _simIsMon(r) { return !!(r && /Monster/.test(r.type || '')); }
+  function _simFrom(row) {
+    var z = row.zone || '', t = row.text || '';
+    if (z === 'Hand') return 'hand'; if (z === 'GY') return 'gy'; if (z === 'Banished') return 'ban'; if (z === 'Deck') return 'deck';
+    if (/Built-in summon/.test(row.kind || '')) return /\(from your (?:GY|Graveyard)\)/i.test(t) ? 'gy' : 'hand';
+    return 'field';
+  }
+  /* once-per-turn bookkeeping key (null = no limit we track) and how many uses it allows */
+  function _simOpt(c, row, i) {
+    var o = row.opt && row.opt[0]; if (!o) return null;
+    var L = o.label || '', T = o.txt || '';
+    if (/Chain/.test(L)) return null;
+    var shared = /share|Duel/.test(L) && !/each copy/.test(L);
+    var scope = /only (?:use|activate) 1 (?:of (?:the following|these) )?(?:"[^"]+" )?effects?\b|1 of these effects/i.test(T) ? 'any' : /only activate 1 /i.test(T) ? 'card' : i;
+    return { key: (/Duel/.test(L) ? 'd:' : 't:') + (shared ? 'n' + c.id : 'u' + c.u) + ':' + scope, max: /Twice/.test(L) ? 2 : 1 };
+  }
+  function _simPlays(c, z) {
+    _simTP();
+    var r = _simRecord(c.id), out = [];
+    if (!r) return out;
+    var ph = _sim.phase, main = ph === 2 || ph === 4;
+    var isM = _simIsMon(r), qp = /Quick-Play/.test(r.race || ''), setPrev = c.setT != null && c.setT < _sim.turn;
+    if (z === 'hand' && isM && !c.x && main && !_sim.ns && !/Ritual|Fusion|Synchro|XYZ|Link|Token/.test(r.type)) {
+      var lv = r.level || 0, need = lv >= 7 ? 2 : lv >= 5 ? 1 : 0;
+      var mons = _sim.field.filter(function(f) { return _simIsMon(_simRecord(f.id)); }).length;
+      if (mons >= need) out.push({ icon: '▶', label: need ? 'Tribute Summon (' + need + ' tribute' + (need > 1 ? 's' : '') + ')' : 'Normal Summon', use: 'ns', text: need ? 'Send the tribute' + (need > 1 ? 's' : '') + ' to the GY yourself.' : '' });
+    }
+    _simRows(c.id).forEach(function(x) {
+      var row = x.row, k = row.kind || '', from = _simFrom(row), ok = false, icon = '', trig = false;
+      if (/Spell activation/.test(k)) { icon = '✨'; ok = (z === 'hand' && (qp || main)) || (z === 'field' && !c.fu && (qp ? setPrev : main)); }
+      else if (/Trap activation/.test(k)) { icon = '🪤'; ok = z === 'field' && !c.fu && setPrev; }
+      else if (/Built-in summon/.test(k)) { icon = '⤴'; ok = from === z && main; }
+      else if (/Quick Effect/.test(k)) { icon = '🖐'; ok = from === z && (from !== 'field' || isM || c.fu); }
+      else if (/Ignition/.test(k)) { icon = '⚡'; ok = from === z && main && (from !== 'field' || isM || c.fu); }
+      else if (/Trigger/.test(k)) {   // shown for information: a trigger needs its event to happen
+        icon = '🔔'; trig = true;
+        var tz = from === 'field' && /sent to the GY|sent to your GY|is destroyed|goes to the GY|placed in the GY/i.test(String(row.condition || row.text || '')) ? 'gy'
+               : from === 'field' && /is banished/i.test(String(row.condition || row.text || '')) ? 'ban' : from;
+        ok = tz === z;
+      }
+      if (!ok) return;
+      var o = _simOpt(c, row, x.i), used = !!(o && (_sim.used[o.key] || 0) >= o.max);
+      out.push({ icon: icon, label: k.replace(/\s*\(.*\)$/, ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
+    });
+    return out;
+  }
+  function _simPhaseHTML() {
+    _simTP();
+    var h = '<div class="sim-phase"><span class="sim-turn">TURN ' + _sim.turn + '</span>';
+    _SIM_PH.forEach(function(p, i) { h += '<button class="sim-ph' + (i === _sim.phase ? ' on' : '') + '" data-ph="' + i + '">' + p + '</button>'; });
+    h += '<button class="sim-ph nxt" data-act="nextturn" title="Start your next turn: resets once-per-turn effects and the Normal Summon, then draws">Next turn &#x25B6;</button>';
+    h += '<button class="sim-ns' + (_sim.ns ? ' used' : '') + '" data-act="ns" title="Tap to switch">' + (_sim.ns ? '&#x2713; Normal Summon used' : '&#x25B6; Normal Summon available') + '</button></div>';
+    return h + '<div class="sim-legend">Glowing cards have something to start now: &#x25B6; Summon · &#x26A1; Ignition · &#x1F590; Quick · &#x2728; Spell · &#x1FAA4; Trap · &#x2934; Special Summon. Read from card text: costs, targets and conditions are not checked.</div>';
+  }
+  function _simUseHTML(c, z) {
+    if (z === 'deck' || z === 'extra') return '';
+    var plays = _simPlays(c, z);
+    if (!plays.length) return '<div class="sim-note" style="margin:4px 0 6px;">Nothing to start from here in ' + _SIM_PH[_sim.phase] + '.</div>';
+    return '<div class="sim-zone-t" style="margin-top:6px;"><span>USE NOW · ' + _SIM_PH[_sim.phase].toUpperCase() + '</span></div><div class="sim-use">'
+      + plays.map(function(x) {
+          var t = x.text.length > 150 ? x.text.slice(0, 147) + '…' : x.text;
+          return '<button class="sim-use-b' + (x.trig ? ' trig' : '') + '" data-use="' + x.use + '"' + (x.used ? ' disabled' : '') + '>'
+            + '<b>' + x.icon + ' ' + _escHtml(x.trig ? 'Trigger (when it happens)' : x.label) + (x.once ? ' · ' + x.once : '') + (x.used ? ' · used' : '') + '</b>'
+            + (t ? '<br>' + _escHtml(t) : '') + '</button>';
+        }).join('') + '</div>';
+  }
+  function simSetPhase(i) {
+    _simTP(); if (i === _sim.phase) return;
+    _sim.phase = i; _sim.log.push('Turn ' + _sim.turn + ' · ' + _SIM_PH[i] + ' Phase'); _simRender();
+  }
+  function simNextTurn() {
+    _simTP(); _simSnap();
+    _sim.turn++; _sim.phase = 0; _sim.ns = false;
+    Object.keys(_sim.used).forEach(function(k) { if (!/^d:/.test(k)) delete _sim.used[k]; });
+    var drew = '';
+    if (_sim.deck.length) { var c = _sim.deck.shift(); _sim.hand.push(c); _sim.fx[c.u] = { to: 'hand', from: 'deck', flip: true, delay: 0 }; drew = ' · Draw: ' + _simName(c); }
+    _sim.log.push('── Turn ' + _sim.turn + ' ──' + drew);
+    _simRender();
+  }
+  function simUse(u, what) {
+    var f = _simFind(u); if (!f) return;
+    _simTP();
+    var c = f.c, r = _simRecord(c.id) || {}, name = _simName(c);
+    if (what === 'ns') {
+      if (_sim.ns) return;
+      _simSnap(); _sim.ns = true;
+      simMove(u, 'field', 'Normal Summon', null, true);
+      return;
+    }
+    var x = _simRows(c.id).filter(function(y) { return y.i === +what; })[0]; if (!x) return;
+    var row = x.row, k = row.kind || '', cost = String(row.cost || ''), txt = row.text || '', res = String(row.res || '');
+    _simSnap();
+    var o = _simOpt(c, row, x.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
+    var dest = null;
+    if (/Spell activation/.test(k)) dest = /Continuous|Field|Equip/.test(r.race || '') ? 'field' : 'gy';
+    else if (/Trap activation/.test(k)) dest = /Continuous/.test(r.race || '') ? 'field' : 'gy';
+    else if (/Built-in summon/.test(k)) dest = 'field';
+    else if (/discard this card/i.test(cost)) dest = 'gy';
+    else if (/banish this card/i.test(cost)) dest = 'ban';
+    else if (/(?:Tribute|send) this (?:face-up )?card/i.test(cost)) dest = 'gy';
+    else if (f.z !== 'field' && /Special Summon this card/i.test(res || txt)) dest = 'field';
+    _sim.log.push(name + ': ' + k.replace(/\s*\(.*\)$/, '') + (txt ? ' — ' + (txt.length > 70 ? txt.slice(0, 67) + '…' : txt) : ''));
+    if (dest && dest !== f.z) {
+      simMove(u, dest, 'activated', null, true);
+      var g = _simFind(u); if (g && dest === 'field' && /Spell|Trap/.test(r.type || '')) g.c.fu = true;
+    } else {
+      if (dest === 'field') c.fu = true;
+      _simRender();
+    }
+  }
+
   /* ── card markup ── */
   function _simTiltHTML(c, big, flip) {
     var r = _simRecord(c.id), imgId = r && r.card_images && r.card_images[0] ? r.card_images[0].id : c.id;
@@ -15204,19 +15356,21 @@
     var ht = !c.x && !big && _simIsHT(c.id) ? '<span class="sim-badge" title="Quick Effect that works from the hand (read from the card text)">🖐</span>' : '';
     return '<div class="sim-fan"><div class="sim-tilt">' + ht + '<div class="sim-im"><img src="' + src + '" alt="" onerror="this.style.opacity=0.15"></div><i class="sim-foil"></i><i class="sim-glare"></i>' + (flip ? '<div class="sim-cb"></div>' : '') + '</div></div>';
   }
-  function _simCardHTML(c, i, n, hand, ov) {
+  function _simCardHTML(c, i, n, hand, ov, z) {
     var r = _simRecord(c.id), name = r ? r.name : ('#' + c.id), fx = _sim.fx[c.u];
+    var live = (z === 'hand' || z === 'gy' || z === 'field' || z === 'ban') ? _simPlays(c, z).filter(function(x) { return !x.used && !x.trig; }) : [];
+    var icons = live.map(function(x) { return x.icon; }).filter(function(v, k, a) { return a.indexOf(v) === k; }).join('');
     var dots = (_forgeAssignments[c.id] || []).map(function(nm) { return '<i class="sim-dot" title="' + _escHtml(nm) + '" style="background:' + _forgeCatColor(nm) + ';color:' + _forgeCatColor(nm) + '"></i>'; }).join('');
     var st = '--c:' + _simTypeColor(r && r.type) + ';';
     if (hand) { var m = i - (n - 1) / 2; st += '--rot:' + (m * Math.min(4.5, 26 / Math.max(n, 1))).toFixed(2) + 'deg;--ty:' + (m * m * 2.2).toFixed(1) + 'px;--ov:' + ov + 'px;'; }
-    return '<div class="sim-card' + (_sim.sel === c.u ? ' sel' : '') + (c.x ? ' ex' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + '" style="' + st + '">'
-      + _simTiltHTML(c, false, !!(fx && fx.flip)) + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
+    return '<div class="sim-card' + (_sim.sel === c.u ? ' sel' : '') + (c.x ? ' ex' : '') + (live.length ? ' play' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + (live.length ? ' — can do now: ' + _escHtml(live.map(function(x) { return x.label; }).join(', ')) : '') + '" style="' + st + '">'
+      + _simTiltHTML(c, false, !!(fx && fx.flip)) + (icons ? '<div class="sim-playb">' + icons + '</div>' : '') + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
   }
   function _simZoneHTML(key, title, cls) {
     var arr = _sim[key], hand = key === 'hand', ov = -16;
     if (hand && arr.length > 1) { var main = document.getElementById('simMain'), avail = (main ? main.clientWidth : 700) - 76; ov = -Math.max(16, Math.ceil((arr.length * 98 - avail) / (arr.length - 1))); }
     return '<div class="sim-zone ' + (cls || '') + '" data-z="' + key + '"><div class="sim-zone-t"><span>' + title + '</span><span>' + arr.length + '</span></div><div class="sim-row">'
-      + (arr.length ? arr.map(function(c, i) { return _simCardHTML(c, i, arr.length, hand, ov); }).join('') : '<div class="sim-empty">empty</div>') + '</div></div>';
+      + (arr.length ? arr.map(function(c, i) { return _simCardHTML(c, i, arr.length, hand, ov, key); }).join('') : '<div class="sim-empty">empty</div>') + '</div></div>';
   }
 
   /* ── Hints: what the selected card can reach, from the Connections text-reader, limited to cards actually in that zone ── */
@@ -15268,6 +15422,7 @@
       + '<div class="sim-insp-t"><div class="sim-sel-name">' + _escHtml(r.name || ('#' + c.id)) + '</div><div class="sim-note">' + _escHtml(info) + '</div>'
       + '<div class="sim-mvrow"><button class="sim-mv alt" data-act="detail">ℹ Details</button><button class="sim-mv alt" data-act="adv">🔬 Advanced</button></div></div></div>'
       + '<div class="sim-mvrow">' + mv.join('') + '</div>'
+      + _simUseHTML(c, f.z)
       + '<div class="sim-hint-wrap"><div class="sim-zone-t"><span>WHAT IT CAN REACH</span></div>' + _simHintsHTML(c)
       + '<div class="sim-note">Read from the card’s text via Connections, limited to cards in the matching zone. Conditions, once-per-turn limits and costs are not enforced. You decide what is legal.</div></div></div>';
   }
@@ -15344,7 +15499,7 @@
     var ub = document.getElementById('simUndoBtn'); if (ub) ub.disabled = !_sim.undo.length;
     var main = document.getElementById('simMain'), side = document.getElementById('simSide'); if (!main || !side) return;
     var keepM = main.scrollTop, keepS = side.scrollTop;
-    main.innerHTML = _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
+    main.innerHTML = _simPhaseHTML() + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
     side.innerHTML = _simSelHTML()
       + '<div class="sim-zone"><div class="sim-zone-t"><span>🃏 DECK</span><span>tap the pile to draw</span></div><div class="sim-pile" id="simDeckPile" data-act="draw" title="Draw a card"><i></i><i></i><i></i><b>' + _sim.deck.length + ' cards</b></div></div>'
       + _simZoneHTML('extra', '🌀 EXTRA DECK')
@@ -15441,6 +15596,8 @@
       var card = e.target.closest('.sim-card');
       if (card) { var u = +card.getAttribute('data-u'); _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
       var mv = e.target.closest('[data-mv]'); if (mv) { if (_sim.sel) simMove(_sim.sel, mv.getAttribute('data-mv')); return; }
+      var ph = e.target.closest('[data-ph]'); if (ph) { simSetPhase(+ph.getAttribute('data-ph')); return; }
+      var use = e.target.closest('[data-use]'); if (use) { if (_sim.sel && !use.disabled) simUse(_sim.sel, use.getAttribute('data-use')); return; }
       var hint = e.target.closest('.sim-hint');
       if (hint) {
         var dest = hint.getAttribute('data-hd'); if (!dest) return;
@@ -15452,6 +15609,8 @@
       var act = e.target.closest('[data-act]'); if (!act) return;
       var a = act.getAttribute('data-act'), f = _sim.sel ? _simFind(_sim.sel) : null;
       if (a === 'draw') simDraw();
+      else if (a === 'nextturn') simNextTurn();
+      else if (a === 'ns') { _simSnap(); _sim.ns = !_sim.ns; _simRender(); }
       else if (a === 'detail' && f) openCardDetail(_simRecord(f.c.id));
       else if (a === 'adv' && f) openCardDetail(_simRecord(f.c.id), { advanced: true });
       else if (a === 'runtest') simRunTest();
@@ -16348,7 +16507,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 73;
+  var APP_VERSION = 74;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -17745,6 +17904,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="74"><span class="tut-ver">v74</span>&#x1F528; <strong>Hand Lab turns</strong> — phase buttons, Next turn (draws, resets once-per-turn), cards that can do something now glow, and Use buttons for each effect</div>
           <div class="tut-new" data-since="73"><span class="tut-ver">v73</span>⚔️ <strong>Battle quick hits</strong> — 50 / 100 / 500 / 1000 buttons in the Battle panel (work with ×2 and Undo battle)</div>
           <div class="tut-new" data-since="72"><span class="tut-ver">v72</span>➖ <strong>Damage buttons</strong> — quick damage is now 50 / 100 / 500 / 1000 (Effect and Battle, and Damage All)</div>
           <div class="tut-new" data-since="70"><span class="tut-ver">v70</span>🏟️ <strong>Active tournament button</strong> — find your match and get a duel room link from Omega; card details show ban list dates, similar cards and tournament pairings; Duel and menu buttons moved to the bottom bar</div>
@@ -17865,6 +18025,8 @@
           Move cards between zones and draw from the pile; <strong>↶ Undo</strong> steps back<br>
           Connections hints show what your hand can search or summon<br>
           🖐 Hand-trap badges, read from card text<br>
+          <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
+          Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           🎲 <strong>Consistency test</strong> — deals 1,000 to 20,000 random hands and shows how often they hold at least 1 or 2 cards from the groups you tick (starters, extenders…), or none at all</span><br><br>
         Tag cards with a 🏷 category in the Forge first, so the test knows what counts.
       </div>
