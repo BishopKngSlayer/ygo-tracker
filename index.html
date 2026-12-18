@@ -3151,6 +3151,8 @@
   .sim-fus-n { background:none; border:0; padding:0; color:#e6d2ff; font-weight:600; font-size:13px; cursor:pointer; text-align:left; min-height:28px; }
   .sim-note.warn { color:#ffcc66; }
   .sim-fusbar { display:none; }
+  .sim-hint.gone { opacity:.5; cursor:default; border-style:dashed !important; }
+  .sim-hint.gone small { opacity:.85; }
   /* (v76) tokens, opponent's side, add forms */
   .sim-oppz { border-color:rgba(224,96,90,.45) !important; background:linear-gradient(180deg, rgba(90,20,20,.18), rgba(0,0,0,0)) !important; }
   .sim-oppz .sim-zone-t > span:first-child { color:#ff9a90; }
@@ -12898,10 +12900,11 @@
     return out;
   }
   function _critFrom(t) {
-    var lv = t.match(/level (\d+)(?: or (lower|higher))?/i);
+    var lv = t.match(/level (\d+)(?: or (lower|higher))?/i), sub = t.match(/\b(fusion|synchro|xyz|link|ritual)\s+monsters?\b/i);
     return {
       st: /spell\/trap|spell or trap/i.test(t), spell: /\bspells?\b/i.test(t), trap: /\btraps?\b/i.test(t), mon: /\bmonsters?\b/i.test(t),
-      pend: /\bpendulum\b/i.test(t), lv: lv ? { n: +lv[1], dir: lv[2] ? lv[2].toLowerCase() : 'eq' } : null
+      pend: /\bpendulum\b/i.test(t), lv: lv ? { n: +lv[1], dir: lv[2] ? lv[2].toLowerCase() : 'eq' } : null,
+      sub: sub ? sub[1].toLowerCase() : null   // (v77) ""Appliancer" Link Monster"
     };
   }
   function _critHas(cr) { return cr.st || cr.spell || cr.trap || cr.mon || cr.pend || !!cr.lv; }
@@ -12909,14 +12912,21 @@
   function _fetchRefs(obj) {
     obj = obj.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, '');   // 'except "X"' names a card that is NOT fetched
     var refs = [], hits = [], re = /(mentions?\s+)?"([^"]+)"/gi, m;
-    while ((m = re.exec(obj))) hits.push({ mention: !!m[1], q: _normName(m[2]), from: m.index, qStart: m.index + (m[1] ? m[1].length : 0), end: re.lastIndex });
+    while ((m = re.exec(obj))) {
+      /* (v77) "a Fusion Monster that lists a "Cyber Dragon" monster as material" = cards whose text names it, not members of that archetype */
+      var lists = /\blists?\s+(?:an?\s+)?$/i.test(obj.slice(Math.max(0, m.index - 12), m.index)) && /^\s*(?:monsters?\s+|cards?\s+)?as\s+(?:(?:fusion|synchro|xyz|link)\s+)?materials?\b/i.test(obj.slice(re.lastIndex));
+      hits.push({ mention: !!m[1] || lists, q: _normName(m[2]), from: m.index, qStart: m.index + (m[1] ? m[1].length : 0), end: re.lastIndex });
+    }
     hits.forEach(function(h, i) {
       if (!h.q) return;
       var after = obj.slice(h.end), cut = after.search(/\s(?:or|and|from|to|in|that|with|whose)\s|,|;/);
       var aSeg = cut > -1 ? after.slice(0, cut) : after;
-      var before = obj.slice(i ? hits[i - 1].end : 0, h.from), cb = Math.max(before.lastIndexOf(' or '), before.lastIndexOf(','));
+      var before = obj.slice(i ? hits[i - 1].end : 0, h.from), cb = -1, bm, brx = /,| or (?!lower\b|higher\b|less\b|more\b)/g;   // (v77) "Level 4 or lower" is not a list
+      while ((bm = brx.exec(before))) cb = bm.index;
       var bSeg = cb > -1 ? before.slice(cb) : before;
-      var ca = _critFrom(aSeg), cr = _critHas(ca) ? ca : _critFrom(bSeg);
+      var ca = _critFrom(aSeg), cb = _critFrom(bSeg), cr = _critHas(ca) ? ca : cb;
+      /* (v77) "1 Level 7 "Dragonmaid" monster": the noun comes after the name but the Level comes before it, so keep both */
+      if (cr === ca) { if (!cr.lv && cb.lv) cr.lv = cb.lv; if (!cr.pend && cb.pend) cr.pend = true; if (!cr.sub && cb.sub) cr.sub = cb.sub; }
       refs.push({ q: h.q, mention: h.mention, nounAfter: _RX_NOUN_AFTER.test(after), crit: cr });
     });
     return refs;
@@ -13015,26 +13025,31 @@
   function _fetchParse(desc) {
     var out = [];
     if (!desc || !_RX_ZONE_PREFILTER.test(desc)) return out;
-    var mk = function(vb, zone, cost, obj, top) {
+    var mk = function(vb, zone, cost, obj, top, after) {
+      /* (v77) "…from your Deck, except this card" is still a search; only an object that IS this card ("banish this card from your GY") is skipped.
+         The except-list is read from the object AND the words after the zone ("…from your Deck to your hand, except "X""). */
+      var exTxt = obj + ' ' + (after || '');
+      var excSelf = /\bexcept\s+this card\b/i.test(exTxt);
+      obj = obj.replace(/,?\s*except\s+this card\b/gi, '');
       if (/\bthis card\b/i.test(obj)) return;   // "banish this card from your GY": the card itself, not a connection
       var refs = _fetchRefs(obj), g = null, exc = null;
-      if (!refs.length && !top) {
-        g = _genCrit(obj.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, ''));
-        if (g && /\bexcept\s+"/i.test(obj)) { exc = {}; obj.replace(/\bexcept\s+"([^"]+)"/gi, function(_, n) { exc[_normName(n)] = 1; }); }
-      }
+      if (/\bexcept\s+"/i.test(exTxt)) { exc = {}; exTxt.replace(/\bexcept\s+"([^"]+)"(?:\s+or\s+"([^"]+)")*/gi, function(all) { all.replace(/"([^"]+)"/g, function(_, n) { exc[_normName(n)] = 1; }); }); }
+      if (!refs.length && !top) g = _genCrit(obj.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, ''));
       var key = vb[0] + '|' + zone + (cost ? '|c' : '') + (top ? '|t' : '');
-      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: key, refs: refs, g: g, exc: exc });
+      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: key, refs: refs, g: g, exc: exc, excSelf: excSelf });
       /* "add 1 Level 4 Beast monster and/or 1 "Chimera Fusion"": a name AND a criteria phrase in one effect. The named half is handled
          above; read each unquoted half as its own generic effect (a half that is not fully understood is dropped, as always). */
       if (refs.length && !top) {
         obj.split(/\s+(?:and\/or|or|and)\s+(?=(?:\d|up to|one|a |an )\b)/i).forEach(function(seg) {
           if (/"/.test(seg) || /\bthis card\b/i.test(seg)) return;
           var g2 = _genCrit(seg);
-          if (g2) out.push({ vb: vb, zone: zone, cost: !!cost, top: false, key: key, refs: [], g: g2, exc: null });
+          if (g2) out.push({ vb: vb, zone: zone, cost: !!cost, top: false, key: key, refs: [], g: g2, exc: exc, excSelf: excSelf });
         });
       }
     };
-    desc.split(/\.\s+|\n/).forEach(function(sent) {
+    /* (v77) full stops inside quoted names ("T.G. Warwolf", "Mr. Volcano") are not sentence ends */
+    desc.replace(/"[^"\n]*"/g, function(q) { return q.replace(/\./g, '\u2024'); }).split(/\.\s+|\n/).forEach(function(sent) {
+      sent = sent.replace(/\u2024/g, '.');
       if (!_RX_ANYVERB.test(sent)) return;
       /* "look at / excavate the top N cards of your Deck ... add it to your hand" */
       var tm = /\btop (?:\d+ |card )?(?:cards? )?of your Deck\b/i.exec(sent);
@@ -13083,7 +13098,7 @@
             if (zoneHits[zi + 1]) nb = Math.min(nb, zoneHits[zi + 1].idx);
             var tl = clause.slice(zh.end, nb);
             if (/^\s*(?:that|which|whose|with)\b/i.test(tl)) obj += tl;
-            zh.zones.forEach(function(z) { mk(vb.vb, z, cost(vb.vb), obj); });
+            zh.zones.forEach(function(z) { mk(vb.vb, z, cost(vb.vb), obj, false, tl); });
           });
         } else if (pending && verbs.length) {
           /* effect clause with no zone of its own ("add it to your hand"): uses the target found just before */
@@ -13104,6 +13119,7 @@
     else if (cr.trap && !cr.mon) { if (!/Trap/.test(c.type || '')) return false; }
     else if (cr.mon) { if (st) return false; }
     if (cr.pend && !/Pendulum/.test(c.type || '')) return false;
+    if (cr.sub && !st && !new RegExp(cr.sub === 'xyz' ? 'XYZ' : cr.sub.charAt(0).toUpperCase() + cr.sub.slice(1)).test(c.type || '')) return false;
     if (cr.lv && !st) {
       var lv = c.level != null ? c.level : null;
       if (lv == null) return false;
@@ -13183,7 +13199,11 @@
           sub: p.top ? 'cards this card can ' + p.vb[2] + ' after looking at the top of your Deck' : 'cards this card’s ' + p.zone + ' effect can ' + p.vb[2] };
         fetchOrder.push(p.key);
       }
-      var push = function(c) { if (!c || c.id === card.id || g.seen[c.id]) return; g.seen[c.id] = true; g.cards.push(c); };
+      var push = function(c) {
+        if (!c || g.seen[c.id] || (p.exc && p.exc[_normName(c.name)])) return;
+        if (c.id === card.id) { if (!p.excSelf) g.self = true; return; }   // (v77) another copy of this card fits too (used by the Hand Lab)
+        g.seen[c.id] = true; g.cards.push(c);
+      };
       p.refs.forEach(function(r) {
         if (r.mention) {   // "monster that mentions "X"" -> cards whose text names X
           var needle = '"' + r.q + '"';
@@ -13202,7 +13222,7 @@
     fetchOrder.sort(function(a, b) { var pa = fetchGroups[a].p, pb = fetchGroups[b].p; return (pa.cost - pb.cost) || (pa.vb.rank - pb.vb.rank); });
     fetchOrder.forEach(function(k) {
       var g = fetchGroups[k];
-      if (g.cards.length) B.out.push({ title: g.title, sub: g.sub, cards: g.cards.sort(byNameSort).slice(0, 80) });
+      if (g.cards.length || g.self) B.out.push({ title: g.title, sub: g.sub, cards: g.cards.sort(byNameSort).slice(0, 80), self: !!g.self });
     });
     // Extra Deck monsters that use this card as material (their material line names it)
     var nm = '"' + rawName + '"', mentions = [];
@@ -13219,6 +13239,7 @@
     var addIn = function(e, asMention) {
       var p = e.p;
       if (e.src.id === card.id || !_zoneOk(p.zone, card)) return;
+      if (p.exc && p.exc[nameKey]) return;
       if (asMention) { if (!_critOk(e.r.crit, card)) return; }
       else {
         var rs = _resolveRef(ix, e.r);
@@ -13270,7 +13291,8 @@
       var gk = p.key + '|' + p.g.key; if (genOutSeen[gk]) return; genOutSeen[gk] = 1;
       var n = genCount(p.g, p.zone); if (!n || n > _GEN_MAXMATCH) return;
       var list = pool.filter(function(c) { return c.id !== card.id && _genOk(p.g, c) && _zoneOk(p.zone, c) && !(p.exc && p.exc[_normName(c.name)]); });
-      if (list.length) B.gen.push({ title: 'Can ' + p.vb[1] + ' from ' + p.zone + costTag(p) + ': ' + p.g.label, sub: 'matches ' + list.length + ' cards by type, level or attribute, not by name', cards: list.sort(byNameSort), _o: 0, _r: p.vb.rank });
+      var selfOk = !p.excSelf && !(p.exc && p.exc[nameKey]) && _genOk(p.g, card) && _zoneOk(p.zone, card);
+      if (list.length || selfOk) B.gen.push({ title: 'Can ' + p.vb[1] + ' from ' + p.zone + costTag(p) + ': ' + p.g.label, sub: 'matches ' + (list.length + (selfOk ? 1 : 0)) + ' cards by type, level or attribute, not by name', cards: list.sort(byNameSort), self: selfOk, _o: 0, _r: p.vb.rank });
     });
     var gIn = {};
     fin.gen.forEach(function(e) {
@@ -14059,7 +14081,7 @@
       x.gs.forEach(function(y) {
         var g = y.g, cards = y.cards;
         html += '<div class="conn-group"><div class="conn-group-title">' + _escHtml(g.title) + ' <small>· ' + cards.length + '</small></div>'
-          + (g.sub ? '<div class="conn-group-sub">' + _escHtml(g.sub) + '</div>' : '') + '<div class="conn-tiles">';
+          + (g.sub || g.self ? '<div class="conn-group-sub">' + _escHtml(g.sub || '') + (g.self ? (g.sub ? ' · ' : '') + 'another copy of this card fits too' : '') + '</div>' : '') + '<div class="conn-tiles">';
         cards.slice(0, 60).forEach(function(c) {
           var img = c.card_images && c.card_images[0] ? c.card_images[0].id : c.id;
           var inDeck = _deckCountFor(c.id);
@@ -15923,13 +15945,27 @@
         var zm = /from (Deck|GY|Banishment|Hand|Extra Deck)/i.exec(g.title);
         var zk = zm ? _SIM_ZKEY[zm[1].toLowerCase()] : '';
         if (!zk) return;
-        var dest = _simDest(g.title), tiles = '';
-        (g.cards || []).forEach(function(cc) {
-          var inst = _sim[zk].filter(function(x) { return x.id === cc.id && x.u !== c.u; });
-          if (!inst.length) return;
-          tiles += '<button class="sim-hint' + (dest ? '' : ' info') + '" style="animation-delay:' + (k++ * 40) + 'ms" data-hz="' + zk + '" data-hid="' + cc.id + '" data-hd="' + dest + '" data-src="' + c.u + '" title="' + (dest ? 'Tap to move it: ' + _SIM_ZN[zk] + ' → ' + _SIM_ZN[dest === 'deck-bot' ? 'deck' : dest] : '') + '">' + _escHtml(cc.name) + (inst.length > 1 ? ' ×' + inst.length : '') + '</button>';
+        var dest = _simDest(g.title), tiles = '', gone = '';
+        /* (v77) match by id OR name (alternate artworks have their own ids); include another copy of this card when its own text
+           allows it ("add 1 Level 4 or lower Winged Beast" with no "except"); cards in your deck that fit but have no copy left in
+           that zone are listed greyed with where they are, so a card in your hand doesn't just silently vanish */
+        var want = (g.cards || []).map(function(cc) { return { id: cc.id, name: cc.name }; });
+        if (g.self) want.push({ id: r.id, name: r.name, self: 1 });
+        want.forEach(function(cc) {
+          var is = function(x) { return x.id === cc.id || _simName(x) === cc.name; };
+          var inst = _sim[zk].filter(function(x) { return is(x) && x.u !== c.u; });
+          if (inst.length) {
+            tiles += '<button class="sim-hint' + (dest ? '' : ' info') + '" style="animation-delay:' + (k++ * 40) + 'ms" data-hz="' + zk + '" data-hid="' + inst[0].id + '" data-hd="' + dest + '" data-src="' + c.u + '" title="' + (dest ? 'Tap to move it: ' + _SIM_ZN[zk] + ' → ' + _SIM_ZN[dest === 'deck-bot' ? 'deck' : dest] : '') + '">' + _escHtml(cc.name) + (cc.self ? ' (another copy)' : '') + (inst.length > 1 ? ' ×' + inst.length : '') + '</button>';
+            return;
+          }
+          var inDeck = _deckList.main.concat(_deckList.extra).some(function(e) { return e.id === cc.id || e.name === cc.name; });
+          if (!inDeck) return;
+          var where = {};
+          ['hand', 'field', 'gy', 'ban', 'deck', 'extra'].forEach(function(z2) { if (z2 === zk) return; var n2 = _sim[z2].filter(function(x) { return is(x) && x.u !== c.u; }).length; if (n2) where[_SIM_ZN[z2]] = n2; });
+          var wl = Object.keys(where).map(function(z2) { return where[z2] + ' in ' + z2; }).join(', ');
+          gone += '<span class="sim-hint gone" title="Fits this effect, but no copy is in the ' + _SIM_ZN[zk] + '">' + _escHtml(cc.name) + (cc.self ? ' (another copy)' : '') + ' <small>— none in ' + _SIM_ZN[zk] + (wl ? ' · ' + wl : (cc.self ? ' · this is your only copy' : '')) + '</small></span>';
         });
-        if (tiles) { shown++; html += '<div class="sim-hint-g"><div class="sim-hint-t">' + _escHtml(g.title) + '</div><div class="sim-hint-row">' + tiles + '</div></div>'; }
+        if (tiles || gone) { shown++; html += '<div class="sim-hint-g"><div class="sim-hint-t">' + _escHtml(g.title) + '</div><div class="sim-hint-row">' + tiles + gone + '</div></div>'; }
       });
     });
     if (!shown) html = '<div class="sim-note">Nothing in the matching zones of your deck is named or described by this card’s text right now.</div>';
@@ -16153,7 +16189,7 @@
       if (hint) {
         var dest = hint.getAttribute('data-hd'); if (!dest) return;
         var zone = hint.getAttribute('data-hz'), id = +hint.getAttribute('data-hid'), src = _simFind(+hint.getAttribute('data-src'));
-        var inst = _sim[zone].filter(function(x) { return x.id === id; })[0];
+        var srcU = +hint.getAttribute('data-src'), inst = _sim[zone].filter(function(x) { return x.id === id && x.u !== srcU; })[0];
         if (inst) simMove(inst.u, dest, 'via ' + (src ? _simName(src.c) : 'hint'), +hint.getAttribute('data-src'));
         return;
       }
@@ -17067,7 +17103,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 76;
+  var APP_VERSION = 77;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -18464,6 +18500,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="77"><span class="tut-ver">v77</span>&#x1F50D; <strong>Sharper card connections</strong> — searches can find another copy of the card itself, “except …” and Level / Fusion / Link limits are respected, and the Hand Lab shows matching cards that aren’t in the Deck</div>
           <div class="tut-new" data-since="76"><span class="tut-ver">v76</span>&#x1FA99; <strong>Hand Lab tokens &amp; opponent</strong> — token effects make their tokens, + Token adds your own, and an opponent’s field for monsters you can take, tribute or use in "either field" Fusions</div>
           <div class="tut-new" data-since="75"><span class="tut-ver">v75</span>&#x1F300; <strong>Hand Lab Fusion Summons</strong> — use a Fusion card, tap the glowing materials, then the Fusion Monster; materials go to the GY, banishment or Deck as the card says</div>
           <div class="tut-new" data-since="74"><span class="tut-ver">v74</span>&#x1F528; <strong>Hand Lab turns</strong> — phase buttons, Next turn (draws, resets once-per-turn), cards that can do something now glow, and Use buttons for each effect</div>
