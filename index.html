@@ -3151,6 +3151,27 @@
   .sim-fus-n { background:none; border:0; padding:0; color:#e6d2ff; font-weight:600; font-size:13px; cursor:pointer; text-align:left; min-height:28px; }
   .sim-note.warn { color:#ffcc66; }
   .sim-fusbar { display:none; }
+  /* (v76) tokens, opponent's side, add forms */
+  .sim-oppz { border-color:rgba(224,96,90,.45) !important; background:linear-gradient(180deg, rgba(90,20,20,.18), rgba(0,0,0,0)) !important; }
+  .sim-oppz .sim-zone-t > span:first-child { color:#ff9a90; }
+  .sim-oppz.sm .sim-card { width:64px; }
+  .sim-oppz.none .sim-row { display:none; }
+  .sim-zbtns { display:inline-flex; align-items:center; gap:6px; }
+  .sim-zb { font-size:11px; padding:4px 9px; min-height:32px; border-radius:14px; cursor:pointer; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.2); color:var(--text); letter-spacing:0; }
+  .sim-synf { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-align:center; padding:6px 4px; box-sizing:border-box; height:100%; min-height:100%; color:#f2ead8; }
+  .sim-synf.tk { background:repeating-linear-gradient(45deg, #57524a 0 8px, #4b463f 8px 16px); }
+  .sim-synf.op { background:linear-gradient(160deg, #5a1f22, #2a0d10); }
+  .sim-synf b { font-size:9px; letter-spacing:.12em; opacity:.85; }
+  .sim-synf span { font-size:11px; font-weight:600; line-height:1.15; word-break:break-word; }
+  .sim-synf small { font-size:9px; opacity:.75; }
+  .sim-synf i { font-style:normal; font-size:10px; font-weight:700; }
+  .sim-ownb { position:absolute; bottom:22px; left:-4px; z-index:9; font-size:9px; font-weight:700; background:#7a2026; color:#fff; border-radius:7px; padding:1px 5px; pointer-events:none; }
+  .sim-form { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:8px; }
+  .sim-form label { display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--muted, #aaa); }
+  .sim-form label.w, .sim-form .sim-sres, .sim-form .sim-fus-h, .sim-form .sim-note, .sim-form .sim-formgo { grid-column:1 / -1; }
+  .sim-form input, .sim-form select { font-size:16px; padding:7px 8px; min-height:40px; border-radius:7px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.2); color:var(--text); }
+  .sim-sres { display:flex; flex-wrap:wrap; gap:6px; }
+  .sim-formgo { min-height:42px; font-weight:700; }
   @media (max-width: 820px) {
     .sim-fusbar { display:block; position:sticky; top:0; z-index:30; margin:0 0 10px; padding:8px 10px; border-radius:10px; border:1px solid #c58bff; background:rgba(22,12,40,.96); box-shadow:0 6px 18px rgba(0,0,0,.5); }
     .sim-fusbar-t { display:flex; align-items:center; gap:6px; font-size:13px; color:#e6d2ff; }
@@ -15121,7 +15142,7 @@
   var _sim = { open: false, deck: [], hand: [], field: [], gy: [], ban: [], extra: [], going: 'first', sel: null, undo: [], log: [], uid: 0,
                testOpen: false, testSel: {}, testRes: null, trials: 5000, fx: {}, nt: 0 };
   var _simRec = {}, _simHT = {}, _simConn = {};
-  var _SIM_ZN = { deck: 'Deck', hand: 'Hand', field: 'Field', gy: 'GY', ban: 'Banished', extra: 'Extra Deck' };
+  var _SIM_ZN = { deck: 'Deck', hand: 'Hand', field: 'Field', gy: 'GY', ban: 'Banished', extra: 'Extra Deck', opp: 'Opponent’s field', ogy: 'Opponent’s GY', oban: 'Opponent’s banished' };
 
   function _simReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   function _simRecord(id) {
@@ -15155,6 +15176,7 @@
     _deckList.extra.forEach(function(e) { for (var i = 0; i < e.count; i++) ex.push({ u: ++_sim.uid, id: e.id, x: 1 }); });
     _sim.deck = _dsimShuffle(flat); _sim.extra = ex;
     _sim.hand = []; _sim.field = []; _sim.gy = []; _sim.ban = [];
+    _sim.opp = []; _sim.ogy = []; _sim.oban = []; _sim.form = null;   // (v76) opponent's side
     _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
     _sim.fus = null;
     _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false;   // (v74) the opening hand starts in Main Phase 1 of turn 1
@@ -15215,19 +15237,19 @@
     _simRender();
   }
   function _simFind(u) {
-    var Z = ['hand', 'field', 'gy', 'ban', 'extra', 'deck'];
+    var Z = ['hand', 'field', 'gy', 'ban', 'extra', 'deck', 'opp', 'ogy', 'oban'];
     for (var z = 0; z < Z.length; z++) { var arr = _sim[Z[z]]; for (var i = 0; i < arr.length; i++) if (arr[i].u === u) return { z: Z[z], i: i, c: arr[i] }; }
     return null;
   }
   function _simSnap() {
-    _sim.undo.push(JSON.stringify({ deck: _sim.deck, hand: _sim.hand, field: _sim.field, gy: _sim.gy, ban: _sim.ban, extra: _sim.extra, n: _sim.log.length,
+    _sim.undo.push(JSON.stringify({ deck: _sim.deck, hand: _sim.hand, field: _sim.field, gy: _sim.gy, ban: _sim.ban, extra: _sim.extra, opp: _sim.opp || [], ogy: _sim.ogy || [], oban: _sim.oban || [], n: _sim.log.length,
                                     tp: { turn: _sim.turn, phase: _sim.phase, used: _sim.used, ns: _sim.ns } }));
     if (_sim.undo.length > 80) _sim.undo.shift();
   }
   function simUndo() {
     if (!_sim.undo.length) return;
     var s = JSON.parse(_sim.undo.pop()); _sim.fus = null;
-    ['deck', 'hand', 'field', 'gy', 'ban', 'extra'].forEach(function(z) { _sim[z] = s[z]; });
+    ['deck', 'hand', 'field', 'gy', 'ban', 'extra', 'opp', 'ogy', 'oban'].forEach(function(z) { _sim[z] = s[z] || []; });
     if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
   }
@@ -15238,14 +15260,29 @@
   function simMove(u, to, why, keepSel, noSnap, noRender) {
     var f = _simFind(u); if (!f) return;
     var c = f.c;
+    /* (v76) a Token that leaves the field is removed; the opponent's cards go to THEIR GY / banishment, and to their hand or Deck = off the table */
+    var gone = to === 'gone' ? 'removed'
+             : c.tok && to !== 'field' && to !== 'opp' ? 'left the field (Tokens are removed)'
+             : c.o && /^(?:hand|deck|deck-top|deck-bot|extra)$/.test(to) ? (to === 'hand' ? 'returned to the opponent’s hand' : 'returned to the opponent’s Deck') : '';
+    if (gone) {
+      if (!noSnap) _simSnap();
+      _simGhost(u);
+      _sim[f.z].splice(f.i, 1);
+      _sim.log.push(_simName(c) + ': ' + _SIM_ZN[f.z] + ' → ' + gone + (why ? '  — ' + why : ''));
+      if (_sim.sel === u) _sim.sel = null;
+      if (!noRender) _simRender();
+      return;
+    }
+    if (c.o) { if (to === 'gy') to = 'ogy'; else if (to === 'ban') to = 'oban'; }
+    if (!c.o && (to === 'opp' || to === 'ogy' || to === 'oban')) { showToast('Only the opponent’s cards go there', 'warning', 1800); return; }
     if (c.x && to === 'hand') { showToast('Extra Deck monsters can’t be added to the hand', 'warning', 2000); return; }
     if (c.x && (to === 'deck-top' || to === 'deck-bot' || to === 'deck')) to = 'extra';
     if (!c.x && to === 'extra') { showToast('Only Extra Deck monsters go back to the Extra Deck', 'warning', 2000); return; }
     var dest = (to === 'deck-top' || to === 'deck-bot') ? 'deck' : to;
     if (f.z === dest && dest !== 'deck') return;
     if (!noSnap) _simSnap();
-    if (dest === 'field' && f.z !== 'field') { c.setT = _sim.turn; c.fu = false; }   // S/T placed on the field = Set this turn
-    if (dest !== 'field') { delete c.setT; delete c.fu; }
+    if ((dest === 'field' || dest === 'opp') && f.z !== dest) { c.setT = _sim.turn; c.fu = false; }   // S/T placed on the field = Set this turn
+    if (dest !== 'field' && dest !== 'opp') { delete c.setT; delete c.fu; }
     if (dest === 'deck') _simGhost(u);
     _sim[f.z].splice(f.i, 1);
     if (to === 'deck-top') _sim.deck.unshift(c); else _sim[dest].push(c);
@@ -15273,7 +15310,7 @@
     if (r && r.desc) { try { var i = 0; (_advParse(r).sections || []).forEach(function(s) { (s.rows || []).forEach(function(row) { rows.push({ i: i++, row: row }); }); }); } catch (e) {} }
     return (_simAdvCache[id] = rows);
   }
-  function _simIsMon(r) { return !!(r && /Monster/.test(r.type || '')); }
+  function _simIsMon(r) { return !!(r && /Monster|Token/.test(r.type || '')); }
   /* (v75) a Spell/Trap line "When this card is activated: …" is part of activating the card, not a separate trigger */
   function _simKind(r, row) {
     var k = row.kind || '';
@@ -15298,7 +15335,7 @@
   function _simPlays(c, z) {
     _simTP();
     var r = _simRecord(c.id), out = [];
-    if (!r) return out;
+    if (!r || c.tok) return out;
     var ph = _sim.phase, main = ph === 2 || ph === 4;
     var isM = _simIsMon(r), qp = /Quick-Play/.test(r.race || ''), setPrev = c.setT != null && c.setT < _sim.turn;
     if (z === 'hand' && isM && !c.x && main && !_sim.ns && !/Ritual|Fusion|Synchro|XYZ|Link|Token/.test(r.type)) {
@@ -15322,7 +15359,8 @@
       if (!ok) return;
       var o = _simOpt(c, row, x.i), used = !!(o && (_sim.used[o.key] || 0) >= o.max), fus = !trig && !!_simFusSpecOf(x);
       if (fus) icon = '&#x1F300;';
-      out.push({ icon: icon, fus: fus, label: k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
+      var tks = !trig && _simTokSpecOf(x);
+      out.push({ icon: icon, fus: fus, label: k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : '') + (tks ? ' → ' + tks.n + (tks.vary ? '+' : '') + ' ' + tks.name + (tks.opp ? ' (opponent’s field)' : '') : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
     });
     return out;
   }
@@ -15376,6 +15414,8 @@
     var o = _simOpt(c, row, x.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
     var dest = _simUseDest(f, r, row);
     _sim.log.push(name + ': ' + k.replace(/\s*\(.*\)$/, '') + (txt ? ' — ' + (txt.length > 70 ? txt.slice(0, 67) + '…' : txt) : ''));
+    var tks = _simTokSpecOf(x);
+    if (tks) _simMakeTokens(tks, tks.n, tks.opp);
     if (dest && dest !== f.z) {
       simMove(u, dest, 'activated', null, true);
       var g = _simFind(u); if (g && dest === 'field' && /Spell|Trap/.test(r.type || '')) g.c.fu = true;
@@ -15396,6 +15436,126 @@
     if (/(?:Tribute|send) this (?:face-up )?card/i.test(cost)) return 'gy';
     if (f.z !== 'field' && /Special Summon this card/i.test(res || txt)) return 'field';
     return null;
+  }
+
+  /* ── (v76) Tokens and the opponent's side ───────────────────────────────────────────────────────────────────────
+     Tokens: an effect that says Special Summon N "X Token(s)" (Race/ATTRIBUTE/Level N/ATK N/DEF N) makes N tokens when
+     its Use button is pressed ("to your opponent's field" → on their side). The count is the number written before the
+     token's name in that sentence; wording like "that many" or "equal to…" makes 1 and the label says "+" (add more with
+     + Token). Stats copied from another monster ("with the same Type, Attribute…") show as "?". Tokens are monsters for
+     tributes and materials; a Token that leaves the field is removed. Instances: {u, id, tok:1, o?:1}; their records are
+     made up (negative ids, `syn:1`) and borrow art from a database Token of the same name when there is one.
+     Opponent: `_sim.opp` (their field), `_sim.ogy`, `_sim.oban`. Cards they own carry `o:1` wherever they are, so a
+     monster you took control of still goes to THEIR GY. Add one by searching the database or as a placeholder. */
+  var _simSynN = 0, _simSynKey = {};
+  var _SIM_ATTRS = ['DARK', 'LIGHT', 'EARTH', 'WATER', 'FIRE', 'WIND', 'DIVINE'];
+  var _SIM_RACES = ['Aqua', 'Beast', 'Beast-Warrior', 'Cyberse', 'Dinosaur', 'Divine-Beast', 'Dragon', 'Fairy', 'Fiend', 'Fish', 'Illusion', 'Insect', 'Machine', 'Plant', 'Psychic', 'Pyro', 'Reptile', 'Rock', 'Sea Serpent', 'Spellcaster', 'Thunder', 'Warrior', 'Winged Beast', 'Wyrm', 'Zombie'];
+  var _SIM_NUMW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+  function _simSynRec(o) {   // a made-up card record for Tokens and placeholder monsters
+    var key = [o.type, o.name, o.race, o.attribute, o.level, o.atk, o.def].join('|');
+    if (_simSynKey[key]) return _simSynKey[key];
+    var id = -(++_simSynN), rec = { id: id, syn: 1, name: o.name, type: o.type, race: o.race || '', attribute: o.attribute || '', level: o.level, atk: o.atk, def: o.def, desc: '' };
+    if (/Token/.test(o.type) && typeof _cardDb !== 'undefined' && _cardDb) {
+      var low = o.name.toLowerCase(), db = _cardDb.filter(function(x) { return /Token/.test(x.type || '') && (x.name || '').toLowerCase() === low; })[0];
+      if (db && db.card_images && db.card_images[0]) rec.card_images = [{ id: db.card_images[0].id }];
+    }
+    _simRec[id] = rec;
+    return (_simSynKey[key] = id);
+  }
+  function _simTokSpec(row) {
+    var t = String(row && row.text || '').replace(/\s+/g, ' ');
+    var m = /Special Summons?\b([^.;"]*?)"([^"]*?Token)s?"\s*(?:\(([^)]*)\))?/i.exec(t);
+    if (!m) return null;
+    var mid = m[1], sp = { name: m[2], n: 1, vary: false, opp: false, race: '', attribute: '', level: null, atk: null, def: null, tuner: false };
+    var nums = mid.match(/\b(\d+|an?|one|two|three|four|five|six)\b/gi);
+    var last = nums ? nums[nums.length - 1].toLowerCase() : null;
+    if (last && (/^\d+$/.test(last) || _SIM_NUMW[last])) sp.n = /^\d+$/.test(last) ? +last : _SIM_NUMW[last]; else sp.vary = true;
+    if (/that many|number of|equal to|as many|twice/i.test(mid + t.slice(m.index + m[0].length, m.index + m[0].length + 60).split('.')[0])) sp.vary = true;
+    sp.n = Math.max(1, Math.min(sp.n, 6));
+    var sent = _simCutSentence(t.slice(m.index));
+    sp.opp = /(?:to|on) your opponent'?s (?:field|side of the field)|to their field/i.test(sent);
+    (m[3] || '').split('/').forEach(function(part) {
+      var w = part.trim(), mm;
+      if ((mm = /^Level (\d+)$/i.exec(w))) sp.level = +mm[1];
+      else if ((mm = /^ATK (\d+|\?)$/i.exec(w))) sp.atk = mm[1] === '?' ? null : +mm[1];
+      else if ((mm = /^DEF (\d+|\?)$/i.exec(w))) sp.def = mm[1] === '?' ? null : +mm[1];
+      else if (/^Tuner$/i.test(w)) sp.tuner = true;
+      else if (_SIM_ATTRS.indexOf(w.toUpperCase()) > -1) sp.attribute = w.toUpperCase();
+      else if (w) sp.race = w.replace(/-Type$/i, '');
+    });
+    return sp;
+  }
+  function _simTokSpecOf(x) { if (x.ts === undefined) x.ts = _simTokSpec(x.row); return x.ts; }
+  /* put n Tokens on the field (mine or the opponent's). No snapshot and no render: the caller does both. */
+  function _simMakeTokens(sp, n, opp) {
+    var id = _simSynRec({ type: 'Token' + (sp.tuner ? ' Tuner' : ''), name: sp.name, race: sp.race, attribute: sp.attribute, level: sp.level, atk: sp.atk, def: sp.def });
+    for (var i = 0; i < n; i++) {
+      var c = { u: ++_sim.uid, id: id, tok: 1, setT: _sim.turn };
+      if (opp) c.o = 1;
+      _sim[opp ? 'opp' : 'field'].push(c);
+      _sim.fx[c.u] = { to: 'field', from: 'hand', color: '#c9c2b0', delay: i * 90 };
+    }
+    _sim.log.push('+ ' + n + ' ' + sp.name + (n > 1 ? 's' : '') + (opp ? ' on the opponent’s field' : ''));
+  }
+  function _simNum(id, dflt) { var el = document.getElementById(id); if (!el || el.value === '') return dflt; var v = parseInt(el.value, 10); return isNaN(v) ? dflt : v; }
+  function _simVal(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function _simStatFields(lvDef) {
+    var opt = function(arr, sel) { return arr.map(function(a) { return '<option' + (a === sel ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
+    return '<label>Attribute <select id="sfAttr">' + opt(_SIM_ATTRS, 'DARK') + '</select></label>'
+      + '<label>Type <select id="sfRace">' + opt(_SIM_RACES, 'Fiend') + '</select></label>'
+      + '<label>Level <input id="sfLv" type="number" inputmode="numeric" min="0" max="13" value="' + lvDef + '"></label>'
+      + '<label>ATK <input id="sfAtk" type="number" inputmode="numeric" min="0" step="50" placeholder="?"></label>'
+      + '<label>DEF <input id="sfDef" type="number" inputmode="numeric" min="0" step="50" placeholder="?"></label>';
+  }
+  function _simFormHTML() {
+    var tok = _sim.form === 'tok' || _sim.form === 'otok', opp = _sim.form !== 'tok';
+    var h = '<div class="sim-zone sel sim-formz"><div class="sim-zone-t"><span>' + (tok ? '&#xFF0B; TOKEN' + (opp ? ' · OPPONENT’S FIELD' : '') : '&#xFF0B; OPPONENT’S MONSTER') + '</span><button class="sim-x" data-act="formclose">&#x2715;</button></div><div class="sim-form">';
+    if (tok) {
+      h += '<label class="w">Name <input id="sfName" value="Token" maxlength="40"></label><label>How many <input id="sfN" type="number" inputmode="numeric" min="1" max="6" value="1"></label>'
+        + _simStatFields(1) + '<button class="sim-mv sim-formgo" data-act="formtok">&#xFF0B; Add token' + (opp ? ' to their field' : '') + '</button>';
+    } else {
+      h += '<label class="w">Find a card <input id="sfSearch" placeholder="Type a monster’s name" autocomplete="off"></label><div class="sim-sres" id="sfRes"></div>'
+        + '<div class="sim-fus-h">— or a placeholder —</div>'
+        + '<label class="w">Name <input id="sfName" value="Opponent’s monster" maxlength="40"></label>' + _simStatFields(4)
+        + '<button class="sim-mv sim-formgo" data-act="formopp">&#xFF0B; Add placeholder</button>';
+    }
+    return h + '<div class="sim-note">Pretend cards for testing: nothing about them is checked.</div></div></div>';
+  }
+  function simFormOpen(kind) {
+    _sim.form = kind; _sim.sel = null; _simRender();
+    var el = document.querySelector('#forgeSimOverlay .sim-formz');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    var inp = document.getElementById(kind === 'opp' ? 'sfSearch' : 'sfName'); if (inp && window.innerWidth > 820) inp.focus();
+  }
+  function simFormTok() {
+    var opp = _sim.form === 'otok', n = Math.max(1, Math.min(6, _simNum('sfN', 1)));
+    var name = _simVal('sfName') || 'Token'; if (!/Token$/i.test(name)) name += ' Token';
+    _simSnap();
+    _simMakeTokens({ name: name, race: _simVal('sfRace'), attribute: _simVal('sfAttr'), level: _simNum('sfLv', 1), atk: _simNum('sfAtk', null), def: _simNum('sfDef', null) }, n, opp);
+    _sim.form = null; _simRender();
+  }
+  function simOppAdd(id) {   // id > 0: a real card from the database; otherwise the placeholder fields
+    if (!id) id = _simSynRec({ type: 'Effect Monster', name: _simVal('sfName') || 'Opponent’s monster', race: _simVal('sfRace'), attribute: _simVal('sfAttr'), level: _simNum('sfLv', 4), atk: _simNum('sfAtk', null), def: _simNum('sfDef', null) });
+    var r = _simRecord(id); if (!r) return;
+    _simSnap();
+    var c = { u: ++_sim.uid, id: id, o: 1, setT: _sim.turn };
+    if (/Fusion|Synchro|XYZ|Link/.test(r.type || '')) c.x = 1;
+    _sim.opp.push(c);
+    _sim.fx[c.u] = { to: 'field', from: 'hand', color: '#e0605a' };
+    _sim.log.push('+ ' + r.name + ' on the opponent’s field');
+    _sim.form = null; _simRender();
+  }
+  function _simOppSearch(q) {
+    var box = document.getElementById('sfRes'); if (!box) return;
+    q = (q || '').trim().toLowerCase();
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    var a = [], b = [];
+    for (var i = 0; i < _cardDb.length && a.length < 8; i++) {
+      var c = _cardDb[i], n = (c.name || '').toLowerCase();
+      if (!/Monster/.test(c.type || '') || n.indexOf(q) < 0) continue;
+      (n.indexOf(q) === 0 ? a : b).push(c);
+    }
+    box.innerHTML = a.concat(b).slice(0, 8).map(function(c) { return '<button class="sim-fchip" data-oppid="' + c.id + '">' + _escHtml(c.name) + '</button>'; }).join('') || '<span class="sim-note">No monster with that name.</span>';
   }
 
   /* ── (v75) Fusion Summon ─────────────────────────────────────────────────────────────────────────────────────────
@@ -15433,6 +15593,7 @@
     var em = /except "([^"]+)"/.exec(cl); if (em) sp.except = em[1];
     var src = cl.slice(head ? head[0].length : 0).split(/,\s*(?:then|and if you do|also|but|and it)\b/)[0];
     var z = src.toLowerCase().replace(/(?:into|to) the deck|bottom of the deck|extra deck|"[^"]*"/g, ' ');
+    if (/either (?:field|side)|opponent'?s? (?:field|side|controls?)|your opponent controls/.test(z)) sp.zones.opp = 1;
     if (/\bhand\b/.test(z)) sp.zones.hand = 1;
     if (/\bfield\b|you control|pendulum zones?/.test(z)) sp.zones.field = 1;
     if (/\bgy\b|graveyards?\b/.test(z)) sp.zones.gy = 1;
@@ -15549,7 +15710,7 @@
   }
   function _simFusPool() {
     var F = _sim.fus, out = [], z = F.spec.zones, src = _simFind(F.u), srcIsMon = !!(src && _simIsMon(_simRecord(src.c.id)));
-    ['hand', 'field', 'gy', 'ban', 'deck'].forEach(function(k) {
+    ['hand', 'field', 'opp', 'gy', 'ban', 'deck'].forEach(function(k) {
       if (!z[k]) return;
       _sim[k].forEach(function(c) {
         var r = _simRecord(c.id); if (!_simIsMon(r)) return;
@@ -15643,7 +15804,7 @@
       var o = _simOpt(sf.c, xr.row, xr.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
       _sim.log.push(_simName(sf.c) + ': ' + (xr.row.kind || '').replace(/\s*\(.*\)$/, '') + ' — Fusion Summon');
     }
-    var d = F.spec.dest, names = st.picked.map(function(p) { return _simName(p.c); });
+    var d = F.spec.dest, names = st.picked.map(function(p) { return _simName(p.c) + (p.c.o ? ' (opponent’s)' : ''); });
     st.picked.forEach(function(p) {
       var to = (d === 'deck' || d === 'deck-bot') ? (p.c.x ? 'extra' : 'deck-bot') : d;
       simMove(p.c.u, to, 'Fusion Material', null, true, true);
@@ -15672,7 +15833,7 @@
   }
   function _simFusHTML(st) {
     var F = _sim.fus, sp = F.spec, sf = _simFind(F.u), sname = sf ? _simName(sf.c) : '?';
-    var zn = ['hand', 'field', 'gy', 'ban', 'deck'].filter(function(k) { return sp.zones[k]; }).map(function(k) { return _SIM_ZN[k]; }).join(', ');
+    var zn = ['hand', 'field', 'opp', 'gy', 'ban', 'deck'].filter(function(k) { return sp.zones[k]; }).map(function(k) { return _SIM_ZN[k]; }).join(', ');
     var extra = [];
     if (sp.incl) extra.push('must include ' + _escHtml(sname));
     if (sp.reqText) extra.push('must include ' + (/^an? /i.test(sp.reqText) ? '' : 'a ') + _escHtml(sp.reqText) + (sp.req ? '' : ' (not checked)'));
@@ -15705,8 +15866,11 @@
   function _simTiltHTML(c, big, flip) {
     var r = _simRecord(c.id), imgId = r && r.card_images && r.card_images[0] ? r.card_images[0].id : c.id;
     var src = 'https://images.ygoprodeck.com/images/' + (big ? 'cards/' : 'cards_small/') + imgId + '.jpg';
-    var ht = !c.x && !big && _simIsHT(c.id) ? '<span class="sim-badge" title="Quick Effect that works from the hand (read from the card text)">🖐</span>' : '';
-    return '<div class="sim-fan"><div class="sim-tilt">' + ht + '<div class="sim-im"><img src="' + src + '" alt="" onerror="this.style.opacity=0.15"></div><i class="sim-foil"></i><i class="sim-glare"></i>' + (flip ? '<div class="sim-cb"></div>' : '') + '</div></div>';
+    var ht = !c.x && !big && !c.tok && _simIsHT(c.id) ? '<span class="sim-badge" title="Quick Effect that works from the hand (read from the card text)">🖐</span>' : '';
+    var face = (r && r.syn && !r.card_images)
+      ? '<div class="sim-im sim-synf' + (c.tok ? ' tk' : ' op') + '"><b>' + (c.tok ? 'TOKEN' : 'OPPONENT') + '</b><span>' + _escHtml(r.name) + '</span><small>' + _escHtml([r.attribute, r.race, r.level != null ? 'Lv ' + r.level : ''].filter(Boolean).join(' · ')) + '</small><i>' + (r.atk != null ? r.atk : '?') + ' / ' + (r.def != null ? r.def : '?') + '</i></div>'
+      : '<div class="sim-im"><img src="' + src + '" alt="" onerror="this.style.opacity=0.15"></div>';
+    return '<div class="sim-fan"><div class="sim-tilt">' + ht + face + '<i class="sim-foil"></i><i class="sim-glare"></i>' + (flip ? '<div class="sim-cb"></div>' : '') + '</div></div>';
   }
   function _simCardHTML(c, i, n, hand, ov, z) {
     var r = _simRecord(c.id), name = r ? r.name : ('#' + c.id), fx = _sim.fx[c.u];
@@ -15726,13 +15890,13 @@
     var dots = (_forgeAssignments[c.id] || []).map(function(nm) { return '<i class="sim-dot" title="' + _escHtml(nm) + '" style="background:' + _forgeCatColor(nm) + ';color:' + _forgeCatColor(nm) + '"></i>'; }).join('');
     var st = '--c:' + _simTypeColor(r && r.type) + ';';
     if (hand) { var m = i - (n - 1) / 2; st += '--rot:' + (m * Math.min(4.5, 26 / Math.max(n, 1))).toFixed(2) + 'deg;--ty:' + (m * m * 2.2).toFixed(1) + 'px;--ov:' + ov + 'px;'; }
-    return '<div class="sim-card' + (_sim.sel === c.u && !FS ? ' sel' : '') + (c.x ? ' ex' : '') + (live.length ? ' play' : '') + fcls + '" data-u="' + c.u + '" title="' + _escHtml(name) + (live.length ? ' — can do now: ' + _escHtml(live.map(function(x) { return x.label; }).join(', ')) : '') + '" style="' + st + '">'
-      + _simTiltHTML(c, false, !!(fx && fx.flip)) + (icons ? '<div class="sim-playb">' + icons + '</div>' : '') + (fbadge ? '<div class="sim-fusb">' + fbadge + '</div>' : '') + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
+    return '<div class="sim-card' + (_sim.sel === c.u && !FS ? ' sel' : '') + (c.x ? ' ex' : '') + (live.length ? ' play' : '') + fcls + (c.tok ? ' tok' : '') + (c.o ? ' own-o' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + (live.length ? ' — can do now: ' + _escHtml(live.map(function(x) { return x.label; }).join(', ')) : '') + '" style="' + st + '">'
+      + _simTiltHTML(c, false, !!(fx && fx.flip)) + (icons ? '<div class="sim-playb">' + icons + '</div>' : '') + (fbadge ? '<div class="sim-fusb">' + fbadge + '</div>' : '') + (c.o && z !== 'opp' && z !== 'ogy' && z !== 'oban' ? '<div class="sim-ownb" title="Your opponent owns this card">OPP</div>' : '') + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
   }
-  function _simZoneHTML(key, title, cls) {
-    var arr = _sim[key], hand = key === 'hand', ov = -16;
+  function _simZoneHTML(key, title, cls, btns) {
+    var arr = _sim[key] || [], hand = key === 'hand', ov = -16;
     if (hand && arr.length > 1) { var main = document.getElementById('simMain'), avail = (main ? main.clientWidth : 700) - 76; ov = -Math.max(16, Math.ceil((arr.length * 98 - avail) / (arr.length - 1))); }
-    return '<div class="sim-zone ' + (cls || '') + '" data-z="' + key + '"><div class="sim-zone-t"><span>' + title + '</span><span>' + arr.length + '</span></div><div class="sim-row">'
+    return '<div class="sim-zone ' + (cls || '') + '" data-z="' + key + '"><div class="sim-zone-t"><span>' + title + '</span><span class="sim-zbtns">' + (btns || '') + '<span>' + arr.length + '</span></span></div><div class="sim-row">'
       + (arr.length ? arr.map(function(c, i) { return _simCardHTML(c, i, arr.length, hand, ov, key); }).join('') : '<div class="sim-empty">empty</div>') + '</div></div>';
   }
 
@@ -15774,21 +15938,30 @@
 
   function _simSelHTML() {
     if (_sim._fs) return _simFusHTML(_sim._fs);
+    if (_sim.form && window.innerWidth > 820) return _simFormHTML();
     var f = _sim.sel ? _simFind(_sim.sel) : null;
     if (!f) return '<div class="sim-zone"><div class="sim-zone-t"><span>SELECTED CARD</span></div><div class="sim-note">Tap a card to inspect it, move it, and see what it can reach in your deck.</div></div>';
     var c = f.c, r = _simRecord(c.id) || {}, mv = [];
     var add = function(to, label) { if (f.z !== to) mv.push('<button class="sim-mv" data-mv="' + to + '">' + label + '</button>'); };
-    if (c.x) { add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('extra', '↩ Extra Deck'); }
+    if (c.tok) { if (f.z === 'opp') add('field', '⚔ Take control'); else if (c.o) add('opp', '↩ Give back'); mv.push('<button class="sim-mv" data-mv="gone">✕ Remove (leaves the field)</button>'); }
+    else if (c.o) {
+      if (f.z === 'opp') add('field', '⚔ Take control'); else if (f.z === 'field') add('opp', '↩ Give back');
+      if (f.z !== 'opp' && f.z !== 'field') add('opp', '▶ Their field');
+      add('ogy', '⚰ Their GY'); add('oban', '🚫 Banish'); mv.push('<button class="sim-mv" data-mv="' + (c.x ? 'extra' : 'hand') + '">' + (c.x ? '↩ Their Extra Deck' : '✋ Their hand') + '</button>');
+      mv.push('<button class="sim-mv" data-mv="gone">✕ Remove</button>');
+    }
+    else if (c.x) { add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('extra', '↩ Extra Deck'); }
     else { add('hand', '✋ Hand'); add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('deck-top', '⤒ Deck top'); add('deck-bot', '⤓ Deck bottom'); }
     var info = [r.type, r.attribute, r.race, r.level ? 'Lv ' + r.level : r.rank ? 'Rank ' + r.rank : r.linkval ? 'Link ' + r.linkval : '', r.atk != null ? 'ATK ' + r.atk : ''].filter(Boolean).join(' · ');
-    return '<div class="sim-zone sel"><div class="sim-zone-t"><span>SELECTED · ' + _SIM_ZN[f.z].toUpperCase() + '</span></div>'
+    if (c.tok || r.syn) info = [c.tok ? 'Token' : 'Placeholder', r.attribute, r.race, r.level != null ? 'Lv ' + r.level : '', 'ATK ' + (r.atk != null ? r.atk : '?'), 'DEF ' + (r.def != null ? r.def : '?')].filter(Boolean).join(' · ');
+    return '<div class="sim-zone sel"><div class="sim-zone-t"><span>SELECTED · ' + _SIM_ZN[f.z].toUpperCase() + (c.o ? ' · OPPONENT’S CARD' : '') + '</span></div>'
       + '<div class="sim-insp"><div class="sim-big" style="--c:' + _simTypeColor(r.type) + '">' + _simTiltHTML(c, true, false) + '</div>'
       + '<div class="sim-insp-t"><div class="sim-sel-name">' + _escHtml(r.name || ('#' + c.id)) + '</div><div class="sim-note">' + _escHtml(info) + '</div>'
-      + '<div class="sim-mvrow"><button class="sim-mv alt" data-act="detail">ℹ Details</button><button class="sim-mv alt" data-act="adv">🔬 Advanced</button></div></div></div>'
+      + (r.syn ? '' : '<div class="sim-mvrow"><button class="sim-mv alt" data-act="detail">ℹ Details</button><button class="sim-mv alt" data-act="adv">🔬 Advanced</button></div>') + '</div></div>'
       + '<div class="sim-mvrow">' + mv.join('') + '</div>'
-      + _simUseHTML(c, f.z)
-      + '<div class="sim-hint-wrap"><div class="sim-zone-t"><span>WHAT IT CAN REACH</span></div>' + _simHintsHTML(c)
-      + '<div class="sim-note">Read from the card’s text via Connections, limited to cards in the matching zone. Conditions, once-per-turn limits and costs are not enforced. You decide what is legal.</div></div></div>';
+      + (c.tok || c.o ? (c.tok ? '<div class="sim-note">Tokens are monsters: they can be Tributed or used as material. A Token that leaves the field is removed.</div>' : '<div class="sim-note">Cards your opponent owns go to their own GY or banishment, even after you take control of them.</div>') : _simUseHTML(c, f.z))
+      + (r.syn ? '</div>' : '<div class="sim-hint-wrap"><div class="sim-zone-t"><span>WHAT IT CAN REACH</span></div>' + _simHintsHTML(c)
+      + '<div class="sim-note">Read from the card’s text via Connections, limited to cards in the matching zone. Conditions, once-per-turn limits and costs are not enforced. You decide what is legal.</div></div></div>');
   }
 
   /* ── Consistency test ── */
@@ -15864,7 +16037,11 @@
     var main = document.getElementById('simMain'), side = document.getElementById('simSide'); if (!main || !side) return;
     var keepM = main.scrollTop, keepS = side.scrollTop;
     _sim._fs = null; if (_sim.fus) { try { _sim._fs = _simFusState(); } catch (e) { _sim.fus = null; } }
-    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + _simPhaseHTML() + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
+    var narrow = window.innerWidth <= 820, formHere = _sim.form && !_sim._fs;
+    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
+      + _simZoneHTML('opp', '&#x1F464; OPPONENT’S FIELD', 'sim-oppz' + ((_sim.opp || []).length ? '' : ' none'), '<button class="sim-zb" data-act="addopp">&#xFF0B; Monster</button><button class="sim-zb" data-act="addotok">&#xFF0B; Token</button>')
+      + ((_sim.ogy || []).length ? _simZoneHTML('ogy', '⚰ OPPONENT’S GY', 'sim-oppz sm') : '') + ((_sim.oban || []).length ? _simZoneHTML('oban', '🚫 OPPONENT’S BANISHED', 'sim-oppz sm') : '')
+      + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD', '', '<button class="sim-zb" data-act="addtok">&#xFF0B; Token</button>') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
     side.innerHTML = _simSelHTML()
       + '<div class="sim-zone"><div class="sim-zone-t"><span>🃏 DECK</span><span>tap the pile to draw</span></div><div class="sim-pile" id="simDeckPile" data-act="draw" title="Draw a card"><i></i><i></i><i></i><b>' + _sim.deck.length + ' cards</b></div></div>'
       + _simZoneHTML('extra', '🌀 EXTRA DECK')
@@ -15959,7 +16136,8 @@
     ov.addEventListener('pointerup', function(e) { if (e.pointerType && e.pointerType !== 'mouse') { _simTiltReset(_simHov); _simHov = null; } });
     ov.addEventListener('click', function(e) {
       var card = e.target.closest('.sim-card');
-      if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
+      if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } _sim.form = null; _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
+      var oppb = e.target.closest('[data-oppid]'); if (oppb) { simOppAdd(+oppb.getAttribute('data-oppid')); return; }
       var fz = e.target.closest('[data-ffuse],[data-ftgt],[data-fun],[data-fdk]');
       if (fz && _sim.fus) {
         if (fz.hasAttribute('data-ffuse')) simFuse(+fz.getAttribute('data-ffuse'));
@@ -15984,6 +16162,12 @@
       if (a === 'draw') simDraw();
       else if (a === 'nextturn') simNextTurn();
       else if (a === 'fcancel') simFusCancel();
+      else if (a === 'addtok') simFormOpen('tok');
+      else if (a === 'addotok') simFormOpen('otok');
+      else if (a === 'addopp') simFormOpen('opp');
+      else if (a === 'formclose') { _sim.form = null; _simRender(); }
+      else if (a === 'formtok') simFormTok();
+      else if (a === 'formopp') simOppAdd(0);
       else if (a === 'fpanel') { var fp = document.querySelector('#simSide .sim-fus'); if (fp) fp.scrollIntoView({ behavior: _simReduced() ? 'auto' : 'smooth', block: 'start' }); }
       else if (a === 'ns') { _simSnap(); _sim.ns = !_sim.ns; _simRender(); }
       else if (a === 'detail' && f) openCardDetail(_simRecord(f.c.id));
@@ -15992,6 +16176,7 @@
       else if (a === 'testclose') simToggleTest();
       else if (a === 'copylog') { var txt = _sim.log.join('\n'); if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { showToast('Log copied', 'info', 1500); }); }
     });
+    ov.addEventListener('input', function(e) { if (e.target && e.target.id === 'sfSearch') _simOppSearch(e.target.value); });
     ov.addEventListener('change', function(e) {
       var t = e.target.getAttribute && e.target.getAttribute('data-tc');
       if (t) { _sim.testSel[t] = e.target.checked; _sim.testRes = null; }
@@ -16882,7 +17067,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 75;
+  var APP_VERSION = 76;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -18279,6 +18464,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="76"><span class="tut-ver">v76</span>&#x1FA99; <strong>Hand Lab tokens &amp; opponent</strong> — token effects make their tokens, + Token adds your own, and an opponent’s field for monsters you can take, tribute or use in "either field" Fusions</div>
           <div class="tut-new" data-since="75"><span class="tut-ver">v75</span>&#x1F300; <strong>Hand Lab Fusion Summons</strong> — use a Fusion card, tap the glowing materials, then the Fusion Monster; materials go to the GY, banishment or Deck as the card says</div>
           <div class="tut-new" data-since="74"><span class="tut-ver">v74</span>&#x1F528; <strong>Hand Lab turns</strong> — phase buttons, Next turn (draws, resets once-per-turn), cards that can do something now glow, and Use buttons for each effect</div>
           <div class="tut-new" data-since="73"><span class="tut-ver">v73</span>⚔️ <strong>Battle quick hits</strong> — 50 / 100 / 500 / 1000 buttons in the Battle panel (work with ×2 and Undo battle)</div>
@@ -18404,6 +18590,8 @@
           <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           🌀 <strong>Fusion Summon</strong>: Use a Fusion card (Polymerization, Miracle Fusion…) and it glows gold; materials that fit glow blue, so tap the ones you want; Fusion Monsters they can make glow purple, so tap one to summon it. Materials go where the card says (GY, banished, back to the Deck)<br>
+          🪙 <strong>Tokens</strong>: cards like Scapegoat make their tokens when you press Use, and <strong>+ Token</strong> adds any token yourself. Tokens can be tributes and materials; a token that leaves the field disappears<br>
+          👤 <strong>Opponent's field</strong>: <strong>+ Monster</strong> adds a real card by name or a placeholder with your own stats. Take control of it, use it in "either field" Fusions like Super Polymerization, and it goes to <em>their</em> GY<br>
           🎲 <strong>Consistency test</strong> — deals 1,000 to 20,000 random hands and shows how often they hold at least 1 or 2 cards from the groups you tick (starters, extenders…), or none at all</span><br><br>
         Tag cards with a 🏷 category in the Forge first, so the test knows what counts.
       </div>
