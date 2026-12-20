@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T00:14:31.313Z",
+  "updated": "2026-12-20T14:51:54.144Z",
   "banlist": {
     "current": "2026-10-19",
     "upcoming": null,
@@ -6119,69 +6119,99 @@
   },
   "tournaments": {
     "decks": 20,
-    "savedAt": "2026-12-13T05:14:52.970Z",
+    "savedAt": "2026-12-20T14:49:47.014Z",
     "minCards": 3,
     "archetypes": {
-      "Archfiend": {
-        "using": 1,
+      "@Ignister": {
+        "using": 2,
         "with": [
           [
-            "Dominus",
-            1
+            "Code Talker",
+            2
           ],
+          [
+            "Dominus",
+            2
+          ],
+          [
+            "Maliss",
+            2
+          ],
+          [
+            "Mulcharmy",
+            2
+          ],
+          [
+            "Yo-kai Girl",
+            2
+          ]
+        ],
+        "e": [
+          [
+            "@Ignister Maliss",
+            "Cardiff WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "@Ignister Maliss",
+            "Minneapolis WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Phantasm": {
+        "using": 1,
+        "with": [
           [
             "Light and Darkness Ritual",
             1
           ],
           [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Resonator",
-            1
-          ],
-          [
             "Yo-kai Girl",
             1
           ]
         ],
         "e": [
           [
-            "Red Dragon Archfiend Light and Darkness Ritual",
-            "Knoxville WCQ Regional",
-            "Top 4"
+            "Light and Darkness Ritual Sacred Beasts",
+            "Moonee Ponds WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
-      "Elemental HERO": {
-        "using": 1,
+      "Code Talker": {
+        "using": 2,
         "with": [
           [
-            "Destiny HERO",
-            1
+            "@Ignister",
+            2
           ],
           [
             "Dominus",
-            1
+            2
           ],
           [
-            "Kuriboh",
-            1
+            "Maliss",
+            2
           ],
           [
             "Mulcharmy",
-            1
+            2
           ],
           [
             "Yo-kai Girl",
-            1
+            2
           ]
         ],
         "e": [
           [
-            "Destiny HERO",
-            "Los Angeles WCQ Regional",
+            "@Ignister Maliss",
+            "Cardiff WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "@Ignister Maliss",
+            "Minneapolis WCQ Regional",
             "Top 8"
           ]
         ]
@@ -6201,106 +6231,20 @@
         "e": [
           [
             "Dark Time Wizard Radiant Typhoon",
-            "Asuncion WCQ Regional",
-            "Winner"
-          ]
-        ]
-      },
-      "Sky Striker": {
-        "using": 1,
-        "with": [
-          [
-            "Radiant Typhoon",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Radiant Typhoon Sky Striker",
-            "Asuncion WCQ Regional",
+            "Moonee Ponds WCQ Regional",
             "Top 8"
           ]
         ]
       },
-      "Angelechy": {
-        "using": 4,
-        "with": [
-          [
-            "Dominus",
-            4
-          ],
-          [
-            "Yo-kai Girl",
-            4
-          ],
-          [
-            "Mulcharmy",
-            3
-          ]
-        ],
-        "e": [
-          [
-            "Angelechy",
-            "Asuncion WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Tenpai Dragon Angelechy",
-            "Asuncion WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Angelechy",
-            "Catskill WCQ Regional",
-            "Top 4"
-          ]
-        ]
-      },
-      "Kuriboh": {
-        "using": 1,
-        "with": [
-          [
-            "Destiny HERO",
-            1
-          ],
-          [
-            "Dominus",
-            1
-          ],
-          [
-            "Elemental HERO",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Destiny HERO",
-            "Los Angeles WCQ Regional",
-            "Top 8"
-          ]
-        ]
-      },
-      "Ars Magna": {
+      "Magistus": {
         "using": 3,
         "with": [
           [
-            "Elfnote",
+            "Endymion",
             3
           ],
           [
-            "Medius",
+            "Fairy Tail",
             3
           ],
           [
@@ -6308,7 +6252,7 @@
             3
           ],
           [
-            "Power Patron",
+            "Witchcrafter",
             3
           ],
           [
@@ -6318,85 +6262,55 @@
         ],
         "e": [
           [
-            "Ars Magna Elfnote",
-            "Knoxville WCQ Regional",
+            "Witchcrafter Magistus Fairy Tail",
+            "Moonee Ponds WCQ Regional",
             "Winner"
           ],
           [
-            "Ars Magna Elfnote",
-            "Osijek WCQ Regional",
+            "Witchcrafter Magistus Fairy Tail",
+            "Peterborough WCQ Regional",
             "Runner-Up"
           ],
           [
-            "Ars Magna Elfnote",
-            "YCS Bologna",
-            "Top 64"
-          ]
-        ]
-      },
-      "Yo-kai Girl": {
-        "using": 18,
-        "with": [
-          [
-            "Mulcharmy",
-            16
-          ],
-          [
-            "Dominus",
-            11
-          ],
-          [
-            "Toon",
-            6
-          ],
-          [
-            "Angelechy",
-            4
-          ],
-          [
-            "Ars Magna",
-            3
-          ],
-          [
-            "Elfnote",
-            3
-          ],
-          [
-            "Medius",
-            3
-          ],
-          [
-            "Power Patron",
-            3
-          ]
-        ],
-        "e": [
-          [
-            "Angelechy",
-            "Asuncion WCQ Regional",
+            "Witchcrafter Magistus Fairy Tail",
+            "Aracaju WCQ Regional",
             "Runner-Up"
-          ],
-          [
-            "Tenpai Dragon Angelechy",
-            "Asuncion WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Primite Blue-Eyes",
-            "Asuncion WCQ Regional",
-            "Top 4"
           ]
         ]
       },
-      "Resonator": {
+      "Ashtra": {
         "using": 1,
         "with": [
           [
-            "Archfiend",
+            "Angelechy",
             1
           ],
           [
             "Dominus",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Ashtra Angelechy",
+            "Belfast WCQ Regional",
+            "Top 4"
+          ]
+        ]
+      },
+      "Dark Magician": {
+        "using": 1,
+        "with": [
+          [
+            "Horus",
             1
           ],
           [
@@ -6406,6 +6320,84 @@
           [
             "Mulcharmy",
             1
+          ]
+        ],
+        "e": [
+          [
+            "Horus Light and Darkness Ritual",
+            "YCS Bologna",
+            "Top 64"
+          ]
+        ]
+      },
+      "Angelechy": {
+        "using": 3,
+        "with": [
+          [
+            "Dominus",
+            3
+          ],
+          [
+            "Mulcharmy",
+            3
+          ],
+          [
+            "Yo-kai Girl",
+            3
+          ],
+          [
+            "Ashtra",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Angelechy",
+            "CoreTCG Remote Duel WCQ Regional",
+            "Winner"
+          ],
+          [
+            "Ashtra Angelechy",
+            "Belfast WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Angelechy",
+            "Athens WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Kuriboh": {
+        "using": 1,
+        "with": [
+          [
+            "Ars Magna",
+            1
+          ],
+          [
+            "Artmage",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Pendulum",
+            1
+          ],
+          [
+            "Power Patron",
+            1
           ],
           [
             "Yo-kai Girl",
@@ -6414,9 +6406,205 @@
         ],
         "e": [
           [
-            "Red Dragon Archfiend Light and Darkness Ritual",
-            "Knoxville WCQ Regional",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Labrynth": {
+        "using": 1,
+        "with": [
+          [
+            "Dominus",
+            1
+          ],
+          [
+            "Raise Moon",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Raise Moon Labrynth",
+            "Moonee Ponds WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Ars Magna": {
+        "using": 1,
+        "with": [
+          [
+            "Artmage",
+            1
+          ],
+          [
+            "Kuriboh",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Pendulum",
+            1
+          ],
+          [
+            "Power Patron",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Artmage": {
+        "using": 1,
+        "with": [
+          [
+            "Ars Magna",
+            1
+          ],
+          [
+            "Kuriboh",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Pendulum",
+            1
+          ],
+          [
+            "Power Patron",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Yo-kai Girl": {
+        "using": 12,
+        "with": [
+          [
+            "Mulcharmy",
+            11
+          ],
+          [
+            "Dominus",
+            7
+          ],
+          [
+            "Angelechy",
+            3
+          ],
+          [
+            "Endymion",
+            3
+          ],
+          [
+            "Fairy Tail",
+            3
+          ],
+          [
+            "Magistus",
+            3
+          ],
+          [
+            "Witchcrafter",
+            3
+          ],
+          [
+            "@Ignister",
+            2
+          ]
+        ],
+        "e": [
+          [
+            "@Ignister Maliss",
+            "Cardiff WCQ Regional",
             "Top 4"
+          ],
+          [
+            "Angelechy",
+            "CoreTCG Remote Duel WCQ Regional",
+            "Winner"
+          ],
+          [
+            "Light and Darkness Ritual Sacred Beasts",
+            "Moonee Ponds WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Greed": {
+        "using": 3,
+        "with": [
+          [
+            "Mulcharmy",
+            3
+          ],
+          [
+            "Trirealm Rift",
+            3
+          ],
+          [
+            "Raise Moon",
+            2
+          ]
+        ],
+        "e": [
+          [
+            "Trirealm Rift",
+            "Preston WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Trirealm Rift",
+            "Belfast WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Trirealm Rift",
+            "Peterborough WCQ Regional",
+            "Top 8"
           ]
         ]
       },
@@ -6447,118 +6635,20 @@
         "e": [
           [
             "Primite Blue-Eyes",
-            "Asuncion WCQ Regional",
+            "Moonee Ponds WCQ Regional",
             "Top 4"
           ]
         ]
       },
-      "Light and Darkness Ritual": {
+      "Pendulum": {
         "using": 1,
         "with": [
           [
-            "Archfiend",
+            "Ars Magna",
             1
           ],
           [
-            "Dominus",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Resonator",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Red Dragon Archfiend Light and Darkness Ritual",
-            "Knoxville WCQ Regional",
-            "Top 4"
-          ]
-        ]
-      },
-      "Toon": {
-        "using": 6,
-        "with": [
-          [
-            "Mulcharmy",
-            6
-          ],
-          [
-            "Yo-kai Girl",
-            6
-          ],
-          [
-            "Dominus",
-            4
-          ],
-          [
-            "Ryzeal",
-            2
-          ],
-          [
-            "Tri-Brigade",
-            2
-          ],
-          [
-            "Aesir",
-            1
-          ],
-          [
-            "Radiant Typhoon",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Tri-Brigade Toon",
-            "Asuncion WCQ Regional",
-            "Top 8"
-          ],
-          [
-            "Toon",
-            "Asuncion WCQ Regional",
-            "Top 8"
-          ],
-          [
-            "Radiant Typhoon Tri-Brigade Toon",
-            "Queretaro WCQ Regional",
-            "Runner-Up"
-          ]
-        ]
-      },
-      "Raise Moon": {
-        "using": 1,
-        "with": [
-          [
-            "Mulcharmy",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Raise Moon",
-            "Queretaro WCQ Regional",
-            "Winner"
-          ]
-        ]
-      },
-      "Destiny HERO": {
-        "using": 1,
-        "with": [
-          [
-            "Dominus",
-            1
-          ],
-          [
-            "Elemental HERO",
+            "Artmage",
             1
           ],
           [
@@ -6566,7 +6656,19 @@
             1
           ],
           [
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ],
+          [
             "Mulcharmy",
+            1
+          ],
+          [
+            "Power Patron",
             1
           ],
           [
@@ -6576,97 +6678,179 @@
         ],
         "e": [
           [
-            "Destiny HERO",
-            "Los Angeles WCQ Regional",
-            "Top 8"
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
-      "Aesir": {
-        "using": 1,
+      "Light and Darkness Ritual": {
+        "using": 3,
         "with": [
+          [
+            "Mulcharmy",
+            2
+          ],
+          [
+            "Yo-kai Girl",
+            2
+          ],
+          [
+            "Ars Magna",
+            1
+          ],
+          [
+            "Artmage",
+            1
+          ],
+          [
+            "Dark Magician",
+            1
+          ],
+          [
+            "Horus",
+            1
+          ],
+          [
+            "Kuriboh",
+            1
+          ],
+          [
+            "Medius",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Horus Light and Darkness Ritual",
+            "YCS Bologna",
+            "Top 64"
+          ],
+          [
+            "Light and Darkness Ritual Sacred Beasts",
+            "Moonee Ponds WCQ Regional",
+            "Runner-Up"
+          ],
+          [
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Raise Moon": {
+        "using": 3,
+        "with": [
+          [
+            "Greed",
+            2
+          ],
+          [
+            "Mulcharmy",
+            2
+          ],
+          [
+            "Trirealm Rift",
+            2
+          ],
           [
             "Dominus",
             1
           ],
           [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Toon",
-            1
-          ],
-          [
-            "Yo-kai Girl",
+            "Labrynth",
             1
           ]
         ],
         "e": [
           [
-            "Toon",
-            "Asuncion WCQ Regional",
+            "Trirealm Rift",
+            "Preston WCQ Regional",
             "Top 8"
+          ],
+          [
+            "Raise Moon Labrynth",
+            "Moonee Ponds WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Trirealm Rift",
+            "Belfast WCQ Regional",
+            "Top 4"
           ]
         ]
       },
-      "Dododo": {
-        "using": 1,
+      "Endymion": {
+        "using": 3,
         "with": [
           [
-            "Gagaga",
-            1
+            "Fairy Tail",
+            3
+          ],
+          [
+            "Magistus",
+            3
           ],
           [
             "Mulcharmy",
-            1
+            3
           ],
           [
-            "Ryzeal",
-            1
+            "Witchcrafter",
+            3
           ],
           [
             "Yo-kai Girl",
-            1
+            3
           ]
         ],
         "e": [
           [
-            "Onomat Ryzeal",
-            "Asuncion WCQ Regional",
-            "Top 8"
+            "Witchcrafter Magistus Fairy Tail",
+            "Moonee Ponds WCQ Regional",
+            "Winner"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Peterborough WCQ Regional",
+            "Runner-Up"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Aracaju WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
       "Dominus": {
-        "using": 11,
+        "using": 8,
         "with": [
           [
-            "Yo-kai Girl",
-            11
+            "Mulcharmy",
+            7
           ],
           [
-            "Mulcharmy",
-            10
+            "Yo-kai Girl",
+            7
           ],
           [
             "Angelechy",
-            4
+            3
           ],
           [
-            "Toon",
-            4
-          ],
-          [
-            "Ryzeal",
+            "@Ignister",
             2
           ],
           [
-            "Aesir",
-            1
+            "Code Talker",
+            2
           ],
           [
-            "Archfiend",
+            "Maliss",
+            2
+          ],
+          [
+            "Ashtra",
             1
           ],
           [
@@ -6676,239 +6860,263 @@
         ],
         "e": [
           [
+            "@Ignister Maliss",
+            "Cardiff WCQ Regional",
+            "Top 4"
+          ],
+          [
             "Angelechy",
-            "Asuncion WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Tenpai Dragon Angelechy",
-            "Asuncion WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Primite Blue-Eyes",
-            "Asuncion WCQ Regional",
-            "Top 4"
-          ]
-        ]
-      },
-      "Elfnote": {
-        "using": 3,
-        "with": [
-          [
-            "Ars Magna",
-            3
-          ],
-          [
-            "Medius",
-            3
-          ],
-          [
-            "Mulcharmy",
-            3
-          ],
-          [
-            "Power Patron",
-            3
-          ],
-          [
-            "Yo-kai Girl",
-            3
-          ]
-        ],
-        "e": [
-          [
-            "Ars Magna Elfnote",
-            "Knoxville WCQ Regional",
+            "CoreTCG Remote Duel WCQ Regional",
             "Winner"
           ],
           [
-            "Ars Magna Elfnote",
-            "Osijek WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "YCS Bologna",
-            "Top 64"
+            "Raise Moon Labrynth",
+            "Moonee Ponds WCQ Regional",
+            "Top 8"
           ]
         ]
       },
-      "Ryzeal": {
-        "using": 3,
+      "Horus": {
+        "using": 1,
         "with": [
           [
-            "Mulcharmy",
-            3
-          ],
-          [
-            "Yo-kai Girl",
-            3
-          ],
-          [
-            "Dominus",
-            2
-          ],
-          [
-            "Toon",
-            2
-          ],
-          [
-            "Dododo",
+            "Dark Magician",
             1
           ],
           [
-            "Gagaga",
+            "Light and Darkness Ritual",
+            1
+          ],
+          [
+            "Mulcharmy",
             1
           ]
         ],
         "e": [
           [
-            "Onomat Ryzeal",
-            "Asuncion WCQ Regional",
-            "Top 8"
-          ],
-          [
-            "Ryzeal Toon",
-            "Queretaro WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Ryzeal Toon",
+            "Horus Light and Darkness Ritual",
             "YCS Bologna",
             "Top 64"
+          ]
+        ]
+      },
+      "Exosister": {
+        "using": 1,
+        "with": [
+          [
+            "Dominus",
+            1
+          ],
+          [
+            "Mulcharmy",
+            1
+          ],
+          [
+            "Yo-kai Girl",
+            1
+          ]
+        ],
+        "e": [
+          [
+            "Exosister",
+            "Salzgitter WCQ Regional",
+            "Runner-Up"
+          ]
+        ]
+      },
+      "Fairy Tail": {
+        "using": 3,
+        "with": [
+          [
+            "Endymion",
+            3
+          ],
+          [
+            "Magistus",
+            3
+          ],
+          [
+            "Mulcharmy",
+            3
+          ],
+          [
+            "Witchcrafter",
+            3
+          ],
+          [
+            "Yo-kai Girl",
+            3
+          ]
+        ],
+        "e": [
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Moonee Ponds WCQ Regional",
+            "Winner"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Peterborough WCQ Regional",
+            "Runner-Up"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Aracaju WCQ Regional",
+            "Runner-Up"
           ]
         ]
       },
       "Forbidden": {
-        "using": 1,
+        "using": 2,
         "with": [
+          [
+            "Radiant Typhoon",
+            2
+          ],
           [
             "Magician",
             1
           ],
           [
-            "Radiant Typhoon",
+            "Mulcharmy",
             1
           ]
         ],
         "e": [
           [
             "Dark Time Wizard Radiant Typhoon",
-            "Asuncion WCQ Regional",
-            "Winner"
-          ]
-        ]
-      },
-      "Gagaga": {
-        "using": 1,
-        "with": [
-          [
-            "Dododo",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Ryzeal",
-            1
-          ],
-          [
-            "Yo-kai Girl",
-            1
-          ]
-        ],
-        "e": [
-          [
-            "Onomat Ryzeal",
-            "Asuncion WCQ Regional",
+            "Moonee Ponds WCQ Regional",
             "Top 8"
+          ],
+          [
+            "Radiant Typhoon",
+            "Belfast WCQ Regional",
+            "Winner"
           ]
         ]
       },
       "Power Patron": {
-        "using": 3,
+        "using": 1,
         "with": [
           [
             "Ars Magna",
-            3
+            1
           ],
           [
-            "Elfnote",
-            3
+            "Artmage",
+            1
+          ],
+          [
+            "Kuriboh",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
           ],
           [
             "Medius",
-            3
+            1
           ],
           [
             "Mulcharmy",
-            3
+            1
+          ],
+          [
+            "Pendulum",
+            1
           ],
           [
             "Yo-kai Girl",
-            3
+            1
           ]
         ],
         "e": [
           [
-            "Ars Magna Elfnote",
-            "Knoxville WCQ Regional",
-            "Winner"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Osijek WCQ Regional",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
             "Runner-Up"
+          ]
+        ]
+      },
+      "Maliss": {
+        "using": 2,
+        "with": [
+          [
+            "@Ignister",
+            2
           ],
           [
-            "Ars Magna Elfnote",
-            "YCS Bologna",
-            "Top 64"
+            "Code Talker",
+            2
+          ],
+          [
+            "Dominus",
+            2
+          ],
+          [
+            "Mulcharmy",
+            2
+          ],
+          [
+            "Yo-kai Girl",
+            2
+          ]
+        ],
+        "e": [
+          [
+            "@Ignister Maliss",
+            "Cardiff WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "@Ignister Maliss",
+            "Minneapolis WCQ Regional",
+            "Top 8"
           ]
         ]
       },
       "Medius": {
-        "using": 3,
+        "using": 1,
         "with": [
           [
             "Ars Magna",
-            3
+            1
           ],
           [
-            "Elfnote",
-            3
+            "Artmage",
+            1
+          ],
+          [
+            "Kuriboh",
+            1
+          ],
+          [
+            "Light and Darkness Ritual",
+            1
           ],
           [
             "Mulcharmy",
-            3
+            1
+          ],
+          [
+            "Pendulum",
+            1
           ],
           [
             "Power Patron",
-            3
+            1
           ],
           [
             "Yo-kai Girl",
-            3
+            1
           ]
         ],
         "e": [
           [
-            "Ars Magna Elfnote",
-            "Knoxville WCQ Regional",
-            "Winner"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "Osijek WCQ Regional",
+            "Ars Magna Power Patron Light and Darkness Ritual",
+            "Edmonton WCQ Regional",
             "Runner-Up"
-          ],
-          [
-            "Ars Magna Elfnote",
-            "YCS Bologna",
-            "Top 64"
           ]
         ]
       },
@@ -6917,52 +7125,52 @@
         "with": [
           [
             "Yo-kai Girl",
-            16
+            11
           ],
           [
             "Dominus",
-            10
-          ],
-          [
-            "Toon",
-            6
+            7
           ],
           [
             "Angelechy",
             3
           ],
           [
-            "Ars Magna",
+            "Endymion",
             3
           ],
           [
-            "Elfnote",
+            "Fairy Tail",
             3
           ],
           [
-            "Medius",
+            "Greed",
             3
           ],
           [
-            "Power Patron",
+            "Magistus",
+            3
+          ],
+          [
+            "Trirealm Rift",
             3
           ]
         ],
         "e": [
           [
+            "Radiant Typhoon",
+            "Preston WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "@Ignister Maliss",
+            "Cardiff WCQ Regional",
+            "Top 4"
+          ],
+          [
             "Angelechy",
-            "Asuncion WCQ Regional",
-            "Runner-Up"
-          ],
-          [
-            "Tenpai Dragon Angelechy",
-            "Asuncion WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Primite Blue-Eyes",
-            "Asuncion WCQ Regional",
-            "Top 4"
+            "CoreTCG Remote Duel WCQ Regional",
+            "Winner"
           ]
         ]
       },
@@ -6993,7 +7201,7 @@
         "e": [
           [
             "Primite Blue-Eyes",
-            "Asuncion WCQ Regional",
+            "Moonee Ponds WCQ Regional",
             "Top 4"
           ]
         ]
@@ -7002,49 +7210,33 @@
         "using": 3,
         "with": [
           [
-            "Yo-kai Girl",
+            "Forbidden",
             2
           ],
           [
-            "Forbidden",
-            1
+            "Mulcharmy",
+            2
           ],
           [
             "Magician",
-            1
-          ],
-          [
-            "Mulcharmy",
-            1
-          ],
-          [
-            "Sky Striker",
-            1
-          ],
-          [
-            "Toon",
-            1
-          ],
-          [
-            "Tri-Brigade",
             1
           ]
         ],
         "e": [
           [
-            "Dark Time Wizard Radiant Typhoon",
-            "Asuncion WCQ Regional",
-            "Winner"
-          ],
-          [
-            "Radiant Typhoon Sky Striker",
-            "Asuncion WCQ Regional",
+            "Radiant Typhoon",
+            "Preston WCQ Regional",
             "Top 8"
           ],
           [
-            "Radiant Typhoon Tri-Brigade Toon",
-            "Queretaro WCQ Regional",
-            "Runner-Up"
+            "Dark Time Wizard Radiant Typhoon",
+            "Moonee Ponds WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Radiant Typhoon",
+            "Belfast WCQ Regional",
+            "Winner"
           ]
         ]
       },
@@ -7075,40 +7267,83 @@
         "e": [
           [
             "Primite Blue-Eyes",
-            "Asuncion WCQ Regional",
+            "Moonee Ponds WCQ Regional",
             "Top 4"
           ]
         ]
       },
-      "Tri-Brigade": {
-        "using": 2,
+      "Trirealm Rift": {
+        "using": 3,
         "with": [
           [
+            "Greed",
+            3
+          ],
+          [
             "Mulcharmy",
-            2
+            3
           ],
           [
-            "Toon",
+            "Raise Moon",
             2
-          ],
-          [
-            "Yo-kai Girl",
-            2
-          ],
-          [
-            "Radiant Typhoon",
-            1
           ]
         ],
         "e": [
           [
-            "Tri-Brigade Toon",
-            "Asuncion WCQ Regional",
+            "Trirealm Rift",
+            "Preston WCQ Regional",
             "Top 8"
           ],
           [
-            "Radiant Typhoon Tri-Brigade Toon",
-            "Queretaro WCQ Regional",
+            "Trirealm Rift",
+            "Belfast WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Trirealm Rift",
+            "Peterborough WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
+      "Witchcrafter": {
+        "using": 3,
+        "with": [
+          [
+            "Endymion",
+            3
+          ],
+          [
+            "Fairy Tail",
+            3
+          ],
+          [
+            "Magistus",
+            3
+          ],
+          [
+            "Mulcharmy",
+            3
+          ],
+          [
+            "Yo-kai Girl",
+            3
+          ]
+        ],
+        "e": [
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Moonee Ponds WCQ Regional",
+            "Winner"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Peterborough WCQ Regional",
+            "Runner-Up"
+          ],
+          [
+            "Witchcrafter Magistus Fairy Tail",
+            "Aracaju WCQ Regional",
             "Runner-Up"
           ]
         ]
