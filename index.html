@@ -17669,13 +17669,13 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 80;
+  var APP_VERSION = 81;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
-    // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
+    // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
     document.querySelectorAll('#tutWhatsNew .tut-new').forEach(function(el) {
       var since = parseInt(el.getAttribute('data-since'), 10);
-      el.style.display = (!isNaN(since) && APP_VERSION - since > 30) ? 'none' : '';
+      el.style.display = (!isNaN(since) && APP_VERSION - since > 20) ? 'none' : '';
     });
   }
   var _tutorialSlide = 0;
