@@ -3151,6 +3151,12 @@
   .sim-fus-n { background:none; border:0; padding:0; color:#e6d2ff; font-weight:600; font-size:13px; cursor:pointer; text-align:left; min-height:28px; }
   .sim-note.warn { color:#ffcc66; }
   .sim-fusbar { display:none; }
+  .sim-trigbar { border:1px solid #ffcf5a; background:rgba(48,36,6,.92); border-radius:10px; padding:8px 10px; margin:0 0 10px; box-shadow:0 0 14px rgba(255,207,90,.25); }
+  .sim-trigbar-t { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#ffd77a; margin-bottom:4px; }
+  .sim-trig-r { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--text); padding:3px 0; }
+  .sim-trig-r span { flex:1 1 180px; }
+  .sim-trig-r .sim-mv { min-height:36px; }
+  @media (max-width: 820px) { .sim-trigbar { position:sticky; top:0; z-index:29; } }
   .sim-rsz { border-color:#6cc8ff !important; }
   .sim-rs-l { font-size:14px; font-weight:600; color:var(--text); margin:4px 0 6px; }
   .sim-rs-cost { font-size:10px; letter-spacing:.08em; background:#7a2026; color:#fff; border-radius:6px; padding:1px 6px; vertical-align:middle; }
@@ -15205,7 +15211,7 @@
     _sim.opp = []; _sim.ogy = []; _sim.oban = []; _sim.form = null;   // (v76) opponent's side
     _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
     _sim.fus = null; _sim.rs = null;
-    _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false;   // (v74) the opening hand starts in Main Phase 1 of turn 1
+    _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; _sim.nsx = []; _sim.pend = {};   // (v74, v79) the opening hand starts in Main Phase 1 of turn 1
   }
   function simOpen() {
     if (!_deckList.main.length) { showToast('⚠️ Add cards to the Main Deck first', 'warning', 2500); return; }
@@ -15269,14 +15275,14 @@
   }
   function _simSnap() {
     _sim.undo.push(JSON.stringify({ deck: _sim.deck, hand: _sim.hand, field: _sim.field, gy: _sim.gy, ban: _sim.ban, extra: _sim.extra, opp: _sim.opp || [], ogy: _sim.ogy || [], oban: _sim.oban || [], n: _sim.log.length,
-                                    tp: { turn: _sim.turn, phase: _sim.phase, used: _sim.used, ns: _sim.ns } }));
+                                    tp: { turn: _sim.turn, phase: _sim.phase, used: _sim.used, ns: _sim.ns, nsx: _sim.nsx || [], pend: _sim.pend || {} } }));
     if (_sim.undo.length > 80) _sim.undo.shift();
   }
   function simUndo() {
     if (!_sim.undo.length) return;
     var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null;
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra', 'opp', 'ogy', 'oban'].forEach(function(z) { _sim[z] = s[z] || []; });
-    if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; }
+    if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; _sim.nsx = s.tp.nsx || []; _sim.pend = s.tp.pend || {}; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
   }
   function _simGhost(u) {
@@ -15317,6 +15323,15 @@
     _sim.log.push(_simName(c) + ': ' + _SIM_ZN[f.z] + ' → ' + _SIM_ZN[dest] + (to === 'deck-top' ? ' (top)' : to === 'deck-bot' ? ' (bottom)' : '') + (why ? '  — ' + why : ''));
     if (keepSel && _simFind(keepSel)) _sim.sel = keepSel;
     else if (to !== 'deck-top' && to !== 'deck-bot' && dest !== 'extra') _sim.sel = c.u; else if (dest === 'deck' || dest === 'extra') _sim.sel = null;
+    /* (v79) events for triggers */
+    try {
+      var ev = null, rr = _simRecord(c.id), mon = _simIsMon(rr);
+      if (dest === 'field' && mon && f.z !== 'field' && f.z !== 'opp') ev = /^Normal Summon/.test(why || '') ? 'ns' : (/control|give back|^Set/i.test(why || '') ? null : 'ss');
+      else if ((dest === 'gy' || dest === 'ogy') && f.z !== dest) ev = 'gy';
+      else if ((dest === 'ban' || dest === 'oban') && f.z !== dest) ev = 'ban';
+      else if (dest === 'hand' && f.z === 'deck' && !/draw/i.test(why || '')) ev = 'add';
+      if (ev) _simEvent({ ev: ev, from: f.z, why: why || '', how: why || '', c: c, r: rr });
+    } catch (e2) {}
     if (!noRender) _simRender();
   }
 
@@ -15329,7 +15344,7 @@
      (a Normal Spell goes to the GY, "discard this card" goes to the GY, a built-in summon goes to the field…). */
   var _SIM_PH = ['Draw', 'Standby', 'Main 1', 'Battle', 'Main 2', 'End'];
   var _simAdvCache = {};
-  function _simTP() { if (_sim.turn == null) { _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; } if (!_sim.used) _sim.used = {}; }
+  function _simTP() { if (_sim.turn == null) { _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; } if (!_sim.used) _sim.used = {}; if (!_sim.nsx) _sim.nsx = []; if (!_sim.pend) _sim.pend = {}; }
   function _simRows(id) {
     if (_simAdvCache[id] !== undefined) return _simAdvCache[id];
     var r = _simRecord(id), rows = [];
@@ -15364,10 +15379,11 @@
     if (!r || c.tok) return out;
     var ph = _sim.phase, main = ph === 2 || ph === 4;
     var isM = _simIsMon(r), qp = /Quick-Play/.test(r.race || ''), setPrev = c.setT != null && c.setT < _sim.turn;
-    if (z === 'hand' && isM && !c.x && main && !_sim.ns && !/Ritual|Fusion|Synchro|XYZ|Link|Token/.test(r.type)) {
+    var nsg = (z === 'hand' && isM && !c.x && main && !/Ritual|Fusion|Synchro|XYZ|Link|Token/.test(r.type)) ? _simNsGrant(r) : null;
+    if (nsg) {
       var lv = r.level || 0, need = lv >= 7 ? 2 : lv >= 5 ? 1 : 0;
       var mons = _sim.field.filter(function(f) { return _simIsMon(_simRecord(f.id)); }).length;
-      if (mons >= need) out.push({ icon: '▶', label: need ? 'Tribute Summon (' + need + ' tribute' + (need > 1 ? 's' : '') + ')' : 'Normal Summon', use: 'ns', text: need ? 'Send the tribute' + (need > 1 ? 's' : '') + ' to the GY yourself.' : '' });
+      if (mons >= need) out.push({ icon: '▶', label: (nsg.kind === 'main' ? '' : 'Extra ') + (need ? 'Tribute Summon (' + need + ' tribute' + (need > 1 ? 's' : '') + ')' : 'Normal Summon') + (nsg.kind === 'main' ? '' : ' — ' + nsg.label), use: 'ns', text: need ? 'Send the tribute' + (need > 1 ? 's' : '') + ' to the GY yourself.' : '' });
     }
     _simRows(c.id).forEach(function(x) {
       var row = x.row, k = _simKind(r, row), from = _simFrom(row), ok = false, icon = '', trig = false;
@@ -15378,15 +15394,17 @@
       else if (/Ignition/.test(k)) { icon = '⚡'; ok = from === z && main && (from !== 'field' || isM || c.fu); }
       else if (/Trigger/.test(k)) {   // shown for information: a trigger needs its event to happen
         icon = '🔔'; trig = true;
+        if (_sim.pend && _sim.pend[c.u + ':' + x.i]) { trig = false; ok = true; }
         var tz = from === 'field' && /sent to the GY|sent to your GY|is destroyed|goes to the GY|placed in the GY/i.test(String(row.condition || row.text || '')) ? 'gy'
                : from === 'field' && /is banished/i.test(String(row.condition || row.text || '')) ? 'ban' : from;
-        ok = tz === z;
+        if (trig) ok = tz === z;
       }
       if (!ok) return;
       var o = _simOpt(c, row, x.i), used = !!(o && (_sim.used[o.key] || 0) >= o.max), fus = !trig && !!_simFusSpecOf(x);
       if (fus) icon = '&#x1F300;';
       var tks = !trig && _simTokSpecOf(x);
-      out.push({ icon: icon, fus: fus, label: k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : '') + (tks ? ' → ' + tks.n + (tks.vary ? '+' : '') + ' ' + tks.name + (tks.opp ? ' (opponent’s field)' : '') : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
+      var pd = _sim.pend && _sim.pend[c.u + ':' + x.i];
+      out.push({ icon: icon, fus: fus, label: (pd ? 'Triggered (' + pd.why + ') — ' : '') + k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : '') + (tks ? ' → ' + tks.n + (tks.vary ? '+' : '') + ' ' + tks.name + (tks.opp ? ' (opponent’s field)' : '') : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
     });
     return out;
   }
@@ -15395,7 +15413,8 @@
     var h = '<div class="sim-phase"><span class="sim-turn">TURN ' + _sim.turn + '</span>';
     _SIM_PH.forEach(function(p, i) { h += '<button class="sim-ph' + (i === _sim.phase ? ' on' : '') + '" data-ph="' + i + '">' + p + '</button>'; });
     h += '<button class="sim-ph nxt" data-act="nextturn" title="Start your next turn: resets once-per-turn effects and the Normal Summon, then draws">Next turn &#x25B6;</button>';
-    h += '<button class="sim-ns' + (_sim.ns ? ' used' : '') + '" data-act="ns" title="Tap to switch">' + (_sim.ns ? '&#x2713; Normal Summon used' : '&#x25B6; Normal Summon available') + '</button></div>';
+    var nx = (_sim.nsx || []).length;
+    h += '<button class="sim-ns' + (_sim.ns ? ' used' : '') + '" data-act="ns" title="Tap to switch">' + (_sim.ns ? '&#x2713; Normal Summon used' : '&#x25B6; Normal Summon available') + (nx ? ' · +' + nx + ' extra' : '') + '</button></div>';
     return h + '<div class="sim-legend">Glowing cards have something to start now: &#x25B6; Summon · &#x26A1; Ignition · &#x1F590; Quick · &#x2728; Spell · &#x1FAA4; Trap · &#x2934; Special Summon · &#x1F300; Fusion Summon. Read from card text: costs, targets and conditions are not checked.</div>';
   }
   function _simUseHTML(c, z) {
@@ -15416,7 +15435,7 @@
   }
   function simNextTurn() {
     _simTP(); _simSnap();
-    _sim.turn++; _sim.phase = 0; _sim.ns = false;
+    _sim.turn++; _sim.phase = 0; _sim.ns = false; _sim.nsx = []; _sim.pend = {};
     Object.keys(_sim.used).forEach(function(k) { if (!/^d:/.test(k)) delete _sim.used[k]; });
     var drew = '';
     if (_sim.deck.length) { var c = _sim.deck.shift(); _sim.hand.push(c); _sim.fx[c.u] = { to: 'hand', from: 'deck', flip: true, delay: 0 }; drew = ' · Draw: ' + _simName(c); }
@@ -15428,16 +15447,21 @@
     _simTP();
     var c = f.c, r = _simRecord(c.id) || {}, name = _simName(c);
     if (what === 'ns') {
-      if (_sim.ns) return;
-      _simSnap(); _sim.ns = true;
-      simMove(u, 'field', 'Normal Summon', null, true);
+      var gr = _simNsGrant(r); if (!gr) return;
+      _simSnap();
+      if (gr.kind === 'main') _sim.ns = true;
+      else if (gr.kind === 'nsx') _sim.nsx.splice(gr.i, 1);
+      else _sim.used[gr.key] = 1;
+      simMove(u, 'field', 'Normal Summon' + (gr.kind === 'main' ? '' : ' (extra: ' + gr.label + ')'), null, true);
       return;
     }
     var x = _simRows(c.id).filter(function(y) { return y.i === +what; })[0]; if (!x) return;
     var row = x.row, k = row.kind || '', txt = row.text || '';
     if (_simFusSpecOf(x)) { simFusStart(u, x); return; }   // (v75) Fusion Summon: pick materials, then the Fusion Monster
     _simSnap();
+    if (_sim.pend) delete _sim.pend[u + ':' + x.i];
     var o = _simOpt(c, row, x.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
+    _simNsGrants(row.res || row.text || '', []).forEach(function(gq) { _sim.nsx.push(gq); _sim.log.push('  + extra Normal Summon: ' + gq.label); });
     var dest = _simUseDest(f, r, row);
     _sim.log.push(name + ': ' + k.replace(/\s*\(.*\)$/, '') + (txt ? ' — ' + (txt.length > 70 ? txt.slice(0, 67) + '…' : txt) : ''));
     var tks = _simTokSpecOf(x);
@@ -15461,7 +15485,126 @@
     if (/banish this card/i.test(cost)) return 'ban';
     if (/(?:Tribute|send) this (?:face-up )?card/i.test(cost)) return 'gy';
     if (f.z !== 'field' && /Special Summon this card/i.test(res || txt)) return 'field';
+    if (f.z !== 'hand' && /\b(?:add|return) this (?:face-up )?card (?:from [^.;]*? )?to (?:your|the|its owner's) hand/i.test(res || txt)) return 'hand';   // (v79) Robina from banishment
+    if (f.z !== 'deck' && /\bshuffle this card into the Deck/i.test(res || txt)) return 'deck-bot';
     return null;
+  }
+
+  /* ── (v79) Triggers that offer themselves, and extra Normal Summons ─────────────────────────────────────────────────
+     simMove raises an event after every move (`_simEvent`): ns (Normal Summon), ss (any other move of a monster onto the
+     field from hand/Deck/GY/banishment/Extra Deck; `how` = the reason, e.g. "Fusion Summon"), gy, ban, add (Deck → hand,
+     not draws), mat (sent as material). Trigger rows that match become pending (`_sim.pend['u:i'] = {u, i, why}`): they
+     glow 🔔, get a "Triggered" Use button and a bar at the top of the table (Use / Skip). Read from the condition:
+       • "this card": "is Normal / Tribute / Special / Normal or Special / Fusion·Synchro·Xyz·Link·Ritual·Pendulum
+         Summoned [from the hand…]", "is sent [from the field / hand / Deck] to the GY", "is discarded", "is banished",
+         "is added [from the Deck] to your hand", "is sent to the GY / banished as (Fusion…) material".
+       • another card: "If a(n) <Winged Beast / "Floowandereeze" …> monster is Normal Summoned [to your field] [while this
+         card is banished / in your GY]" (not "your opponent…").
+     Not read: "is destroyed" (the Lab has no destruction), opponent events, anything else. Pending triggers last until
+     used, skipped, Next turn or Undo.
+     Extra Normal Summons (`_sim.nsx` = [{ph, label}], phrases so they survive the undo JSON): "immediately after this
+     effect resolves, [you can] Normal Summon 1 X / the revealed monster" and "…in addition to your Normal Summon" in an
+     effect you used; "After you Normal Summon this card, you can Normal Summon 1 X … in addition" on that card's Normal
+     Summon; and face-up field cards whose ongoing text says "you can Normal Summon 1 X in addition to your Normal Summon"
+     (once per turn each). `_simNsGrant(rec)` picks the grant a monster can use (the normal one first). */
+  function _simNsCrit(ph) {
+    ph = String(ph || '').trim();
+    if (!ph || /^(?:it|the revealed monster|that monster)$/i.test(ph)) return function() { return true; };
+    var qs = []; var rest = ph.replace(/"([^"]+)"/g, function(_, q) { qs.push(q); return ' '; }).replace(/\s+/g, ' ').trim();
+    var g = rest && /\bmonsters?$/i.test(rest) && rest.toLowerCase() !== 'monster' ? _genCrit(rest) : null;
+    return function(r) { return _simIsMon(r) && (!qs.length || qs.some(function(q) { return _simArchOk(r, q); })) && (!g || _genOk(g, r)); };
+  }
+  function _simNsGrants(text, out) {   // grants written in an effect's resolution
+    var m, re = /immediately after this effect resolves,?\s*(?:you can )?Normal Summon (?:1 ((?:[^,.;](?!\bmonster\b))*[^,.;]?\s*monster)|(the revealed monster|it|that monster))/gi;
+    while ((m = re.exec(text))) out.push({ ph: m[1] || m[2], label: (m[1] || 'the revealed monster').replace(/^\s+/, '') });
+    re = /\bNormal Summon 1 ([^,.;]*?monster)[^.;]*?in addition to your Normal Summon/gi;
+    while ((m = re.exec(text))) if (!/^After you Normal Summon this card/i.test(text.slice(Math.max(0, m.index - 40), m.index + 1))) out.push({ ph: m[1], label: m[1] });
+    return out;
+  }
+  function _simNsGrant(rec) {
+    _simTP(); if (!_sim.nsx) _sim.nsx = [];
+    if (!_sim.ns) return { kind: 'main' };
+    for (var i = 0; i < _sim.nsx.length; i++) if (_simNsCrit(_sim.nsx[i].ph)(rec)) return { kind: 'nsx', i: i, label: _sim.nsx[i].label };
+    for (var j = 0; j < _sim.field.length; j++) {
+      var c = _sim.field[j], r = _simRecord(c.id); if (!r || c.tok) continue;
+      if (/Spell|Trap/.test(r.type || '') && !c.fu) continue;
+      var found = null;
+      _simRows(c.id).forEach(function(x) {
+        if (found || /Trigger|Ignition|Quick|activation/.test(x.row.kind || '')) return;
+        var mm = /(?:^|\b)(?:During your Main Phase,?\s*)?you can Normal Summon 1 ([^,.;]*?monster)[^.;]*?in addition to your Normal Summon/i.exec(x.row.text || '');
+        if (mm && !/^After you Normal Summon this card/i.test(x.row.text || '')) found = mm[1];
+      });
+      if (found && !_sim.used['t:nadd:' + c.id] && _simNsCrit(found)(rec)) return { kind: 'cont', key: 't:nadd:' + c.id, label: found };
+    }
+    return null;
+  }
+  function _simTrigOk(row, rec, e, self) {
+    var t = String(row.condition || row.text || '');
+    if (self) {
+      if (e.ev === 'ns') {
+        if (/this card is Tribute Summoned/i.test(t)) return (rec.level || 0) >= 5;
+        return /this card is (?:Normal(?: or Special| or Flip)? Summoned|Summoned)\b|After you Normal Summon this card/i.test(t);
+      }
+      if (e.ev === 'ss') {
+        var hm = /this card is (Fusion|Synchro|Xyz|Link|Ritual|Pendulum) Summoned/i.exec(t);
+        if (hm) return new RegExp(hm[1], 'i').test(e.how || '');
+        if (!/this card is (?:Normal or )?Special Summoned|this card is Summoned\b/i.test(t)) return false;
+        var fm = /Special Summoned from (?:the |your )?(hand|GY|Graveyard|Deck|banishment|Extra Deck)/i.exec(t);
+        return !fm || _SIM_ZMAP[_zoneLabel(fm[1])] === e.from || (fm[1].toLowerCase() === 'hand' && e.from === 'hand');
+      }
+      if (e.ev === 'gy') {
+        if (/this card is (?:sent to the (?:GY|Graveyard)|banished) as (?:(?:Fusion|Synchro|Xyz|Link) )?material|this card is used as (?:(?:Fusion|Synchro|Xyz|Link) )?material/i.test(t)) return /material/i.test(e.why || '');
+        if (/this card is discarded/i.test(t)) return e.from === 'hand';
+        var gm = /this card is sent (?:from (?:the |your )?(field|hand|Deck|Monster Zone) )?to the (?:GY|Graveyard)(?: from (?:the |your )?(field|hand|Deck))?/i.exec(t);
+        if (!gm) return false;
+        var fz = (gm[1] || gm[2] || '').toLowerCase().replace('monster zone', 'field');
+        return !fz || fz === e.from;
+      }
+      if (e.ev === 'ban') return /this card is banished/i.test(t);
+      if (e.ev === 'add') return /this card is added (?:from (?:the |your )?Deck )?to (?:the |your )hand/i.test(t);
+      return false;
+    }
+    if (e.ev !== 'ns') return false;
+    var om = /\bIf an? ([^,:;]*?)monsters?(?:\(s\))? (?:is|are) Normal Summoned(?: to your field)?(?:[^,:;]*?while this card is (banished|in your (?:GY|Graveyard)|in your hand))?/i.exec(t);
+    if (!om || /opponent/i.test(om[0])) return false;
+    var wz = om[2] ? (/banish/i.test(om[2]) ? 'ban' : /hand/i.test(om[2]) ? 'hand' : 'gy') : 'field';
+    if (wz !== e.zone) return false;
+    return _simNsCrit((om[1] || '') + 'monster')(e.r);
+  }
+  function _simEvent(e) {   // e = {ev, from, why, how, c, r}
+    if (!_sim.pend) _sim.pend = {};
+    var zones = ['hand', 'field', 'gy', 'ban'];
+    zones.forEach(function(z) {
+      _sim[z].forEach(function(c) {
+        if (c.tok) return;
+        var self = c.u === e.c.u; if (!self && e.ev !== 'ns') return;
+        var r = _simRecord(c.id); if (!r) return;
+        _simRows(c.id).forEach(function(x) {
+          var k = _simKind(r, x.row);
+          if (self && e.ev === 'ns' && /^After you Normal Summon this card/i.test(x.row.text || '')) {   // continuous: grants an extra Normal Summon
+            var gm = /you can Normal Summon 1 ([^,.;]*?monster)/i.exec(x.row.text); if (gm) { _sim.nsx.push({ ph: gm[1], label: gm[1] }); _sim.log.push('  + extra Normal Summon: ' + gm[1]); }
+            return;
+          }
+          if (!/Trigger/.test(k)) return;
+          if (!_simTrigOk(x.row, r, { ev: e.ev, from: e.from, why: e.why, how: e.how, r: e.r, zone: z }, self)) return;
+          var o = _simOpt(c, x.row, x.i); if (o && (_sim.used[o.key] || 0) >= o.max) return;
+          var key = c.u + ':' + x.i;
+          if (!_sim.pend[key]) _sim.pend[key] = { u: c.u, i: x.i, why: self ? { ns: 'Normal Summoned', ss: (e.how && /Summon/.test(e.how) ? e.how.replace(/Summon$/, 'Summoned') : 'Special Summoned'), gy: e.from === 'hand' ? 'sent from the hand to the GY' : 'sent to the GY', ban: 'banished', add: 'added to the hand' }[e.ev] : _simName(e.c) + ' was Normal Summoned' };
+        });
+      });
+    });
+  }
+  function _simPendClean() {
+    if (!_sim.pend) return;
+    Object.keys(_sim.pend).forEach(function(k) { var p = _sim.pend[k]; if (!_simFind(p.u)) delete _sim.pend[k]; });
+  }
+  function _simTrigBarHTML() {
+    _simPendClean();
+    var keys = Object.keys(_sim.pend || {}); if (!keys.length) return '';
+    return '<div class="sim-trigbar"><div class="sim-trigbar-t">&#x1F514; Triggered</div>' + keys.map(function(k) {
+      var p = _sim.pend[k], f = _simFind(p.u);
+      return '<div class="sim-trig-r"><span><b>' + _escHtml(_simName(f.c)) + '</b> — ' + _escHtml(p.why) + '</span><button class="sim-mv" data-tuse="' + k + '">&#x25B6; Use</button><button class="sim-mv alt" data-tskip="' + k + '">Skip</button></div>';
+    }).join('') + '</div>';
   }
 
   /* ── (v78) Use resolves the effect ────────────────────────────────────────────────────────────────────────────────
@@ -16257,7 +16400,7 @@
     _sim._fs = null; if (_sim.fus) { try { _sim._fs = _simFusState(); } catch (e) { _sim.fus = null; } }
     var narrow = window.innerWidth <= 820, formHere = _sim.form && !_sim._fs && !_sim.rs;
     _sim._rsC = null; if (_sim.rs) { var _rst = _sim.rs.steps[_sim.rs.i]; _sim._rsC = {}; _simResCands(_rst).forEach(function(q) { _sim._rsC[q.c.u] = 1; }); }
-    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (_sim.rs && narrow ? _simResHTML() : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
+    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (_sim.rs && narrow ? _simResHTML() : '') + (!_sim._fs && !_sim.rs ? _simTrigBarHTML() : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
       + _simZoneHTML('opp', '&#x1F464; OPPONENT’S FIELD', 'sim-oppz' + ((_sim.opp || []).length ? '' : ' none'), '<button class="sim-zb" data-act="addopp">&#xFF0B; Monster</button><button class="sim-zb" data-act="addotok">&#xFF0B; Token</button>')
       + ((_sim.ogy || []).length ? _simZoneHTML('ogy', '⚰ OPPONENT’S GY', 'sim-oppz sm') : '') + ((_sim.oban || []).length ? _simZoneHTML('oban', '🚫 OPPONENT’S BANISHED', 'sim-oppz sm') : '')
       + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD', '', '<button class="sim-zb" data-act="addtok">&#xFF0B; Token</button>') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
@@ -16356,6 +16499,12 @@
     ov.addEventListener('click', function(e) {
       var card = e.target.closest('.sim-card');
       if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } if (_sim.rs) { if (u !== _sim.rs.u) simResPick(u); return; } _sim.form = null; _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
+      var tub = e.target.closest('[data-tuse],[data-tskip]');
+      if (tub) {
+        var tk = tub.getAttribute('data-tuse') || tub.getAttribute('data-tskip'), pp = _sim.pend && _sim.pend[tk];
+        if (pp && tub.hasAttribute('data-tuse')) simUse(pp.u, String(pp.i)); else if (pp) { delete _sim.pend[tk]; _simRender(); }
+        return;
+      }
       var rsb = e.target.closest('[data-rsid]'); if (rsb) { simResPickId(+rsb.getAttribute('data-rsid')); return; }
       var oppb = e.target.closest('[data-oppid]'); if (oppb) { simOppAdd(+oppb.getAttribute('data-oppid')); return; }
       var fz = e.target.closest('[data-ffuse],[data-ftgt],[data-fun],[data-fdk]');
@@ -17289,7 +17438,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 78;
+  var APP_VERSION = 79;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -18686,6 +18835,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="79"><span class="tut-ver">v79</span>&#x1F514; <strong>Hand Lab triggers</strong> — "when this card is Summoned / sent to the GY / banished" effects pop up to use, and extra Normal Summons (Floowandereeze, Ritual Beast) are tracked</div>
           <div class="tut-new" data-since="78"><span class="tut-ver">v78</span>&#x25B6; <strong>Hand Lab: Use does the effect</strong> — pick the card it searches, sends or summons, pay discard/Tribute costs, and draws, mills and Pot of Prosperity run by themselves</div>
           <div class="tut-new" data-since="77"><span class="tut-ver">v77</span>&#x1F50D; <strong>Sharper card connections</strong> — searches can find another copy of the card itself, “except …” and Level / Fusion / Link limits are respected, and the Hand Lab shows matching cards that aren’t in the Deck</div>
           <div class="tut-new" data-since="76"><span class="tut-ver">v76</span>&#x1FA99; <strong>Hand Lab tokens &amp; opponent</strong> — token effects make their tokens, + Token adds your own, and an opponent’s field for monsters you can take, tribute or use in "either field" Fusions</div>
@@ -18814,6 +18964,7 @@
           <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           ▶ <strong>Use does the effect</strong>: after Use, the Lab walks you through it step by step: costs first (discard, Tribute), then the cards it can search, send or summon glow (or appear as buttons for Deck cards). Draws and mills happen by themselves; Stop hands control back to you, and one Undo takes back the whole thing<br>
+          🔔 <strong>Triggers</strong>: when a card is Summoned, sent to the GY, banished or added from the Deck, its "if this card is…" effects (and ones like Robina's "while this card is banished") light up with a Use / Skip bar. Extra Normal Summons from effects are counted on the Normal Summon chip. Effects that need a card to be <em>destroyed</em> aren't offered<br>
           🌀 <strong>Fusion Summon</strong>: Use a Fusion card (Polymerization, Miracle Fusion…) and it glows gold; materials that fit glow blue, so tap the ones you want; Fusion Monsters they can make glow purple, so tap one to summon it. Materials go where the card says (GY, banished, back to the Deck)<br>
           🪙 <strong>Tokens</strong>: cards like Scapegoat make their tokens when you press Use, and <strong>+ Token</strong> adds any token yourself. Tokens can be tributes and materials; a token that leaves the field disappears<br>
           👤 <strong>Opponent's field</strong>: <strong>+ Monster</strong> adds a real card by name or a placeholder with your own stats. Take control of it, use it in "either field" Fusions like Super Polymerization, and it goes to <em>their</em> GY<br>
