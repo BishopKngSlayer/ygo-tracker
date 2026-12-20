@@ -3151,6 +3151,10 @@
   .sim-fus-n { background:none; border:0; padding:0; color:#e6d2ff; font-weight:600; font-size:13px; cursor:pointer; text-align:left; min-height:28px; }
   .sim-note.warn { color:#ffcc66; }
   .sim-fusbar { display:none; }
+  .sim-rsz { border-color:#6cc8ff !important; }
+  .sim-rs-l { font-size:14px; font-weight:600; color:var(--text); margin:4px 0 6px; }
+  .sim-rs-cost { font-size:10px; letter-spacing:.08em; background:#7a2026; color:#fff; border-radius:6px; padding:1px 6px; vertical-align:middle; }
+  @media (max-width: 820px) { #simMain .sim-rsz { position:sticky; top:0; z-index:30; background:rgba(8,18,34,.97); box-shadow:0 6px 18px rgba(0,0,0,.5); margin-bottom:10px; } }
   .sim-hint.gone { opacity:.5; cursor:default; border-style:dashed !important; }
   .sim-hint.gone small { opacity:.85; }
   /* (v76) tokens, opponent's side, add forms */
@@ -7851,7 +7855,7 @@
       var swapOpen = document.getElementById('forgeSwapModal') && document.getElementById('forgeSwapModal').classList.contains('open');
       if (swapOpen) { forgeSwapClose(); return; }
       var simOpenEl = document.getElementById('forgeSimOverlay') && document.getElementById('forgeSimOverlay').classList.contains('open');
-      if (simOpenEl) { if (typeof _sim !== 'undefined' && _sim.fus) { simFusCancel(); return; } simClose(); return; }
+      if (simOpenEl) { if (typeof _sim !== 'undefined' && _sim.fus) { simFusCancel(); return; } if (typeof _sim !== 'undefined' && _sim.rs) { simResStop(); return; } simClose(); return; }
       var forgeOpen = document.getElementById('forgeOverlay') && document.getElementById('forgeOverlay').classList.contains('open');
       if (forgeOpen) { forgeCatPopupClose(); closeForge(); return; }
     }
@@ -15200,7 +15204,7 @@
     _sim.hand = []; _sim.field = []; _sim.gy = []; _sim.ban = [];
     _sim.opp = []; _sim.ogy = []; _sim.oban = []; _sim.form = null;   // (v76) opponent's side
     _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
-    _sim.fus = null;
+    _sim.fus = null; _sim.rs = null;
     _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false;   // (v74) the opening hand starts in Main Phase 1 of turn 1
   }
   function simOpen() {
@@ -15211,7 +15215,7 @@
     simNew();
   }
   function simClose() {
-    _sim.open = false; _sim.fus = null; clearTimeout(_sim.nt);
+    _sim.open = false; _sim.fus = null; _sim.rs = null; clearTimeout(_sim.nt);
     var o = document.getElementById('forgeSimOverlay'); if (o) o.classList.remove('open');
     ['simMain', 'simSide', 'simFx'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; });
   }
@@ -15270,7 +15274,7 @@
   }
   function simUndo() {
     if (!_sim.undo.length) return;
-    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null;
+    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null;
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra', 'opp', 'ogy', 'oban'].forEach(function(z) { _sim[z] = s[z] || []; });
     if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
@@ -15438,13 +15442,13 @@
     _sim.log.push(name + ': ' + k.replace(/\s*\(.*\)$/, '') + (txt ? ' — ' + (txt.length > 70 ? txt.slice(0, 67) + '…' : txt) : ''));
     var tks = _simTokSpecOf(x);
     if (tks) _simMakeTokens(tks, tks.n, tks.opp);
+    var steps = _simResSteps(row, r);   // (v78) before the card moves, so "except this card" etc. see it
     if (dest && dest !== f.z) {
-      simMove(u, dest, 'activated', null, true);
+      simMove(u, dest, 'activated', null, true, true);
       var g = _simFind(u); if (g && dest === 'field' && /Spell|Trap/.test(r.type || '')) g.c.fu = true;
-    } else {
-      if (dest === 'field') c.fu = true;
-      _simRender();
-    }
+    } else if (dest === 'field') c.fu = true;
+    if (steps.length) { _sim.rs = { u: u, steps: steps, i: 0 }; _simResAdvance(); }
+    _simRender();
   }
 
   /* where the activated card itself goes when its effect is used (Normal Spell → GY, "discard this card" → GY…) */
@@ -15458,6 +15462,182 @@
     if (/(?:Tribute|send) this (?:face-up )?card/i.test(cost)) return 'gy';
     if (f.z !== 'field' && /Special Summon this card/i.test(res || txt)) return 'field';
     return null;
+  }
+
+  /* ── (v78) Use resolves the effect ────────────────────────────────────────────────────────────────────────────────
+     After Use, the effect's own text is turned into steps, in the order they appear: costs first (row.cost), then the
+     resolution (row.res).
+       • pick steps: "discard N …" (hand → GY), "Tribute N monster(s)" (hand/field → GY), and every search / send /
+         banish / Set / Special Summon / return that _fetchParse reads ("add 1 Level 4 or lower Winged Beast monster from
+         your Deck", "target 1 monster in either GY; Special Summon it"). Matching cards glow; tap one (or a chip for cards
+         that aren't on the table) and it moves. "up to N" can stop early (Done); a step with nothing that fits skips itself.
+         Matching uses the same rules as Connections (names, archetypes, Level / type limits, "except …", the card's own copy).
+       • automatic steps: "draw N", "send/banish the top N cards of your Deck".
+     One Undo takes back the whole activation. Costs, conditions and targets on the field (yours or theirs) beyond this are
+     not checked: Stop ends it at any point and you carry on by hand. */
+  var _SIM_NW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  function _simN(w) { w = String(w || '').toLowerCase(); return /^\d+$/.test(w) ? +w : (_SIM_NW[w] || 1); }
+  var _SIM_ZMAP = { 'Deck': 'deck', 'GY': 'gy', 'Extra Deck': 'extra', 'Banishment': 'ban', 'hand': 'hand' };
+  function _simFetchOk(p, rec, src) {
+    if (!rec) return false;
+    if (p.exc && p.exc[_normName(rec.name)]) return false;
+    if (src && rec.id === src.id && p.excSelf) return false;
+    if (p.zone !== 'hand' && !_zoneOk(p.zone, rec)) return false;
+    if (p.g) return _genOk(p.g, rec);
+    var ix = _connIndexes();
+    return p.refs.some(function(r) {
+      if (r.mention) return (rec.desc || '').toLowerCase().indexOf('"' + r.q + '"') > -1 && _critOk(r.crit, rec);
+      if (/ tokens?$/.test(r.q)) return false;
+      var rs = _resolveRef(ix, r); if (!rs) return false;
+      if (rs.kind === 'name') return rs.card.id === rec.id || _normName(rs.card.name) === _normName(rec.name);
+      return rs.keys.some(function(k) { return ix.isMember(rec, k); }) && _critOk(r.crit, rec);
+    });
+  }
+  function _simResSteps(row, src) {
+    var steps = [];
+    var add = function(pos, st) { st.pos = pos; steps.push(st); };
+    var part = function(text, base, isCost) {
+      text = String(text || ''); if (!text) return;
+      var m, re;
+      re = /\bdiscard (\d+|an?|one|two|three) (?!of\b)([^,;.]*?)(?=,|;|\.|$| to | and | then )/gi;
+      while ((m = re.exec(text))) {
+        if (/this card/i.test(m[2])) continue;
+        var g = /^(?:cards?|other cards?)$/i.test(m[2].trim()) ? null : _genCrit(m[2]);
+        add(base + m.index, { kind: 'pick', label: 'Discard ' + m[1] + ' ' + m[2].trim(), zones: ['hand'], dest: 'gy', max: _simN(m[1]), min: _simN(m[1]), cost: isCost, ok: g ? function(r) { return _genOk(g, r); } : function() { return true; } });
+      }
+      re = /\bTribute (\d+|an?|one|two) (?!this\b)([^,;.]*?monsters?)/gi;
+      while ((m = re.exec(text))) {
+        var g2 = _genCrit(m[2]);
+        add(base + m.index, { kind: 'pick', label: 'Tribute ' + m[1] + ' ' + m[2], zones: ['field', 'hand'], dest: 'gy', max: _simN(m[1]), min: _simN(m[1]), cost: isCost, ok: g2 ? function(r) { return _simIsMon(r) && _genOk(g2, r); } : _simIsMon });
+      }
+      re = /\b(send|banish) (\d+|an?|one|two|three) ((?!cards? from the top)[^,;.]*?) from your hand(?: to the (?:GY|Graveyard))?/gi;   // _fetchParse skips hand sources
+      while ((m = re.exec(text))) {
+        if (/this card/i.test(m[3])) continue;
+        var g3 = /^(?:cards?|other cards?)$/i.test(m[3].trim()) ? null : _genCrit(m[3]);
+        add(base + m.index, { kind: 'pick', label: (/send/i.test(m[1]) ? 'Send ' : 'Banish ') + m[2] + ' ' + m[3].trim() + ' from your hand', zones: ['hand'], dest: /send/i.test(m[1]) ? 'gy' : 'ban', max: _simN(m[2]), min: _simN(m[2]), cost: isCost, ok: g3 ? function(r) { return _genOk(g3, r); } : function() { return true; } });
+      }
+      re = /\bbanish (\d+)(?: or (\d+))? (?:random )?(?:face-down )?cards?(?: of your choice)? from your Extra Deck/gi;   // Pot of Prosperity / Desires-style costs
+      while ((m = re.exec(text))) add(base + m.index, { kind: 'pick', label: 'Banish ' + m[1] + (m[2] ? ' or ' + m[2] : '') + ' cards from your Extra Deck', zones: ['extra'], dest: 'ban', min: +m[1], max: +(m[2] || m[1]), cost: isCost, extraBan: true, ok: function() { return true; } });
+      re = /\b(send|banish) (\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) cards? from the top of (?:your|the) Deck/gi;
+      while ((m = re.exec(text))) add(base + m.index, { kind: 'auto', act: /send/i.test(m[1]) ? 'mill' : 'bantop', n: _simN(m[2]), label: (/send/i.test(m[1]) ? 'Send' : 'Banish') + ' the top ' + _simN(m[2]) + ' of the Deck' });
+      re = /\bexcavate (?:the top (\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) cards? of (?:your|the) Deck|(?:the top )?cards? from the top of (?:your|the) Deck equal to the number of cards banished)/gi;
+      while ((m = re.exec(text))) {
+        var rest = text.slice(m.index, m.index + 400);
+        add(base + m.index, { kind: 'pick', label: 'Excavate: add 1 to your hand', zones: ['deck'], dest: 'hand', min: 0, max: 1, top: m[1] ? _simN(m[1]) : 'banished', restBottom: !/shuffle/i.test(rest), ok: function() { return true; } });
+      }
+      re = /\bdraw 1 card for every (\d+) cards banished/gi;
+      while ((m = re.exec(text))) add(base + m.index, { kind: 'auto', act: 'draw', per: +m[1], n: 0, label: 'Draw 1 for every ' + m[1] + ' banished' });
+      text = text.replace(/\bdraw 1 card for every \d+ cards banished/gi, function(q) { return q.replace(/draw/i, 'drew'); });
+      re = /\bdraw (\d+|an?|one|two|three|four|five) cards?\b/gi;
+      while ((m = re.exec(text))) add(base + m.index, { kind: 'auto', act: 'draw', n: _simN(m[1]), label: 'Draw ' + _simN(m[1]) });
+      re = /\b(send|banish|excavate) the top (\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) cards? of (?:your|the) Deck(?: (?:to the (?:GY|Graveyard)|face-down))?/gi;
+      while ((m = re.exec(text))) if (!/excavate/i.test(m[1])) add(base + m.index, { kind: 'auto', act: /send/i.test(m[1]) ? 'mill' : 'bantop', n: _simN(m[2]), label: (/send/i.test(m[1]) ? 'Send' : 'Banish') + ' the top ' + _simN(m[2]) + ' of the Deck' });
+      re = /\btarget (\d+|an?|one|two) ([^;]*?) in (either|your opponent's|your) (GY|Graveyard|banishment)[^;]*;\s*(?:[^;.]*?\b)?(Special Summon|add|return|shuffle|banish) (?:it|them|that (?:target|monster|card)|those (?:targets|monsters|cards))\b/gi;
+      while ((m = re.exec(text))) {
+        if (m[3].toLowerCase() === 'your') continue;   // _fetchParse handles "your"
+        var gz = /GY|Graveyard/i.test(m[4]) ? 'gy' : 'ban', zs2 = m[3].toLowerCase() === 'either' ? [gz, 'o' + gz] : ['o' + gz], g4 = _genCrit(m[2]);
+        var vb2 = m[5].toLowerCase(), d2 = vb2 === 'special summon' ? 'field' : vb2 === 'add' ? 'hand' : vb2 === 'banish' ? 'ban' : 'deck-bot';
+        add(base + m.index, { kind: 'pick', label: m[5] + ' ' + m[1] + ' ' + m[2] + ' from ' + (m[3].toLowerCase() === 'either' ? 'either GY' : 'their ' + m[4]), zones: zs2, dest: d2, max: _simN(m[1]), min: _simN(m[1]), ok: g4 ? function(r) { return _genOk(g4, r); } : _simIsMon });
+      }
+      var low = text.toLowerCase();
+      _fetchParse(text).forEach(function(p) {
+        if (p.vb[0] === 'banish' && p.zone === 'Extra Deck' && steps.some(function(x) { return x.extraBan; })) return;   // already its own step
+        if (/^\s*excavate/i.test(text.slice(Math.max(0, low.indexOf(p.vb[0]) - 120), low.indexOf(p.vb[0])).split(/[.;]/).pop() || '') && p.vb[0] === 'add') return;   // "excavate…add 1" is its own step
+        if (p.top) return;
+        var vb = p.vb[0], z = _SIM_ZMAP[p.zone]; if (!z) return;
+        if (/^(?:fusion|synchro|xyz|link|ritual) summon$/.test(vb)) return;   // these go through their own summon flows
+        var at = low.search(new RegExp('\\b' + vb.replace(' ', '\\s+') + '\\b')); if (at < 0) at = 0;
+        var seg = text.slice(at, at + 160), nm = /^\w+(?:\s+summon)?\s+(up to\s+)?(\d+|an?|one|two|three|four|five|any number of)\b/i.exec(seg);
+        var n = nm ? (/any number/i.test(nm[2]) ? 99 : _simN(nm[2])) : 1;
+        var dest = vb === 'add' ? 'hand' : vb === 'send' ? 'gy' : vb === 'banish' ? 'ban' : (vb === 'special summon' || vb === 'set') ? 'field'
+          : vb === 'return' ? (/to (?:your|the|its owner's) hand/i.test(seg) ? 'hand' : (/shuffle/i.test(seg) ? 'deck' : 'deck-bot')) : null;
+        if (!dest || (dest === 'gy' && z === 'gy') || (dest === 'ban' && z === 'ban') || (dest === 'hand' && z === 'hand')) return;
+        var zones = [z]; if (z === 'gy' && /either GY|either player's GY/i.test(seg)) zones.push('ogy');
+        if (z !== 'hand' && /from your hand(?:,|\s+or\b|\s+and\/or\b)/i.test(seg) && zones.indexOf('hand') < 0 && dest !== 'hand') zones.unshift('hand');   // "from your hand or Deck"
+        add(base + at, { kind: 'pick', label: p.vb[1].charAt(0).toUpperCase() + p.vb[1].slice(1) + ' ' + (nm && nm[1] ? 'up to ' : '') + (n === 99 ? 'any number' : n) + ' from ' + (p.zone === 'Banishment' ? 'banishment' : p.zone === 'hand' ? 'your hand' : 'the ' + p.zone) + (p.g ? ': ' + p.g.label : ''),
+          zones: zones, dest: dest, max: n, min: nm && nm[1] || n === 99 ? 0 : n, cost: isCost, ok: function(r) { return _simFetchOk(p, r, src); }, shuffle: /shuffle/i.test(seg) });
+      });
+    };
+    var full = String(row.text || ((row.cost ? row.cost + '; ' : '') + (row.res || '')));
+    var cut = (row.cost || row.hasSemi) ? full.indexOf(';') : -1;   // everything before the first ; is the cost
+    part(full, 0, false);
+    steps.forEach(function(st) { if (cut > -1 && st.pos < cut) st.cost = true; });
+    steps.sort(function(a, b) { return a.pos - b.pos; });
+    steps.forEach(function(st, i) { if (st.top === 'banished') { for (var j = i - 1; j >= 0; j--) if (steps[j].extraBan) { st.topFrom = steps[j]; break; } if (!st.topFrom) st.top = 3; } });
+    return steps;
+  }
+  function _simResCands(st) {
+    var R = _sim.rs, out = [];
+    if (st.top) {
+      if (!st.exc) { var n = st.topFrom ? (st.topFrom.done || 0) : st.top; st.exc = _sim.deck.slice(0, n).map(function(c) { return c.u; }); }
+      _sim.deck.forEach(function(c) { if (st.exc.indexOf(c.u) > -1) out.push({ c: c, z: 'deck' }); });
+      return out;
+    }
+    st.zones.forEach(function(z) { (_sim[z] || []).forEach(function(c) { if (c.u !== R.u && !c.tok && st.ok(_simRecord(c.id))) out.push({ c: c, z: z }); }); });
+    return out;
+  }
+  function _simResEnd(st) {   // leaving a step: excavated cards that weren't picked go to the bottom of the Deck (or are shuffled in)
+    if (!st || !st.exc || st.ended) return; st.ended = true;
+    var left = _sim.deck.filter(function(c) { return st.exc.indexOf(c.u) > -1; });
+    if (!left.length) return;
+    _sim.deck = _sim.deck.filter(function(c) { return st.exc.indexOf(c.u) < 0; });
+    _sim.deck = st.restBottom ? _sim.deck.concat(left) : _dsimShuffle(_sim.deck.concat(left));
+    _sim.log.push('  ' + left.length + ' excavated card' + (left.length > 1 ? 's' : '') + (st.restBottom ? ' to the bottom of the Deck' : ' shuffled back'));
+  }
+  function _simResAdvance() {   // run automatic steps, skip empty ones, stop at the first pick step that has something to pick
+    var R = _sim.rs;
+    while (R && R.i < R.steps.length) {
+      var st = R.steps[R.i];
+      if (st.top && st.exc && ((st.done || 0) >= st.max)) { _simResEnd(st); R.i++; continue; }
+      if (st.kind === 'auto') {
+        if (st.per) { var bn = 0; R.steps.forEach(function(x) { if (x.extraBan) bn += x.done || 0; }); st.n = Math.floor(bn / st.per); }
+        for (var k = 0; k < st.n && _sim.deck.length; k++) {
+          var top = _sim.deck[0];
+          simMove(top.u, st.act === 'draw' ? 'hand' : st.act === 'mill' ? 'gy' : 'ban', st.label, true, true, true);
+          if (st.act === 'draw') _sim.fx[top.u] = { to: 'hand', flip: true, delay: k * 110 };
+        }
+        R.i++; continue;
+      }
+      if ((st.done || 0) >= st.max || !_simResCands(st).length) {
+        if (!(st.done || 0)) _sim.log.push('  ' + st.label + ' — nothing fits');
+        _simResEnd(st); R.i++; continue;
+      }
+      return;
+    }
+    _sim.rs = null;
+  }
+  function simResPick(u) {
+    var R = _sim.rs; if (!R) return;
+    var st = R.steps[R.i], cand = _simResCands(st).filter(function(x) { return x.c.u === u; })[0];
+    if (!cand) { showToast('That card doesn’t fit this step', 'info', 1600); return; }
+    var to = st.dest; if ((to === 'deck' || to === 'deck-bot') && cand.c.x) to = 'extra';
+    simMove(u, to === 'deck' ? 'deck-bot' : to, st.label.replace(/ (?:up to )?\d+.*$/, ''), true, true, true);
+    if (st.shuffle || to === 'deck') _sim.deck = _dsimShuffle(_sim.deck);
+    if (to === 'field') { var g = _simFind(u); if (g) g.c.setT = _sim.turn; }
+    st.done = (st.done || 0) + 1;
+    if (st.done >= st.max) { _simResEnd(st); R.i++; _simResAdvance(); }
+    _simRender();
+  }
+  function simResPickId(id) {
+    var R = _sim.rs; if (!R) return;
+    var x = _simResCands(R.steps[R.i]).filter(function(q) { return q.c.id === id && (q.z === 'deck' || q.z === 'extra'); })[0];
+    if (x) simResPick(x.c.u);
+  }
+  function simResNext() { var R = _sim.rs; if (!R) return; _simResEnd(R.steps[R.i]); R.i++; _simResAdvance(); _simRender(); }
+  function simResStop() { if (_sim.rs) _simResEnd(_sim.rs.steps[_sim.rs.i]); _sim.rs = null; _simRender(); }
+  function _simResHTML() {
+    var R = _sim.rs, st = R.steps[R.i], sf = _simFind(R.u), cands = _simResCands(st), done = st.done || 0;
+    var off = {}, chips = '';
+    if (st.top) chips = '<div class="sim-note">Excavated (top of the Deck):</div>';
+    cands.forEach(function(x) { if (x.z !== 'deck' && x.z !== 'extra') return; var k = x.c.id; off[k] = off[k] || { n: 0, name: _simName(x.c), z: x.z }; off[k].n++; });
+    Object.keys(off).forEach(function(id) { chips += '<button class="sim-fchip" data-rsid="' + id + '">+ ' + _escHtml(off[id].name) + (off[id].n > 1 ? ' ×' + off[id].n : '') + ' <small>' + _SIM_ZN[off[id].z] + '</small></button>'; });
+    var onTable = cands.length - Object.keys(off).reduce(function(s, k) { return s + off[k].n; }, 0);
+    return '<div class="sim-zone sel sim-rsz"><div class="sim-zone-t"><span>&#x25B6; ' + _escHtml(sf ? _simName(sf.c) : '') + ' · STEP ' + (R.i + 1) + ' OF ' + R.steps.length + '</span><button class="sim-x" data-act="rsstop" title="Stop resolving and carry on by hand">&#x25A0; Stop</button></div>'
+      + '<div class="sim-rs-l">' + (st.cost ? '<span class="sim-rs-cost">COST</span> ' : '') + _escHtml(st.label) + (st.max > 1 && st.max < 99 ? ' <small>(' + done + ' of ' + st.max + ')</small>' : '') + '</div>'
+      + (onTable ? '<div class="sim-note">Tap a glowing card on the table.</div>' : '')
+      + (chips ? '<div class="sim-fus-chips">' + chips + '</div>' : '')
+      + '<div class="sim-mvrow"><button class="sim-mv alt" data-act="rsnext">' + (done >= st.min ? (done ? '&#x2713; Done' : 'Skip') : 'Skip this step') + '</button></div>'
+      + '<div class="sim-note">Read from the card text; you decide what is legal. Undo takes back the whole activation.</div></div>';
   }
 
   /* ── (v76) Tokens and the opponent's side ───────────────────────────────────────────────────────────────────────
@@ -15897,7 +16077,8 @@
   function _simCardHTML(c, i, n, hand, ov, z) {
     var r = _simRecord(c.id), name = r ? r.name : ('#' + c.id), fx = _sim.fx[c.u];
     var FS = _sim._fs, fcls = '', fbadge = '';
-    var live = (!FS && (z === 'hand' || z === 'gy' || z === 'field' || z === 'ban')) ? _simPlays(c, z).filter(function(x) { return !x.used && !x.trig; }) : [];
+    if (!FS && _sim.rs) { fcls = _sim._rsC && _sim._rsC[c.u] ? ' fus-ok' : (c.u === _sim.rs.u ? ' fus-src' : ' fus-dim'); }
+    var live = (!FS && !_sim.rs && (z === 'hand' || z === 'gy' || z === 'field' || z === 'ban')) ? _simPlays(c, z).filter(function(x) { return !x.used && !x.trig; }) : [];
     var icons = live.map(function(x) { return x.icon; }).filter(function(v, k, a) { return a.indexOf(v) === k; }).join('');
     if (FS) {   // (v75) Fusion mode: gold = started it, blue = can be a material, ✓ = picked, purple = can be summoned now
       var picked = _sim.fus.pick.indexOf(c.u) > -1, cand = z === 'extra' && FS.cands.filter(function(x) { return x.r.id === c.id; })[0];
@@ -15974,6 +16155,7 @@
 
   function _simSelHTML() {
     if (_sim._fs) return _simFusHTML(_sim._fs);
+    if (_sim.rs) return window.innerWidth > 820 ? _simResHTML() : '';
     if (_sim.form && window.innerWidth > 820) return _simFormHTML();
     var f = _sim.sel ? _simFind(_sim.sel) : null;
     if (!f) return '<div class="sim-zone"><div class="sim-zone-t"><span>SELECTED CARD</span></div><div class="sim-note">Tap a card to inspect it, move it, and see what it can reach in your deck.</div></div>';
@@ -16073,8 +16255,9 @@
     var main = document.getElementById('simMain'), side = document.getElementById('simSide'); if (!main || !side) return;
     var keepM = main.scrollTop, keepS = side.scrollTop;
     _sim._fs = null; if (_sim.fus) { try { _sim._fs = _simFusState(); } catch (e) { _sim.fus = null; } }
-    var narrow = window.innerWidth <= 820, formHere = _sim.form && !_sim._fs;
-    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
+    var narrow = window.innerWidth <= 820, formHere = _sim.form && !_sim._fs && !_sim.rs;
+    _sim._rsC = null; if (_sim.rs) { var _rst = _sim.rs.steps[_sim.rs.i]; _sim._rsC = {}; _simResCands(_rst).forEach(function(q) { _sim._rsC[q.c.u] = 1; }); }
+    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (_sim.rs && narrow ? _simResHTML() : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
       + _simZoneHTML('opp', '&#x1F464; OPPONENT’S FIELD', 'sim-oppz' + ((_sim.opp || []).length ? '' : ' none'), '<button class="sim-zb" data-act="addopp">&#xFF0B; Monster</button><button class="sim-zb" data-act="addotok">&#xFF0B; Token</button>')
       + ((_sim.ogy || []).length ? _simZoneHTML('ogy', '⚰ OPPONENT’S GY', 'sim-oppz sm') : '') + ((_sim.oban || []).length ? _simZoneHTML('oban', '🚫 OPPONENT’S BANISHED', 'sim-oppz sm') : '')
       + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD', '', '<button class="sim-zb" data-act="addtok">&#xFF0B; Token</button>') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
@@ -16172,7 +16355,8 @@
     ov.addEventListener('pointerup', function(e) { if (e.pointerType && e.pointerType !== 'mouse') { _simTiltReset(_simHov); _simHov = null; } });
     ov.addEventListener('click', function(e) {
       var card = e.target.closest('.sim-card');
-      if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } _sim.form = null; _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
+      if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } if (_sim.rs) { if (u !== _sim.rs.u) simResPick(u); return; } _sim.form = null; _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
+      var rsb = e.target.closest('[data-rsid]'); if (rsb) { simResPickId(+rsb.getAttribute('data-rsid')); return; }
       var oppb = e.target.closest('[data-oppid]'); if (oppb) { simOppAdd(+oppb.getAttribute('data-oppid')); return; }
       var fz = e.target.closest('[data-ffuse],[data-ftgt],[data-fun],[data-fdk]');
       if (fz && _sim.fus) {
@@ -16198,6 +16382,8 @@
       if (a === 'draw') simDraw();
       else if (a === 'nextturn') simNextTurn();
       else if (a === 'fcancel') simFusCancel();
+      else if (a === 'rsstop') simResStop();
+      else if (a === 'rsnext') simResNext();
       else if (a === 'addtok') simFormOpen('tok');
       else if (a === 'addotok') simFormOpen('otok');
       else if (a === 'addopp') simFormOpen('opp');
@@ -17103,7 +17289,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 77;
+  var APP_VERSION = 78;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 30 versions: an item tagged data-since="N" goes once APP_VERSION - N > 30.
@@ -18500,6 +18686,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="78"><span class="tut-ver">v78</span>&#x25B6; <strong>Hand Lab: Use does the effect</strong> — pick the card it searches, sends or summons, pay discard/Tribute costs, and draws, mills and Pot of Prosperity run by themselves</div>
           <div class="tut-new" data-since="77"><span class="tut-ver">v77</span>&#x1F50D; <strong>Sharper card connections</strong> — searches can find another copy of the card itself, “except …” and Level / Fusion / Link limits are respected, and the Hand Lab shows matching cards that aren’t in the Deck</div>
           <div class="tut-new" data-since="76"><span class="tut-ver">v76</span>&#x1FA99; <strong>Hand Lab tokens &amp; opponent</strong> — token effects make their tokens, + Token adds your own, and an opponent’s field for monsters you can take, tribute or use in "either field" Fusions</div>
           <div class="tut-new" data-since="75"><span class="tut-ver">v75</span>&#x1F300; <strong>Hand Lab Fusion Summons</strong> — use a Fusion card, tap the glowing materials, then the Fusion Monster; materials go to the GY, banishment or Deck as the card says</div>
@@ -18626,6 +18813,7 @@
           🖐 Hand-trap badges, read from card text<br>
           <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
+          ▶ <strong>Use does the effect</strong>: after Use, the Lab walks you through it step by step: costs first (discard, Tribute), then the cards it can search, send or summon glow (or appear as buttons for Deck cards). Draws and mills happen by themselves; Stop hands control back to you, and one Undo takes back the whole thing<br>
           🌀 <strong>Fusion Summon</strong>: Use a Fusion card (Polymerization, Miracle Fusion…) and it glows gold; materials that fit glow blue, so tap the ones you want; Fusion Monsters they can make glow purple, so tap one to summon it. Materials go where the card says (GY, banished, back to the Deck)<br>
           🪙 <strong>Tokens</strong>: cards like Scapegoat make their tokens when you press Use, and <strong>+ Token</strong> adds any token yourself. Tokens can be tributes and materials; a token that leaves the field disappears<br>
           👤 <strong>Opponent's field</strong>: <strong>+ Monster</strong> adds a real card by name or a placeholder with your own stats. Take control of it, use it in "either field" Fusions like Super Polymerization, and it goes to <em>their</em> GY<br>
