@@ -3151,6 +3151,32 @@
   .sim-fus-n { background:none; border:0; padding:0; color:#e6d2ff; font-weight:600; font-size:13px; cursor:pointer; text-align:left; min-height:28px; }
   .sim-note.warn { color:#ffcc66; }
   .sim-fusbar { display:none; }
+  /* (v82) duel mat */
+  .sim-matz { padding:8px 8px 6px; background:radial-gradient(ellipse at 50% 55%, rgba(60,40,110,.22), rgba(0,0,0,0) 70%), rgba(255,255,255,.02); }
+  .sim-mat { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:clamp(3px, 1vw, 8px); max-width:680px; margin:0 auto; }
+  .sim-matlab { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; font-size:10px; letter-spacing:.08em; color:#ff9a90; padding:0 2px; }
+  .sim-slot { position:relative; aspect-ratio:1 / 1; border:1px dashed rgba(255,255,255,.16); border-radius:7px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.02); cursor:pointer; min-width:0; }
+  .sim-slot.full { border-style:solid; border-color:rgba(255,255,255,.1); }
+  .sim-slot.o { border-color:rgba(224,96,90,.35); background:rgba(90,20,20,.12); }
+  .sim-slot.emz { border-color:rgba(255,211,77,.35); }
+  .sim-slot.fzc { border-color:rgba(80,200,140,.4); }
+  .sim-slot.pzc { border-color:rgba(80,180,230,.45); }
+  .sim-slotl { position:absolute; left:3px; right:3px; bottom:2px; font-size:clamp(6px, 1.5vw, 9px); line-height:1.05; text-align:center; color:rgba(255,255,255,.32); pointer-events:none; }
+  .sim-slot.full .sim-slotl { display:none; }
+  .sim-gapc { aspect-ratio:1 / 1; }
+  .sim-slot .sim-card { width:68%; }
+  .sim-slot .sim-card .sn, .sim-slot .sim-card .sim-dots { display:none; }
+  .sim-slot .sim-card.pos-def { transform:rotate(90deg); }
+  .sim-pilec { cursor:pointer; border-style:solid; border-color:rgba(255,255,255,.12); }
+  .sim-pimg { position:relative; width:60%; aspect-ratio:59 / 86; border-radius:4px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .sim-pimg img { width:100%; height:100%; object-fit:cover; display:block; }
+  .sim-pilec.gy .sim-pimg img { filter:grayscale(.75) brightness(.75); }
+  .sim-pilec.ban .sim-pimg img { filter:saturate(.5) hue-rotate(160deg); opacity:.8; }
+  .sim-pcount { position:absolute; top:2px; right:4px; font-size:clamp(8px, 2vw, 11px); color:#fff; text-shadow:0 1px 3px #000; }
+  .sim-mathint { text-align:center; margin-top:6px; }
+  .sim-fdf { position:relative; }
+  .sim-fdn { position:absolute; left:3px; right:3px; top:50%; transform:translateY(-50%); z-index:4; font-size:clamp(7px, 1.8vw, 10px); line-height:1.1; font-weight:700; text-align:center; color:#ffe9c8; background:rgba(0,0,0,.62); border-radius:4px; padding:2px 2px; word-break:break-word; pointer-events:none; }
+  .sim-card.pos-def .sim-fdn { transform:translateY(-50%) rotate(-90deg); }
   .sim-matb { position:absolute; top:-7px; right:-5px; z-index:9; font-size:10px; font-weight:700; background:rgba(20,16,40,.95); border:1px solid #ffd34d; color:#ffe9a8; border-radius:9px; padding:1px 6px; pointer-events:none; }
   .sim-pfub { position:absolute; bottom:22px; right:-4px; z-index:9; font-size:8px; font-weight:700; letter-spacing:.05em; background:#1d6b8a; color:#fff; border-radius:7px; padding:1px 5px; pointer-events:none; }
   .sim-pzz { border-color:rgba(80,180,230,.45) !important; }
@@ -15345,6 +15371,10 @@
     if (dest === 'deck') _simGhost(u);
     _sim[f.z].splice(f.i, 1);
     if (to === 'deck-top') _sim.deck.unshift(c); else _sim[dest].push(c);
+    if (dest === 'field' || dest === 'pz' || dest === 'opp') {   // (v82) a zone on the mat; Spells/Traps that weren't activated are Set
+      if (f.z !== dest || !c.slot) c.slot = _simSlotFor(c, dest) || undefined;
+      if (dest === 'field' && f.z !== 'field' && !_simIsMon(_simRecord(c.id))) { if (/activat/i.test(why || '')) delete c.fd; else c.fd = 1; }
+    } else { delete c.slot; delete c.fd; delete c.def; }
     var rec = _simRecord(c.id);
     _sim.fx[c.u] = { to: dest, from: f.z, color: _simTypeColor(rec && rec.type) };
     _sim.log.push(_simName(c) + ': ' + _SIM_ZN[f.z] + ' → ' + _SIM_ZN[dest] + (to === 'deck-top' ? ' (top)' : to === 'deck-bot' ? ' (bottom)' : '') + (why ? '  — ' + why : ''));
@@ -15353,7 +15383,7 @@
     /* (v79) events for triggers */
     try {
       var ev = null, rr = _simRecord(c.id), mon = _simIsMon(rr);
-      if (dest === 'field' && mon && f.z !== 'field' && f.z !== 'opp') ev = /^Normal Summon/.test(why || '') ? 'ns' : (/control|give back|^Set/i.test(why || '') ? null : 'ss');
+      if (dest === 'field' && mon && f.z !== 'field' && f.z !== 'opp') ev = /^Normal Summon/.test(why || '') ? 'ns' : (/control|give back|\bSet\b/i.test(why || '') ? null : 'ss');
       else if ((dest === 'gy' || dest === 'ogy') && f.z !== dest) ev = 'gy';
       else if ((dest === 'ban' || dest === 'oban') && f.z !== dest) ev = 'ban';
       else if (dest === 'hand' && f.z === 'deck' && !/draw/i.test(why || '')) ev = 'add';
@@ -15404,6 +15434,7 @@
     _simTP();
     var r = _simRecord(c.id), out = [];
     if (!r || c.tok) return out;
+    if (z === 'field' && c.fd && !c.fu && _simIsMon(r)) return out;   // (v82) face-down monsters: flip them first
     var ph = _sim.phase, main = ph === 2 || ph === 4;
     var isM = _simIsMon(r), qp = /Quick-Play/.test(r.race || ''), setPrev = c.setT != null && c.setT < _sim.turn;
     var nsg = (z === 'hand' && isM && !c.x && main && !/Ritual|Fusion|Synchro|XYZ|Link|Token/.test(r.type)) ? _simNsGrant(r) : null;
@@ -15411,6 +15442,7 @@
       var lv = r.level || 0, need = lv >= 7 ? 2 : lv >= 5 ? 1 : 0;
       var mons = _sim.field.filter(function(f) { return _simIsMon(_simRecord(f.id)); }).length;
       if (mons >= need) out.push({ icon: '▶', label: (nsg.kind === 'main' ? '' : 'Extra ') + (need ? 'Tribute Summon (' + need + ' tribute' + (need > 1 ? 's' : '') + ')' : 'Normal Summon') + (nsg.kind === 'main' ? '' : ' — ' + nsg.label), use: 'ns', text: need ? 'Send the tribute' + (need > 1 ? 's' : '') + ' to the GY yourself.' : '' });
+      if (mons >= need) out.push({ icon: '&#x1F0A0;', label: (need ? 'Tribute Set' : 'Set') + ' (face-down Defense Position)', use: 'nset', noGlow: true, text: 'Uses your Normal Summon for the turn.' });
     }
     if (z === 'extra') {   // (v80) Link / Synchro / Xyz Summon from the Extra Deck
       var xk = _simXKind(r);
@@ -15439,6 +15471,7 @@
       var pd = _sim.pend && _sim.pend[c.u + ':' + x.i];
       out.push({ icon: icon, fus: fus, label: (pd ? 'Triggered (' + pd.why + ') — ' : '') + k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : '') + (rit ? ' → Ritual Summon' : '') + (tks ? ' → ' + tks.n + (tks.vary ? '+' : '') + ' ' + tks.name + (tks.opp ? ' (opponent’s field)' : '') : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
     });
+    if (z === 'hand' && main && /Spell|Trap/.test(r.type || '')) out.push({ icon: '&#x1F0A0;', label: 'Set face-down', use: 'sset', noGlow: true, text: /Trap/.test(r.type || '') ? 'A Set Trap can be activated from your next turn.' : '' });   // (v82) after the card's own effects
     return out;
   }
   function _simPendBtnHTML() {
@@ -15484,12 +15517,14 @@
     var f = _simFind(u); if (!f) return;
     _simTP();
     var c = f.c, r = _simRecord(c.id) || {}, name = _simName(c);
-    if (what === 'ns') {
-      var gr = _simNsGrant(r); if (!gr) return;
+    if (what === 'sset') { _simSnap(); simMove(u, 'field', 'Set', null, true); return; }
+    if (what === 'ns' || what === 'nset') {
+      var gr = _simNsGrant(r); if (!gr) { showToast('No Normal Summon or Set left this turn', 'warning', 1800); return; }
       _simSnap();
       if (gr.kind === 'main') _sim.ns = true;
       else if (gr.kind === 'nsx') _sim.nsx.splice(gr.i, 1);
       else _sim.used[gr.key] = 1;
+      if (what === 'nset') { simMove(u, 'field', 'Normal Set', null, true, true); var gs = _simFind(u); if (gs) { gs.c.fd = 1; gs.c.def = 1; } _simRender(); return; }
       simMove(u, 'field', 'Normal Summon' + (gr.kind === 'main' ? '' : ' (extra: ' + gr.label + ')'), null, true);
       return;
     }
@@ -15685,6 +15720,7 @@
       re = /\bdiscard (\d+|an?|one|two|three) (?!of\b)([^,;.]*?)(?=,|;|\.|$| to | and | then )/gi;
       while ((m = re.exec(text))) {
         if (/this card/i.test(m[2])) continue;
+        if (/\b(?:they|your opponent|each player|both players)\s+(?:then\s+)?$/i.test(text.slice(Math.max(0, m.index - 30), m.index))) continue;   // (v82) the opponent's discard
         var g = /^(?:cards?|other cards?)$/i.test(m[2].trim()) ? null : _genCrit(m[2]);
         add(base + m.index, { kind: 'pick', label: 'Discard ' + m[1] + ' ' + m[2].trim(), zones: ['hand'], dest: 'gy', max: _simN(m[1]), min: _simN(m[1]), cost: isCost, ok: g ? function(r) { return _genOk(g, r); } : function() { return true; } });
       }
@@ -15698,6 +15734,13 @@
         if (/this card/i.test(m[3])) continue;
         var g3 = /^(?:cards?|other cards?)$/i.test(m[3].trim()) ? null : _genCrit(m[3]);
         add(base + m.index, { kind: 'pick', label: (/send/i.test(m[1]) ? 'Send ' : 'Banish ') + m[2] + ' ' + m[3].trim() + ' from your hand', zones: ['hand'], dest: /send/i.test(m[1]) ? 'gy' : 'ban', max: _simN(m[2]), min: _simN(m[2]), cost: isCost, ok: g3 ? function(r) { return _genOk(g3, r); } : function() { return true; } });
+      }
+      re = /\b(send|return|banish) (\d+|an?|one|two|three) (other )?((?:(?!\byou control\b)[^,;.])*?) you control(?: to (?:the |your )?(GY|Graveyard|hand|Deck))?/gi;   // (v82) "send 1 other card you control to the GY"
+      while ((m = re.exec(text))) {
+        if (/this card|your opponent/i.test(m[4])) continue;
+        var tz5 = (m[5] || '').toLowerCase(), d5 = /send/i.test(m[1]) ? 'gy' : /banish/i.test(m[1]) ? 'ban' : (tz5 === 'hand' ? 'hand' : 'deck-bot');
+        var g5 = /^(?:cards?)$/i.test(m[4].trim()) ? null : _genCrit(m[4]);
+        add(base + m.index, { kind: 'pick', label: m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2] + ' ' + (m[3] || '') + m[4].trim() + ' you control' + (d5 === 'gy' ? ' to the GY' : ''), zones: ['field', 'pz'], dest: d5, max: _simN(m[2]), min: _simN(m[2]), cost: isCost, ok: g5 ? function(r) { return _genOk(g5, r); } : function() { return true; } });
       }
       re = /\bbanish (\d+)(?: or (\d+))? (?:random )?(?:face-down )?cards?(?: of your choice)? from your Extra Deck/gi;   // Pot of Prosperity / Desires-style costs
       while ((m = re.exec(text))) add(base + m.index, { kind: 'pick', label: 'Banish ' + m[1] + (m[2] ? ' or ' + m[2] : '') + ' cards from your Extra Deck', zones: ['extra'], dest: 'ban', min: +m[1], max: +(m[2] || m[1]), cost: isCost, extraBan: true, ok: function() { return true; } });
@@ -15747,6 +15790,19 @@
     var cut = (row.cost || row.hasSemi) ? full.indexOf(';') : -1;   // everything before the first ; is the cost
     part(full, 0, false);
     steps.forEach(function(st) { if (cut > -1 && st.pos < cut) st.cost = true; });
+    /* (v82) "When you activate this card, you can also <do X>;" = optional at activation; a later "if you <did X> at activation" step
+       only happens when it was done (The Hidden Hecahands) */
+    var om = /When you activate this card, you can (?:also )?([^;]+);/i.exec(full);
+    if (om) {
+      var a0 = om.index, a1 = om.index + om[0].length;
+      steps.forEach(function(st) { if (st.kind === 'pick' && st.pos >= a0 && st.pos < a1) { st.min = 0; st.opt = true; st.cost = true; st.label = 'Optional at activation: ' + st.label; } });
+      var optS = steps.filter(function(st) { return st.opt; })[0];
+      if (optS) steps.forEach(function(st) {
+        if (st.opt) return;
+        var back = full.slice(Math.max(0, st.pos - 160), st.pos);
+        if (/if you (?:sent|discarded|banished|Tributed|returned|revealed|paid|did)[^.;]*?(?:at activation|to activate this card|when you activated this card)[^.;]*$/i.test(back)) { st.cond = optS; st.label += ' (because you did the optional part)'; if (st.min) st.min = 0; }
+      });
+    }
     steps.sort(function(a, b) { return a.pos - b.pos; });
     steps.forEach(function(st, i) { if (st.top === 'banished') { for (var j = i - 1; j >= 0; j--) if (steps[j].extraBan) { st.topFrom = steps[j]; break; } if (!st.topFrom) st.top = 3; } });
     return steps;
@@ -15784,6 +15840,7 @@
         }
         R.i++; continue;
       }
+      if (st.cond && !(st.cond.done > 0)) { _sim.log.push('  ' + st.label.replace(/ \(because.*$/, '') + ' — skipped (optional part not used)'); R.i++; continue; }
       if ((st.done || 0) >= st.max || !_simResCands(st).length) {
         if (!(st.done || 0)) _sim.log.push('  ' + st.label + ' — nothing fits');
         _simResEnd(st); R.i++; continue;
@@ -15797,7 +15854,7 @@
     var st = R.steps[R.i], cand = _simResCands(st).filter(function(x) { return x.c.u === u; })[0];
     if (!cand) { showToast('That card doesn’t fit this step', 'info', 1600); return; }
     var to = st.dest; if ((to === 'deck' || to === 'deck-bot') && cand.c.x) to = 'extra';
-    simMove(u, to === 'deck' ? 'deck-bot' : to, st.label.replace(/ (?:up to )?\d+.*$/, ''), true, true, true);
+    simMove(u, to === 'deck' ? 'deck-bot' : to, st.label.replace(/^Optional at activation: /, '').replace(/ (?:up to )?\d+.*$/, ''), true, true, true);
     if (st.shuffle || to === 'deck') _sim.deck = _dsimShuffle(_sim.deck);
     if (to === 'field') { var g = _simFind(u); if (g) g.c.setT = _sim.turn; }
     st.done = (st.done || 0) + 1;
@@ -15862,6 +15919,7 @@
     sp.n = Math.max(1, Math.min(sp.n, 6));
     var sent = _simCutSentence(t.slice(m.index));
     sp.opp = /(?:to|on) your opponent'?s (?:field|side of the field)|to their field/i.test(sent);
+    sp.dpos = /in Defense Position/i.test(sent);
     (m[3] || '').split('/').forEach(function(part) {
       var w = part.trim(), mm;
       if ((mm = /^Level (\d+)$/i.exec(w))) sp.level = +mm[1];
@@ -15881,6 +15939,7 @@
       var c = { u: ++_sim.uid, id: id, tok: 1, setT: _sim.turn };
       if (opp) c.o = 1;
       _sim[opp ? 'opp' : 'field'].push(c);
+      c.slot = _simSlotFor(c, opp ? 'opp' : 'field') || undefined; if (sp.dpos) c.def = 1;
       _sim.fx[c.u] = { to: 'field', from: 'hand', color: '#c9c2b0', delay: i * 90 };
     }
     _sim.log.push('+ ' + n + ' ' + sp.name + (n > 1 ? 's' : '') + (opp ? ' on the opponent’s field' : ''));
@@ -15929,6 +15988,7 @@
     var c = { u: ++_sim.uid, id: id, o: 1, setT: _sim.turn };
     if (/Fusion|Synchro|XYZ|Link/.test(r.type || '')) c.x = 1;
     _sim.opp.push(c);
+    c.slot = _simSlotFor(c, 'opp') || undefined;
     _sim.fx[c.u] = { to: 'field', from: 'hand', color: '#e0605a' };
     _sim.log.push('+ ' + r.name + ' on the opponent’s field');
     _sim.form = null; _simRender();
@@ -15944,6 +16004,74 @@
       (n.indexOf(q) === 0 ? a : b).push(c);
     }
     box.innerHTML = a.concat(b).slice(0, 8).map(function(c) { return '<button class="sim-fchip" data-oppid="' + c.id + '">' + _escHtml(c.name) + '</button>'; }).join('') || '<span class="sim-note">No monster with that name.</span>';
+  }
+
+  /* ── (v82) Duel mat, Set / face-down cards ──────────────────────────────────────────────────────────────────────────
+     The field is drawn as a mat (`_simMatHTML`): opponent's Monster Zones (with their GY / banished piles), the 2 Extra
+     Monster Zones, your 5 Monster Zones with the Field Zone on the left and your GY on the right, your 5 Spell & Trap
+     Zones with your Extra Deck on the left and your Deck on the right. The outer Spell & Trap Zones are also the Pendulum
+     Zones (`_sim.pz` cards sit in s0 / s4). Every card on the field / in a Pendulum Zone / on the opponent's field has a
+     `slot` (m0–m4, e0–e1, s0–s4, fz, o0–o4) given by `_simSlotFor` when it arrives (Extra Deck monsters take an Extra
+     Monster Zone first, Field Spells the Field Zone, others fill from the centre); cards with no free zone show in an
+     overflow row. Tap an empty zone to put the selected card there (a hand monster is Special Summoned, a hand Spell/Trap
+     is Set). Face-down cards (`fd`, Set) show the card back with the card's name on it; Set monsters are in Defense
+     Position (`def`, drawn sideways). Set from the hand: monsters use the Normal Summon (same grants as Normal Summon,
+     'nset'), Spells/Traps are free ('sset'). A Spell/Trap that reaches the field any way other than being activated is
+     Set. On the field: Flip face-up, Attack/Defense toggle. Leaving the field clears slot / fd / def. */
+  var _SIM_MORD = [2, 1, 3, 0, 4];
+  function _simSlotUsed(except) { var u = {}; _sim.field.concat(_sim.pz || [], _sim.opp || []).forEach(function(x) { if (x !== except && x.slot) u[x.slot] = x; }); return u; }
+  function _simSlotFor(c, dest) {
+    var used = _simSlotUsed(c), r = _simRecord(c.id) || {}, want = _sim._wantSlot; _sim._wantSlot = null;
+    if (want && !used[want]) return want;
+    var pick = function(pre, order) { for (var i = 0; i < order.length; i++) if (!used[pre + order[i]]) return pre + order[i]; return null; };
+    if (dest === 'opp') return pick('o', _SIM_MORD);
+    if (dest === 'pz') return pick('s', [0, 4]);
+    if (_simIsMon(r)) return (c.x && pick('e', [0, 1])) || pick('m', _SIM_MORD);
+    if (/Field/.test(r.race || '') && !used.fz) return 'fz';
+    return pick('s', [2, 1, 3, 0, 4]);
+  }
+  function _simEnsureSlots() { ['field', 'pz', 'opp'].forEach(function(z) { (_sim[z] || []).forEach(function(c) { if (!c.slot) c.slot = _simSlotFor(c, z) || undefined; }); }); }
+  function _simImgOf(c) { var r = _simRecord(c.id); return r && r.card_images && r.card_images[0] ? r.card_images[0].id : c.id; }
+  function _simPileHTML(kind, lab) {
+    var arr = kind === 'deck' ? _sim.deck : (_sim[kind] || []), top = arr[arr.length - 1], r = top && _simRecord(top.id);
+    var face = !top ? '' : (kind === 'deck' || kind === 'extra' || (r && r.syn && !r.card_images)) ? '<div class="sim-cb"></div>' : '<img src="https://images.ygoprodeck.com/images/cards_small/' + _simImgOf(top) + '.jpg" alt="" onerror="this.style.opacity=0.15">';
+    return '<div class="sim-slot sim-pilec' + (kind === 'gy' || kind === 'ogy' ? ' gy' : kind === 'oban' ? ' ban' : '') + '" data-pile="' + kind + '" title="' + lab + ' (' + arr.length + ')"><span class="sim-slotl">' + lab + '</span>' + (top ? '<div class="sim-pimg">' + face + '</div>' : '') + '<b class="sim-pcount">' + arr.length + '</b></div>';
+  }
+  function _simMatHTML() {
+    _simEnsureSlots();
+    var M = {}, over = [];
+    ['field', 'pz', 'opp'].forEach(function(z) { (_sim[z] || []).forEach(function(c) { if (c.slot && !M[c.slot]) M[c.slot] = { c: c, z: z }; else over.push({ c: c, z: z }); }); });
+    var cell = function(slot, lab, cls) {
+      var x = M[slot];
+      return '<div class="sim-slot' + (cls ? ' ' + cls : '') + (x ? ' full' : '') + '" data-slot="' + slot + '"><span class="sim-slotl">' + lab + '</span>' + (x ? _simCardHTML(x.c, 0, 1, false, 0, x.z) : '') + '</div>';
+    };
+    var gap = '<div class="sim-gapc"></div>', h = '';
+    h += '<div class="sim-zone sim-matz" data-z="field"><div class="sim-zone-t"><span>⚔ FIELD</span><span class="sim-zbtns">' + (((_sim.pz || []).length || _deckList.main.some(function(e) { return /Pendulum/.test(e.type || ''); })) ? _simPendBtnHTML() : '') + '<button class="sim-zb" data-act="addtok">&#xFF0B; Token</button></span></div>';
+    h += '<div class="sim-mat">';
+    h += '<div class="sim-matlab o"><span>&#x1F464; OPPONENT</span><span class="sim-zbtns"><button class="sim-zb" data-act="addopp">&#xFF0B; Monster</button><button class="sim-zb" data-act="addotok">&#xFF0B; Token</button></span></div>';
+    h += _simPileHTML('oban', 'Banished') + [4, 3, 2, 1, 0].map(function(i) { return cell('o' + i, 'Monster', 'o'); }).join('') + _simPileHTML('ogy', 'GY');
+    h += gap + gap + cell('e0', 'Extra Monster', 'emz') + gap + cell('e1', 'Extra Monster', 'emz') + gap + gap;
+    h += cell('fz', 'Field', 'fzc') + [0, 1, 2, 3, 4].map(function(i) { return cell('m' + i, 'Monster'); }).join('') + _simPileHTML('gy', 'GY');
+    h += _simPileHTML('extra', 'Extra Deck') + [0, 1, 2, 3, 4].map(function(i) { return cell('s' + i, i === 0 || i === 4 ? 'S/T · Pendulum' : 'Spell / Trap', 'st' + (i === 0 || i === 4 ? ' pzc' : '')); }).join('') + _simPileHTML('deck', 'Deck');
+    h += '</div>';
+    if (over.length) h += '<div class="sim-note">No free zone for these (move something first):</div><div class="sim-row">' + over.map(function(x) { return _simCardHTML(x.c, 0, 1, false, 0, x.z); }).join('') + '</div>';
+    h += '<div class="sim-note sim-mathint">Tap a card, then an empty zone to put it there.</div></div>';
+    return h;
+  }
+  function simSlotTap(slot) {
+    if (_sim.fus || _sim.rs) return;
+    var f = _sim.sel ? _simFind(_sim.sel) : null;
+    if (!f) { showToast('Tap a card first, then an empty zone to put it there', 'info', 2000); return; }
+    var c = f.c, r = _simRecord(c.id) || {}, mon = _simIsMon(r), isO = /^o/.test(slot), isM = /^[me]/.test(slot), isS = /^s/.test(slot), isF = slot === 'fz', outer = slot === 's0' || slot === 's4';
+    if (isO) { if (!c.o) { showToast('Only your opponent’s cards go on their side', 'warning', 1800); return; } if (f.z === 'opp') { _simSnap(); c.slot = slot; _simRender(); } else { _sim._wantSlot = slot; simMove(c.u, 'opp', 'moved'); } return; }
+    if (isM && !mon) { showToast('Only monsters go in a Monster Zone', 'warning', 1800); return; }
+    if (isS && mon && !(outer && _simIsPend(r))) { showToast('Monsters go in the Spell & Trap Zones only as Pendulum scales (the outer two)', 'warning', 2200); return; }
+    if (isF && !/Field/.test(r.race || '')) { showToast('Only Field Spells go in the Field Zone', 'warning', 1800); return; }
+    if (slot.charAt(0) === 'e' && !c.x && !c.o) showToast('Extra Monster Zones are for monsters from the Extra Deck', 'info', 1800);
+    var target = (isS && mon) ? 'pz' : 'field';
+    if (f.z === target) { _simSnap(); c.slot = slot; _simRender(); return; }
+    _sim._wantSlot = slot;
+    simMove(c.u, target, mon ? (target === 'pz' ? 'Pendulum Zone' : 'Special Summon') : 'Set');
   }
 
   /* ── (v80) Link / Synchro / Xyz / Ritual / Pendulum Summons ───────────────────────────────────────────────────────────
@@ -16367,7 +16495,7 @@
     if (kind === 'xyz') {
       simMove(sumU, 'field', 'Xyz Summon', null, true, true);
       var xi = _simFind(sumU); xi.c.mats = xi.c.mats || [];
-      st.picked.forEach(function(p) { var g2 = _simFind(p.c.u); if (!g2) return; _sim[g2.z].splice(g2.i, 1); delete g2.c.setT; delete g2.c.fu; xi.c.mats.push(g2.c); _sim.fx[sumU] = { to: 'field', from: 'extra' }; });
+      st.picked.forEach(function(p) { var g2 = _simFind(p.c.u); if (!g2) return; _sim[g2.z].splice(g2.i, 1); delete g2.c.setT; delete g2.c.fu; delete g2.c.slot; delete g2.c.fd; delete g2.c.def; xi.c.mats.push(g2.c); _sim.fx[sumU] = { to: 'field', from: 'extra' }; });
       _sim.log.push('  ' + names.join(', ') + ' attached as Xyz Materials');
     } else {
       st.picked.forEach(function(p) {
@@ -16438,7 +16566,8 @@
     var r = _simRecord(c.id), imgId = r && r.card_images && r.card_images[0] ? r.card_images[0].id : c.id;
     var src = 'https://images.ygoprodeck.com/images/' + (big ? 'cards/' : 'cards_small/') + imgId + '.jpg';
     var ht = !c.x && !big && !c.tok && _simIsHT(c.id) ? '<span class="sim-badge" title="Quick Effect that works from the hand (read from the card text)">🖐</span>' : '';
-    var face = (r && r.syn && !r.card_images)
+    var face = (c.fd && !c.fu && !big) ? '<div class="sim-im sim-fdf"><div class="sim-cb sim-fdb"></div><span class="sim-fdn">' + _escHtml(r ? r.name : '') + '</span></div>'
+      : (r && r.syn && !r.card_images)
       ? '<div class="sim-im sim-synf' + (c.tok ? ' tk' : ' op') + '"><b>' + (c.tok ? 'TOKEN' : 'OPPONENT') + '</b><span>' + _escHtml(r.name) + '</span><small>' + _escHtml([r.attribute, r.race, r.level != null ? 'Lv ' + r.level : ''].filter(Boolean).join(' · ')) + '</small><i>' + (r.atk != null ? r.atk : '?') + ' / ' + (r.def != null ? r.def : '?') + '</i></div>'
       : '<div class="sim-im"><img src="' + src + '" alt="" onerror="this.style.opacity=0.15"></div>';
     return '<div class="sim-fan"><div class="sim-tilt">' + ht + face + '<i class="sim-foil"></i><i class="sim-glare"></i>' + (flip ? '<div class="sim-cb"></div>' : '') + '</div></div>';
@@ -16447,7 +16576,7 @@
     var r = _simRecord(c.id), name = r ? r.name : ('#' + c.id), fx = _sim.fx[c.u];
     var FS = _sim._fs, fcls = '', fbadge = '';
     if (!FS && _sim.rs) { fcls = _sim._rsC && _sim._rsC[c.u] ? ' fus-ok' : (c.u === _sim.rs.u ? ' fus-src' : ' fus-dim'); }
-    var live = (!FS && !_sim.rs && (z === 'hand' || z === 'gy' || z === 'field' || z === 'ban' || (z === 'extra' && _simXKind(_simRecord(c.id))))) ? _simPlays(c, z).filter(function(x) { return !x.used && !x.trig; }) : [];
+    var live = (!FS && !_sim.rs && (z === 'hand' || z === 'gy' || z === 'field' || z === 'ban' || (z === 'extra' && _simXKind(_simRecord(c.id))))) ? _simPlays(c, z).filter(function(x) { return !x.used && !x.trig && !x.noGlow; }) : [];
     var icons = live.map(function(x) { return x.icon; }).filter(function(v, k, a) { return a.indexOf(v) === k; }).join('');
     if (FS) {   // (v75) Fusion mode: gold = started it, blue = can be a material, ✓ = picked, purple = can be summoned now
       var picked = _sim.fus.pick.indexOf(c.u) > -1, cand = FS.cands.filter(function(x) { return (x.us || []).indexOf(c.u) > -1; })[0];
@@ -16463,7 +16592,7 @@
     var dots = (_forgeAssignments[c.id] || []).map(function(nm) { return '<i class="sim-dot" title="' + _escHtml(nm) + '" style="background:' + _forgeCatColor(nm) + ';color:' + _forgeCatColor(nm) + '"></i>'; }).join('');
     var st = '--c:' + _simTypeColor(r && r.type) + ';';
     if (hand) { var m = i - (n - 1) / 2; st += '--rot:' + (m * Math.min(4.5, 26 / Math.max(n, 1))).toFixed(2) + 'deg;--ty:' + (m * m * 2.2).toFixed(1) + 'px;--ov:' + ov + 'px;'; }
-    return '<div class="sim-card' + (_sim.sel === c.u && !FS ? ' sel' : '') + (c.x ? ' ex' : '') + (live.length ? ' play' : '') + fcls + (c.tok ? ' tok' : '') + (c.o ? ' own-o' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + (live.length ? ' — can do now: ' + _escHtml(live.map(function(x) { return x.label; }).join(', ')) : '') + '" style="' + st + '">'
+    return '<div class="sim-card' + (_sim.sel === c.u && !FS ? ' sel' : '') + (c.x ? ' ex' : '') + (live.length ? ' play' : '') + fcls + (c.tok ? ' tok' : '') + (c.o ? ' own-o' : '') + (c.fd && !c.fu ? ' fd' : '') + (c.def ? ' pos-def' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + (live.length ? ' — can do now: ' + _escHtml(live.map(function(x) { return x.label; }).join(', ')) : '') + '" style="' + st + '">'
       + _simTiltHTML(c, false, !!(fx && fx.flip)) + (icons ? '<div class="sim-playb">' + icons + '</div>' : '') + (fbadge ? '<div class="sim-fusb">' + fbadge + '</div>' : '') + (c.o && z !== 'opp' && z !== 'ogy' && z !== 'oban' ? '<div class="sim-ownb" title="Your opponent owns this card">OPP</div>' : '') + (c.mats && c.mats.length ? '<div class="sim-matb" title="Xyz Materials attached">◈' + c.mats.length + '</div>' : '') + (c.pfu ? '<div class="sim-pfub" title="Face-up in the Extra Deck">FACE-UP</div>' : '') + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
   }
   function _simZoneHTML(key, title, cls, btns) {
@@ -16541,6 +16670,9 @@
     else if (c.x) { add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('extra', '↩ Extra Deck'); }
     else { add('hand', '✋ Hand'); add('field', '▶ Field'); add('gy', '⚰ GY'); add('ban', '🚫 Banish'); add('deck-top', '⤒ Deck top'); add('deck-bot', '⤓ Deck bottom'); }
     if (!c.o && !c.tok && _simIsPend(r) && f.z !== 'pz' && f.z !== 'extra' && f.z !== 'deck') add('pz', '🔷 Pendulum Zone');
+    if (f.z === 'hand' && !c.x) mv.push('<button class="sim-mv" data-act="setc">&#x1F0A0; Set</button>');   // (v82)
+    if ((f.z === 'field' || f.z === 'opp') && !c.tok && c.fd && !c.fu) mv.push('<button class="sim-mv" data-act="flip">&#x21BB; Flip face-up</button>');
+    if ((f.z === 'field' || f.z === 'opp') && _simIsMon(r) && !(c.fd && !c.fu) && !/Link/.test(r.type || '')) mv.push('<button class="sim-mv" data-act="pos">&#x27F2; ' + (c.def ? 'Attack' : 'Defense') + ' Position</button>');
     if (c.mats && c.mats.length) mv.push('<button class="sim-mv" data-act="detach">◈ Detach 1 (' + c.mats.length + ')</button>');
     var info = [r.type, r.attribute, r.race, r.level ? 'Lv ' + r.level : r.rank ? 'Rank ' + r.rank : r.linkval ? 'Link ' + r.linkval : '', r.atk != null ? 'ATK ' + r.atk : ''].filter(Boolean).join(' · ');
     if (c.tok || r.syn) info = [c.tok ? 'Token' : 'Placeholder', r.attribute, r.race, r.level != null ? 'Lv ' + r.level : '', 'ATK ' + (r.atk != null ? r.atk : '?'), 'DEF ' + (r.def != null ? r.def : '?')].filter(Boolean).join(' · ');
@@ -16630,9 +16762,9 @@
     var narrow = window.innerWidth <= 820, formHere = _sim.form && !_sim._fs && !_sim.rs;
     _sim._rsC = null; if (_sim.rs) { var _rst = _sim.rs.steps[_sim.rs.i]; _sim._rsC = {}; _simResCands(_rst).forEach(function(q) { _sim._rsC[q.c.u] = 1; }); }
     main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (_sim.rs && narrow ? _simResHTML() : '') + (!_sim._fs && !_sim.rs ? _simTrigBarHTML() : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
-      + _simZoneHTML('opp', '&#x1F464; OPPONENT’S FIELD', 'sim-oppz' + ((_sim.opp || []).length ? '' : ' none'), '<button class="sim-zb" data-act="addopp">&#xFF0B; Monster</button><button class="sim-zb" data-act="addotok">&#xFF0B; Token</button>')
-      + ((_sim.ogy || []).length ? _simZoneHTML('ogy', '⚰ OPPONENT’S GY', 'sim-oppz sm') : '') + ((_sim.oban || []).length ? _simZoneHTML('oban', '🚫 OPPONENT’S BANISHED', 'sim-oppz sm') : '')
-      + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('field', '⚔ FIELD', '', '<button class="sim-zb" data-act="addtok">&#xFF0B; Token</button>') + (((_sim.pz || []).length || _deckList.main.some(function(e) { return /Pendulum/.test(e.type || ''); })) ? _simZoneHTML('pz', '🔷 PENDULUM ZONES', 'sim-pzz', _simPendBtnHTML()) : '') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED');
+      + _simMatHTML()
+      + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED')
+      + ((_sim.ogy || []).length ? _simZoneHTML('ogy', '⚰ OPPONENT’S GY', 'sim-oppz sm') : '') + ((_sim.oban || []).length ? _simZoneHTML('oban', '🚫 OPPONENT’S BANISHED', 'sim-oppz sm') : '');
     side.innerHTML = _simSelHTML()
       + '<div class="sim-zone"><div class="sim-zone-t"><span>🃏 DECK</span><span>tap the pile to draw</span></div><div class="sim-pile" id="simDeckPile" data-act="draw" title="Draw a card"><i></i><i></i><i></i><b>' + _sim.deck.length + ' cards</b></div></div>'
       + _simZoneHTML('extra', '🌀 EXTRA DECK')
@@ -16645,7 +16777,7 @@
     var fx = _sim.fx; _sim.fx = {};
     var reduce = _simReduced(), pile = document.getElementById('simDeckPile'), pr = pile ? pile.getBoundingClientRect() : null;
     document.querySelectorAll('#simMain .sim-card, #simSide .sim-card').forEach(function(el) {
-      var u = el.getAttribute('data-u'), f = fx[u], p = prev[u], cb = el.querySelector('.sim-cb');
+      var u = el.getAttribute('data-u'), f = fx[u], p = prev[u], cb = el.querySelector('.sim-cb:not(.sim-fdb)');
       if (reduce) { if (cb) cb.remove(); return; }
       var now = el.getBoundingClientRect(), kf = null, dur = 420, ease = 'cubic-bezier(.2,.8,.25,1)', delay = (f && f.delay) || 0;
       var cx = now.left + now.width / 2, cy = now.top + now.height / 2;
@@ -16664,7 +16796,7 @@
       }
       if (!kf) { if (cb) cb.remove(); return; }
       var c = _simClone(el); el.style.visibility = 'hidden'; if (cb) cb.remove();
-      var ccb = c.g.querySelector('.sim-cb');
+      var ccb = c.g.querySelector('.sim-cb:not(.sim-fdb)');
       var anim = c.g.animate(kf, { duration: dur, delay: delay, easing: ease, fill: 'backwards' });
       if (ccb) ccb.animate([{ opacity: 1 }, { opacity: 1, offset: 0.46 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], { duration: dur, delay: delay, fill: 'both' });
       anim.onfinish = function() {
@@ -16728,6 +16860,10 @@
     ov.addEventListener('click', function(e) {
       var card = e.target.closest('.sim-card');
       if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } if (_sim.rs) { if (u !== _sim.rs.u) simResPick(u); return; } _sim.form = null; _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
+      var pil = !card && e.target.closest('[data-pile]');
+      if (pil) { var pk = pil.getAttribute('data-pile'); if (pk === 'deck') { var dp = document.getElementById('simDeckPile'); if (dp) dp.click(); } else { var zt = document.querySelector(pk === 'extra' ? '#simSide .sim-zone[data-z="extra"]' : '#simMain .sim-zone[data-z="' + pk + '"]'); if (zt) zt.scrollIntoView({ behavior: _simReduced() ? 'auto' : 'smooth', block: 'center' }); else showToast('Nothing there yet', 'info', 1400); } return; }
+      var slt = !card && e.target.closest('.sim-slot[data-slot]');
+      if (slt && !slt.classList.contains('full')) { simSlotTap(slt.getAttribute('data-slot')); return; }
       var tub = e.target.closest('[data-tuse],[data-tskip]');
       if (tub) {
         var tk = tub.getAttribute('data-tuse') || tub.getAttribute('data-tskip'), pp = _sim.pend && _sim.pend[tk];
@@ -16761,6 +16897,8 @@
       else if (a === 'nextturn') simNextTurn();
       else if (a === 'fcancel') simFusCancel();
       else if (a === 'psum') simPendStart();
+      else if (a === 'setc') { var sc2 = _simFind(_sim.sel); if (sc2) simUse(sc2.c.u, _simIsMon(_simRecord(sc2.c.id)) ? 'nset' : 'sset'); }
+      else if (a === 'flip' || a === 'pos') { var ff = _simFind(_sim.sel); if (ff) { _simSnap(); if (a === 'flip') { delete ff.c.fd; if (_simIsMon(_simRecord(ff.c.id))) ff.c.def = 0; else ff.c.fu = true; _sim.log.push(_simName(ff.c) + ': flipped face-up'); } else { ff.c.def = ff.c.def ? 0 : 1; _sim.log.push(_simName(ff.c) + ': changed to ' + (ff.c.def ? 'Defense' : 'Attack') + ' Position'); } _simRender(); } }
       else if (a === 'detach') { var xf = _simFind(_sim.sel); if (xf && xf.c.mats && xf.c.mats.length) { _simSnap(); var m3 = xf.c.mats.pop(); _sim[m3.o ? 'ogy' : 'gy'].push(m3); _sim.log.push(_simName(m3) + ': detached → GY'); try { _simEvent({ ev: 'gy', from: 'field', why: 'detached', how: '', c: m3, r: _simRecord(m3.id) }); } catch (e3) {} _simRender(); } }
       else if (a === 'rsstop') simResStop();
       else if (a === 'rsnext') simResNext();
@@ -17669,7 +17807,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 81;
+  var APP_VERSION = 82;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19066,6 +19204,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="82"><span class="tut-ver">v82</span>&#x1F0A0; <strong>Hand Lab duel mat &amp; Set</strong> — the field is laid out like a real mat (Extra Monster, Monster, Spell &amp; Trap, Field and Pendulum Zones), Set cards go face-down with their name showing, and "you can also… at activation" costs are optional</div>
           <div class="tut-new" data-since="80"><span class="tut-ver">v80</span>&#x1F517; <strong>Hand Lab: Link, Synchro, Xyz, Ritual &amp; Pendulum</strong> — Extra Deck monsters you can make glow, pick the materials, Xyz materials stay attached, Ritual Spells and Pendulum Zones work</div>
           <div class="tut-new" data-since="79"><span class="tut-ver">v79</span>&#x1F514; <strong>Hand Lab triggers</strong> — "when this card is Summoned / sent to the GY / banished" effects pop up to use, and extra Normal Summons (Floowandereeze, Ritual Beast) are tracked</div>
           <div class="tut-new" data-since="78"><span class="tut-ver">v78</span>&#x25B6; <strong>Hand Lab: Use does the effect</strong> — pick the card it searches, sends or summons, pay discard/Tribute costs, and draws, mills and Pot of Prosperity run by themselves</div>
@@ -19196,6 +19335,7 @@
           <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           ▶ <strong>Use does the effect</strong>: after Use, the Lab walks you through it step by step: costs first (discard, Tribute), then the cards it can search, send or summon glow (or appear as buttons for Deck cards). Draws and mills happen by themselves; Stop hands control back to you, and one Undo takes back the whole thing<br>
+          🂠 <strong>Duel mat &amp; Set</strong>: the field is a real mat: your opponent's Monster Zones, the Extra Monster Zones, your Monster Zones (Field Zone left, GY right) and Spell &amp; Trap Zones (Extra Deck left, Deck right; the outer two are the Pendulum Zones). Tap a card, then an empty zone to put it there. <strong>Set</strong> puts a card face-down with its name on the back (monsters in Defense Position, using your Normal Summon); Flip and Attack/Defense buttons are on the selected card. Effects like "when you activate this card, you can also…" ask first and let you Skip<br>
           🔗 <strong>Link · Synchro · Xyz</strong>: Extra Deck monsters your field can make glow; tap one, pick its materials (Link Ratings / Levels are checked) and summon. Xyz materials stay attached (◈) and can be detached. 🕯 <strong>Ritual</strong>: use the Ritual Spell, pick Tributes whose Levels add up. 🔷 <strong>Pendulum</strong>: put two Pendulum Monsters in the Pendulum Zones, then Pendulum Summon once per turn; Pendulums that leave the field go face-up to the Extra Deck<br>
           🔔 <strong>Triggers</strong>: when a card is Summoned, sent to the GY, banished or added from the Deck, its "if this card is…" effects (and ones like Robina's "while this card is banished") light up with a Use / Skip bar. Extra Normal Summons from effects are counted on the Normal Summon chip. Effects that need a card to be <em>destroyed</em> aren't offered<br>
           🌀 <strong>Fusion Summon</strong>: Use a Fusion card (Polymerization, Miracle Fusion…) and it glows gold; materials that fit glow blue, so tap the ones you want; Fusion Monsters they can make glow purple, so tap one to summon it. Materials go where the card says (GY, banished, back to the Deck)<br>
