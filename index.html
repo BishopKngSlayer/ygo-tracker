@@ -15542,6 +15542,9 @@
     var tks = _simTokSpecOf(x);
     if (tks) _simMakeTokens(tks, tks.n, tks.opp);
     var steps = _simResSteps(row, r);   // (v78) before the card moves, so "except this card" etc. see it
+    if (dest && dest !== f.z && steps.some(function(st) { return st.cost && st.kind === 'pick'; })) {   // (v83) pay the cost first, then the card moves
+      _sim.rs = { u: u, steps: steps, i: 0, after: { dest: dest, st: /Spell|Trap/.test(r.type || '') } }; _simResAdvance(); _simRender(); return;
+    }
     if (dest && dest !== f.z) {
       simMove(u, dest, 'activated', null, true, true);
       var g = _simFind(u); if (g && dest === 'field' && /Spell|Trap/.test(r.type || '')) g.c.fu = true;
@@ -15787,9 +15790,15 @@
       });
     };
     var full = String(row.text || ((row.cost ? row.cost + '; ' : '') + (row.res || '')));
+    /* (v83) "Special Summon this card (from your hand) by discarding 1 card": "by …ing" costs read like the plain verb, padded to the same
+       length so positions (cost cut, optional clause) don't move */
+    var GER = { discarding: 'discard', tributing: 'Tribute', banishing: 'banish', sending: 'send', returning: 'return', shuffling: 'shuffle' };
+    var byCost = /\bby (?:discarding|Tributing|banishing|sending|returning|shuffling)\b/i.test(full);
+    full = full.replace(/\bby (discarding|Tributing|banishing|sending|returning|shuffling)\b/gi, function(all, g) { var b = GER[g.toLowerCase()]; return 'by ' + new Array(g.length - b.length + 1).join(' ') + b; });
     var cut = (row.cost || row.hasSemi) ? full.indexOf(';') : -1;   // everything before the first ; is the cost
     part(full, 0, false);
     steps.forEach(function(st) { if (cut > -1 && st.pos < cut) st.cost = true; });
+    if (byCost) { var bre = /\bby\s+(?:discard|Tribute|banish|send|return|shuffle)\b/gi, bm; while ((bm = bre.exec(full))) { var b0 = bm.index, b1 = bm.index + bm[0].length; steps.forEach(function(st) { if (st.pos >= b0 && st.pos <= b1) st.cost = true; }); } }
     /* (v82) "When you activate this card, you can also <do X>;" = optional at activation; a later "if you <did X> at activation" step
        only happens when it was done (The Hidden Hecahands) */
     var om = /When you activate this card, you can (?:also )?([^;]+);/i.exec(full);
@@ -15825,10 +15834,17 @@
     _sim.deck = st.restBottom ? _sim.deck.concat(left) : _dsimShuffle(_sim.deck.concat(left));
     _sim.log.push('  ' + left.length + ' excavated card' + (left.length > 1 ? 's' : '') + (st.restBottom ? ' to the bottom of the Deck' : ' shuffled back'));
   }
+  function _simResAfter(R) {   // (v83) the activating card moves once its cost is paid
+    if (!R || !R.after) return;
+    var a = R.after; R.after = null;
+    simMove(R.u, a.dest, 'activated', true, true, true);
+    var g = _simFind(R.u); if (g && a.dest === 'field' && a.st) { g.c.fu = true; delete g.c.fd; }
+  }
   function _simResAdvance() {   // run automatic steps, skip empty ones, stop at the first pick step that has something to pick
     var R = _sim.rs;
     while (R && R.i < R.steps.length) {
       var st = R.steps[R.i];
+      if (R.after && !st.cost) _simResAfter(R);
       if (st.top && st.exc && ((st.done || 0) >= st.max)) { _simResEnd(st); R.i++; continue; }
       if (st.kind === 'auto') {
         if (st.act === 'detach') { var xs = _simFind(R.u); for (var dk2 = 0; dk2 < st.n && xs && xs.c.mats && xs.c.mats.length; dk2++) { var mm2 = xs.c.mats.pop(); _sim[mm2.o ? 'ogy' : 'gy'].push(mm2); _sim.log.push('  ' + _simName(mm2) + ': detached → GY'); } R.i++; continue; }
@@ -15847,6 +15863,7 @@
       }
       return;
     }
+    if (R) _simResAfter(R);
     _sim.rs = null;
   }
   function simResPick(u) {
@@ -15867,7 +15884,7 @@
     if (x) simResPick(x.c.u);
   }
   function simResNext() { var R = _sim.rs; if (!R) return; _simResEnd(R.steps[R.i]); R.i++; _simResAdvance(); _simRender(); }
-  function simResStop() { if (_sim.rs) _simResEnd(_sim.rs.steps[_sim.rs.i]); _sim.rs = null; _simRender(); }
+  function simResStop() { if (_sim.rs) { _simResEnd(_sim.rs.steps[_sim.rs.i]); _simResAfter(_sim.rs); } _sim.rs = null; _simRender(); }
   function _simResHTML() {
     var R = _sim.rs, st = R.steps[R.i], sf = _simFind(R.u), cands = _simResCands(st), done = st.done || 0;
     var off = {}, chips = '';
@@ -17807,7 +17824,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 82;
+  var APP_VERSION = 83;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19204,6 +19221,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="83"><span class="tut-ver">v83</span>&#x1F4B8; <strong>Hand Lab costs first</strong> — "by discarding / Tributing / banishing…" costs are asked for (Nightmare Apprentice), and a card only moves once its cost is paid</div>
           <div class="tut-new" data-since="82"><span class="tut-ver">v82</span>&#x1F0A0; <strong>Hand Lab duel mat &amp; Set</strong> — the field is laid out like a real mat (Extra Monster, Monster, Spell &amp; Trap, Field and Pendulum Zones), Set cards go face-down with their name showing, and "you can also… at activation" costs are optional</div>
           <div class="tut-new" data-since="80"><span class="tut-ver">v80</span>&#x1F517; <strong>Hand Lab: Link, Synchro, Xyz, Ritual &amp; Pendulum</strong> — Extra Deck monsters you can make glow, pick the materials, Xyz materials stay attached, Ritual Spells and Pendulum Zones work</div>
           <div class="tut-new" data-since="79"><span class="tut-ver">v79</span>&#x1F514; <strong>Hand Lab triggers</strong> — "when this card is Summoned / sent to the GY / banished" effects pop up to use, and extra Normal Summons (Floowandereeze, Ritual Beast) are tracked</div>
