@@ -16294,8 +16294,22 @@
   }
   function _simFusPart(p) {
     p = String(p).replace(/\.$/, '').replace(/ and\/or /g, ' or ').trim();
-    var sl = { min: 1, max: 1, zone: null, grp: null, name: false }, mm, guard = 0;
+    var sl = { min: 1, max: 1, zone: null, grp: null, name: false }, mm, guard = 0, rx = null;
+    /* (v84) a bracketed list of Types / Attributes limits every material in the slot: "2 monsters with different Types (Beast, Fiend, or
+       Illusion)", "2 Effect Monsters (Warrior and/or Machine)". Any other bracket is not guessed (the line stays "not checked"). */
+    var pm = /\s*\(([^()]+)\)/.exec(p);
+    if (pm) {
+      var items = pm[1].split(/\s*,\s*(?:and\/or\s+|or\s+|and\s+)?|\s+(?:and\/or|or|and)\s+/).map(function(x) { return x.trim().replace(/-Type$/i, '').toLowerCase(); }).filter(Boolean);
+      var RL = _SIM_RACES.map(function(x) { return x.toLowerCase(); }), AL = _SIM_ATTRS.map(function(x) { return x.toLowerCase(); });
+      if (items.length && items.every(function(x) { return RL.indexOf(x) > -1 || AL.indexOf(x) > -1; })) { rx = items; p = (p.slice(0, pm.index) + p.slice(pm.index + pm[0].length)).replace(/\s+/g, ' ').trim(); }
+    }
     if (/[()]/.test(p)) return null;
+    var lim = function(x) {   // wrap the slot test with the bracketed Types / Attributes
+      if (!rx) return x;
+      var t0 = x.test; x.test = function(r) { return t0(r) && !!r && (rx.indexOf(String(r.race || '').toLowerCase()) > -1 || rx.indexOf(String(r.attribute || '').toLowerCase()) > -1); };
+      x.label += ' (' + rx.map(function(w) { return w.replace(/\b\w/g, function(ch) { return ch.toUpperCase(); }); }).join(', ') + ')';
+      return x;
+    };
     while (guard++ < 3) {
       if ((mm = /\s+on the field$/i.exec(p)) || (mm = /\s+in the Extra Monster Zone$/i.exec(p))) { sl.zone = 'field'; p = p.slice(0, mm.index); continue; }
       if ((mm = /\s+in (?:the|your) hand$/i.exec(p))) { sl.zone = 'hand'; p = p.slice(0, mm.index); continue; }
@@ -16315,7 +16329,7 @@
       var A = [names[1], names[2]].filter(Boolean);
       sl.name = true;
       sl.test = function(r) { return A.some(function(q) { return _simNamed(r, q); }) || _simSubst(r); };
-      return sl;
+      return lim(sl);
     }
     var quotes = [], rest = p.replace(/"([^"]+)"(?:\s+or\s+"([^"]+)")*/g, function(all) { all.replace(/"([^"]+)"/g, function(_, q) { quotes.push(q); }); return ' '; }).replace(/\s+/g, ' ').trim();
     if (quotes.length && !/\bmonsters?$/i.test(rest)) return null;
@@ -16327,7 +16341,7 @@
       if (quotes.length && !quotes.some(function(q) { return _simArchOk(r, q); })) return false;
       return crits.some(function(c) { return _genOk(c, r); });
     };
-    return sl;
+    return lim(sl);
   }
   function _simFusMats(r) {
     if (!r) return null;
@@ -17824,7 +17838,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 83;
+  var APP_VERSION = 84;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19221,6 +19235,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="84"><span class="tut-ver">v84</span>&#x1F9EC; <strong>Fusion Types checked</strong> — material lines with a bracketed Type list are read: Berfomet the Mythical King needs 2 monsters of different Types from Beast, Fiend or Illusion</div>
           <div class="tut-new" data-since="83"><span class="tut-ver">v83</span>&#x1F4B8; <strong>Hand Lab costs first</strong> — "by discarding / Tributing / banishing…" costs are asked for (Nightmare Apprentice), and a card only moves once its cost is paid</div>
           <div class="tut-new" data-since="82"><span class="tut-ver">v82</span>&#x1F0A0; <strong>Hand Lab duel mat &amp; Set</strong> — the field is laid out like a real mat (Extra Monster, Monster, Spell &amp; Trap, Field and Pendulum Zones), Set cards go face-down with their name showing, and "you can also… at activation" costs are optional</div>
           <div class="tut-new" data-since="80"><span class="tut-ver">v80</span>&#x1F517; <strong>Hand Lab: Link, Synchro, Xyz, Ritual &amp; Pendulum</strong> — Extra Deck monsters you can make glow, pick the materials, Xyz materials stay attached, Ritual Spells and Pendulum Zones work</div>
