@@ -3174,6 +3174,25 @@
   .sim-pilec.ban .sim-pimg img { filter:saturate(.5) hue-rotate(160deg); opacity:.8; }
   .sim-pcount { position:absolute; top:2px; right:4px; font-size:clamp(8px, 2vw, 11px); color:#fff; text-shadow:0 1px 3px #000; }
   .sim-mathint { text-align:center; margin-top:6px; }
+  /* (v85) zone choice + drag and drop */
+  .sim-card { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .sim-card img { -webkit-user-drag:none; }
+  .sim-slot.zp-ok { border-color:#ffd54a !important; background:rgba(255,213,74,0.14) !important; box-shadow:0 0 0 2px rgba(255,213,74,0.55), 0 0 18px rgba(255,200,60,0.5); animation:simZpPulse 1.1s ease-in-out infinite; cursor:pointer; }
+  .sim-slot.zp-ok .sim-slotl { color:#ffe27a; }
+  .sim-slot.zp-cur { box-shadow:0 0 0 2px rgba(255,213,74,0.8); }
+  @keyframes simZpPulse { 50% { box-shadow:0 0 0 2px rgba(255,213,74,0.25), 0 0 6px rgba(255,200,60,0.2); } }
+  .sim-zpbar { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:0 0 8px; padding:8px 10px; border-radius:10px; background:rgba(255,213,74,0.1); border:1px solid rgba(255,213,74,0.45); font-size:13px; color:#ffeaa0; position:sticky; top:0; z-index:5; }
+  .sim-zpbar small { display:block; font-size:11px; color:rgba(255,234,160,0.75); margin-top:2px; }
+  .sim-dragghost { position:fixed; left:0; top:0; z-index:100000; pointer-events:none; opacity:.92; filter:drop-shadow(0 14px 22px rgba(0,0,0,.6)); transition:none; }
+  .sim-dragsrc { opacity:.3; }
+  body.sim-dragging, body.sim-dragging * { cursor:grabbing !important; }
+  .sim-dropov { outline:2px dashed #7fd4ff !important; outline-offset:2px; background:rgba(90,190,255,0.12) !important; }
+  #simDropMenu { position:fixed; z-index:100001; background:#16131f; border:1px solid rgba(255,213,74,0.5); border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px; min-width:170px; box-shadow:0 12px 34px rgba(0,0,0,.6); }
+  #simDropMenu .sdm-t { font-size:12px; color:#ffe27a; padding:2px 4px 4px; max-width:220px; }
+  #simDropMenu button { min-height:40px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#fff; font-size:14px; cursor:pointer; text-align:left; padding:0 12px; }
+  #simDropMenu button:hover { background:rgba(255,213,74,0.16); }
+  #simDropMenu .sdm-x { color:rgba(255,255,255,0.6); }
+  @media (prefers-reduced-motion: reduce) { .sim-slot.zp-ok { animation:none; } }
   .sim-fdf { position:relative; }
   .sim-fdn { position:absolute; left:3px; right:3px; top:50%; transform:translateY(-50%); z-index:4; font-size:clamp(7px, 1.8vw, 10px); line-height:1.1; font-weight:700; text-align:center; color:#ffe9c8; background:rgba(0,0,0,.62); border-radius:4px; padding:2px 2px; word-break:break-word; pointer-events:none; }
   .sim-card.pos-def .sim-fdn { transform:translateY(-50%) rotate(-90deg); }
@@ -12254,7 +12273,7 @@
     _cardIdbGet().then(function(stored) {
       if (stored && stored.cards && stored.cards.length > 1000) {
         // Check if cached DB has banlist field — if not, re-download silently
-        var needsRefresh = stored.cards[0] && (stored.cards[0].banlist === undefined || stored.cards[0].genesys === undefined);
+        var needsRefresh = stored.cards[0] && (stored.cards[0].banlist === undefined || stored.cards[0].genesys === undefined || stored.cards[0].lm === undefined);
         if (needsRefresh) {
           _setCardDbStatus('⬇️ UPDATING DB (banlist)…', 'var(--gold)');
           cardDbDownload(false);
@@ -12330,6 +12349,7 @@
             rank:     c.rank     != null ? c.rank  : null,
             linkval:  c.linkval  != null ? c.linkval : null,
             scale:    c.scale    != null ? c.scale : null,
+            lm:       c.linkmarkers && c.linkmarkers.length ? c.linkmarkers : 0,   // (v85) Link Arrows, for the Hand Lab's zone rules
             archetype: c.archetype || '',
             banlist:  ban.ban_tcg || '',   // TCG ban status
             genesys:  (c.misc_info && c.misc_info[0] && c.misc_info[0].genesys_points) ? c.misc_info[0].genesys_points : 0,
@@ -15254,7 +15274,7 @@
     _sim.opp = []; _sim.ogy = []; _sim.oban = []; _sim.form = null;   // (v76) opponent's side
     _sim.pz = [];   // (v80) Pendulum Zones
     _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
-    _sim.fus = null; _sim.rs = null;
+    _sim.fus = null; _sim.rs = null; _sim.zp = null;
     _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; _sim.nsx = []; _sim.pend = {};   // (v74, v79) the opening hand starts in Main Phase 1 of turn 1
   }
   function simOpen() {
@@ -15324,7 +15344,7 @@
   }
   function simUndo() {
     if (!_sim.undo.length) return;
-    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null;
+    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null; _sim.zp = null;
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra', 'opp', 'ogy', 'oban', 'pz'].forEach(function(z) { _sim[z] = s[z] || []; });
     if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; _sim.nsx = s.tp.nsx || []; _sim.pend = s.tp.pend || {}; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
@@ -15336,6 +15356,7 @@
   function simMove(u, to, why, keepSel, noSnap, noRender) {
     var f = _simFind(u); if (!f) return;
     var c = f.c;
+    _sim._from = { z: f.z, pfu: !!c.pfu };   // (v85) for the zone rules in _simSlotFor
     /* (v76) a Token that leaves the field is removed; the opponent's cards go to THEIR GY / banishment, and to their hand or Deck = off the table */
     var gone = to === 'gone' ? 'removed'
              : c.tok && to !== 'field' && to !== 'opp' ? 'left the field (Tokens are removed)'
@@ -15372,7 +15393,12 @@
     _sim[f.z].splice(f.i, 1);
     if (to === 'deck-top') _sim.deck.unshift(c); else _sim[dest].push(c);
     if (dest === 'field' || dest === 'pz' || dest === 'opp') {   // (v82) a zone on the mat; Spells/Traps that weren't activated are Set
-      if (f.z !== dest || !c.slot) c.slot = _simSlotFor(c, dest) || undefined;
+      if (f.z !== dest || !c.slot) {
+        c.slot = _simSlotFor(c, dest) || undefined;
+        /* (v85) a monster you just Summoned / Set: offer the other legal zones (non-blocking; tap one or "Keep here") */
+        var LG = _sim._legal;
+        if (dest === 'field' && f.z !== 'field' && !c.o && LG && LG.slots.length > 1 && /Summon|\bSet\b/i.test(why || '') && !/control|give back/i.test(why || '')) _sim.zp = { u: c.u, slots: LG.slots.slice(), note: LG.note, why: LG.why };
+      }
       if (dest === 'field' && f.z !== 'field' && !_simIsMon(_simRecord(c.id))) { if (/activat/i.test(why || '')) delete c.fd; else c.fd = 1; }
     } else { delete c.slot; delete c.fd; delete c.def; }
     var rec = _simRecord(c.id);
@@ -16037,8 +16063,51 @@
      Set. On the field: Flip face-up, Attack/Defense toggle. Leaving the field clears slot / fd / def. */
   var _SIM_MORD = [2, 1, 3, 0, 4];
   function _simSlotUsed(except) { var u = {}; _sim.field.concat(_sim.pz || [], _sim.opp || []).forEach(function(x) { if (x !== except && x.slot) u[x.slot] = x; }); return u; }
+  /* (v85) Which of YOUR empty Monster Zones a monster may go to (Konami, Master Rule April 2020 revision):
+       Main Deck monsters (and anything not coming from the Extra Deck) → Main Monster Zones only; face-down Fusion / Synchro /
+       Xyz from the Extra Deck → an Extra Monster Zone or any Main Monster Zone; Link Monsters and face-up Pendulum Monsters from
+       the Extra Deck → an Extra Monster Zone or a Main Monster Zone a Link Arrow points to. One player uses one Extra Monster
+       Zone (two only with an Extra Link — not checked). Opponent's Link Arrows are not read. */
+  function _simLinkPoints() {
+    var pts = {}, known = true;
+    (_sim.field || []).forEach(function(x) {
+      var r = _simRecord(x.id); if (!r || !/Link/.test(r.type || '') || x.fd || !x.slot) return;
+      if (!Array.isArray(r.lm)) { if (r.lm !== 0) known = false; return; }
+      var s = x.slot, n = +s.slice(1);
+      r.lm.forEach(function(a) {
+        var t = null;
+        if (s.charAt(0) === 'm') {
+          if (a === 'Left' && n > 0) t = 'm' + (n - 1); else if (a === 'Right' && n < 4) t = 'm' + (n + 1);
+          else if (/^Top/.test(a)) { var col = a === 'Top' ? n : a === 'Top-Left' ? n - 1 : n + 1; t = col === 1 ? 'e0' : col === 3 ? 'e1' : null; }
+        } else if (s.charAt(0) === 'e') {
+          var b = s === 'e0' ? 1 : 3, c2 = a === 'Bottom-Left' ? b - 1 : a === 'Bottom' ? b : a === 'Bottom-Right' ? b + 1 : null;
+          if (c2 != null) t = 'm' + c2;
+        }
+        if (t) pts[t] = 1;
+      });
+    });
+    return { pts: pts, known: known };
+  }
+  function _simLegalSlots(c, from) {
+    var r = _simRecord(c.id) || {}, used = _simSlotUsed(c);
+    var mains = _SIM_MORD.map(function(i) { return 'm' + i; }).filter(function(sl) { return !used[sl]; });
+    if (!from || from.z !== 'extra') return { slots: mains, note: '', why: 'Main Deck monsters go in a Main Monster Zone' };
+    var mine = ['e0', 'e1'].some(function(sl) { return used[sl] && !used[sl].o; });
+    var emz = mine ? [] : ['e0', 'e1'].filter(function(sl) { return !used[sl]; });
+    var linkish = /Link/.test(r.type || '') || from.pfu;
+    if (!linkish) return { slots: emz.concat(mains), note: mine ? 'you already use an Extra Monster Zone' : '', why: 'Fusion, Synchro and Xyz Monsters from the Extra Deck: an Extra Monster Zone or any Main Monster Zone' };
+    var lp = _simLinkPoints();
+    if (!lp.known) return { slots: emz.concat(mains), note: 'Link Arrows aren’t loaded yet (refresh the card database), so Main Monster Zones aren’t checked', why: '' };
+    return { slots: emz.concat(mains.filter(function(sl) { return lp.pts[sl]; })), note: mine ? 'you already use an Extra Monster Zone' : '', why: (/Link/.test(r.type || '') ? 'Link Monsters' : 'Face-up Pendulum Monsters') + ' from the Extra Deck: an Extra Monster Zone or a Main Monster Zone a Link Arrow points to' };
+  }
   function _simSlotFor(c, dest) {
-    var used = _simSlotUsed(c), r = _simRecord(c.id) || {}, want = _sim._wantSlot; _sim._wantSlot = null;
+    var used = _simSlotUsed(c), r = _simRecord(c.id) || {}, want = _sim._wantSlot, from = _sim._from; _sim._wantSlot = null; _sim._from = null; _sim._legal = null;
+    if (dest === 'field' && _simIsMon(r) && !c.o) {
+      var L = _sim._legal = _simLegalSlots(c, from);
+      if (want && !used[want]) { if (/^[me]/.test(want) && L.slots.indexOf(want) < 0) showToast('Not a legal zone: ' + (L.why || 'check the Link Arrows') + (L.note ? ' (' + L.note + ')' : '') + '. Placed anyway', 'warning', 3400); return want; }
+      if (L.slots.length) return L.slots[0];
+      if (from && from.z === 'extra') showToast('No legal zone: ' + L.why + '. Placed anyway', 'warning', 3200);
+    }
     if (want && !used[want]) return want;
     var pick = function(pre, order) { for (var i = 0; i < order.length; i++) if (!used[pre + order[i]]) return pre + order[i]; return null; };
     if (dest === 'opp') return pick('o', _SIM_MORD);
@@ -16058,12 +16127,14 @@
     _simEnsureSlots();
     var M = {}, over = [];
     ['field', 'pz', 'opp'].forEach(function(z) { (_sim[z] || []).forEach(function(c) { if (c.slot && !M[c.slot]) M[c.slot] = { c: c, z: z }; else over.push({ c: c, z: z }); }); });
+    var zp = _sim.zp && _simFind(_sim.zp.u) && _simFind(_sim.zp.u).z === 'field' ? _sim.zp : (_sim.zp = null);
     var cell = function(slot, lab, cls) {
-      var x = M[slot];
-      return '<div class="sim-slot' + (cls ? ' ' + cls : '') + (x ? ' full' : '') + '" data-slot="' + slot + '"><span class="sim-slotl">' + lab + '</span>' + (x ? _simCardHTML(x.c, 0, 1, false, 0, x.z) : '') + '</div>';
+      var x = M[slot], zok = zp && !x && zp.slots.indexOf(slot) > -1, zcur = zp && x && x.c.u === zp.u;
+      return '<div class="sim-slot' + (cls ? ' ' + cls : '') + (x ? ' full' : '') + (zok ? ' zp-ok' : '') + (zcur ? ' zp-cur' : '') + '" data-slot="' + slot + '"' + (zok ? ' data-zp="1"' : '') + '><span class="sim-slotl">' + lab + '</span>' + (x ? _simCardHTML(x.c, 0, 1, false, 0, x.z) : '') + '</div>';
     };
     var gap = '<div class="sim-gapc"></div>', h = '';
     h += '<div class="sim-zone sim-matz" data-z="field"><div class="sim-zone-t"><span>⚔ FIELD</span><span class="sim-zbtns">' + (((_sim.pz || []).length || _deckList.main.some(function(e) { return /Pendulum/.test(e.type || ''); })) ? _simPendBtnHTML() : '') + '<button class="sim-zb" data-act="addtok">&#xFF0B; Token</button></span></div>';
+    if (zp) h += '<div class="sim-zpbar"><span>&#x1F4CD; <b>Choose a zone</b> for ' + _simName(_simFind(zp.u).c) + ' — tap a glowing zone' + (zp.why ? '<small>' + zp.why + ' (Konami Master Rule, April 2020 revision)</small>' : '') + (zp.note ? '<small>' + zp.note + '</small>' : '') + '</span><button class="sim-zb" data-act="zpkeep">Keep here</button></div>';
     h += '<div class="sim-mat">';
     h += '<div class="sim-matlab o"><span>&#x1F464; OPPONENT</span><span class="sim-zbtns"><button class="sim-zb" data-act="addopp">&#xFF0B; Monster</button><button class="sim-zb" data-act="addotok">&#xFF0B; Token</button></span></div>';
     h += _simPileHTML('oban', 'Banished') + [4, 3, 2, 1, 0].map(function(i) { return cell('o' + i, 'Monster', 'o'); }).join('') + _simPileHTML('ogy', 'GY');
@@ -16072,8 +16143,15 @@
     h += _simPileHTML('extra', 'Extra Deck') + [0, 1, 2, 3, 4].map(function(i) { return cell('s' + i, i === 0 || i === 4 ? 'S/T · Pendulum' : 'Spell / Trap', 'st' + (i === 0 || i === 4 ? ' pzc' : '')); }).join('') + _simPileHTML('deck', 'Deck');
     h += '</div>';
     if (over.length) h += '<div class="sim-note">No free zone for these (move something first):</div><div class="sim-row">' + over.map(function(x) { return _simCardHTML(x.c, 0, 1, false, 0, x.z); }).join('') + '</div>';
-    h += '<div class="sim-note sim-mathint">Tap a card, then an empty zone to put it there.</div></div>';
+    h += '<div class="sim-note sim-mathint">Tap a card, then an empty zone to put it there — or drag it (on touch screens: hold it a moment, then drag).</div></div>';
     return h;
+  }
+  function _simZpPut(slot) {
+    var zp = _sim.zp, f = zp && _simFind(zp.u); _sim.zp = null;
+    if (!f || f.z !== 'field' || _simSlotUsed(f.c)[slot]) { _simRender(); return; }
+    f.c.slot = slot;   // part of the Summon: one Undo still takes the whole thing back
+    _sim.log.push('  ' + _simName(f.c) + ': placed in ' + (slot.charAt(0) === 'e' ? 'an Extra Monster Zone' : 'Main Monster Zone ' + (+slot.slice(1) + 1)));
+    _simRender();
   }
   function simSlotTap(slot) {
     if (_sim.fus || _sim.rs) return;
@@ -16084,7 +16162,6 @@
     if (isM && !mon) { showToast('Only monsters go in a Monster Zone', 'warning', 1800); return; }
     if (isS && mon && !(outer && _simIsPend(r))) { showToast('Monsters go in the Spell & Trap Zones only as Pendulum scales (the outer two)', 'warning', 2200); return; }
     if (isF && !/Field/.test(r.race || '')) { showToast('Only Field Spells go in the Field Zone', 'warning', 1800); return; }
-    if (slot.charAt(0) === 'e' && !c.x && !c.o) showToast('Extra Monster Zones are for monsters from the Extra Deck', 'info', 1800);
     var target = (isS && mon) ? 'pz' : 'field';
     if (f.z === target) { _simSnap(); c.slot = slot; _simRender(); return; }
     _sim._wantSlot = slot;
@@ -16869,6 +16946,120 @@
   function simToggleTest() { _sim.testOpen = !_sim.testOpen; _simRender(); }
 
   /* ── pointer 3-D tilt + holo glare on cards ── */
+  /* ── (v85) Drag and drop ─────────────────────────────────────────────────────────────────────────────────────────────
+     Mouse: press and move 6px. Touch / pen: hold ~0.25s without moving, then drag (a quick swipe still scrolls the table).
+     A ghost copy follows the finger; the zone under it lights up. Drop on: an empty mat zone (same rules as tap-a-zone;
+     a hand monster asks Normal Summon / Special Summon / Set, a hand Spell/Trap asks Activate / Set), a pile (GY, Deck,
+     Extra Deck, the opponent's GY / Banished), or a zone row (hand, GY, banished, Extra Deck, field). Off while picking
+     materials or resolving an effect, where a tap already means "pick this". */
+  var _simDrag = null, _simDragJust = 0;
+  function _simDropTarget(x, y) {
+    var el = document.elementFromPoint(x, y), ov = document.getElementById('forgeSimOverlay');
+    if (!el || !ov || !ov.contains(el)) return null;
+    return el.closest('.sim-slot[data-slot],[data-pile],.sim-zone[data-z]');
+  }
+  function _simDragLive(d) {
+    if (!d || d.live) return;
+    var r = d.el.getBoundingClientRect(), g = d.el.cloneNode(true);
+    g.classList.add('sim-dragghost'); g.removeAttribute('data-u');
+    g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+    d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; d.ghost = g; d.live = true;
+    document.body.appendChild(g); d.el.classList.add('sim-dragsrc'); document.body.classList.add('sim-dragging');
+    _simDragPos(d, d.x0, d.y0);
+    if (navigator.vibrate && d.type !== 'mouse') try { navigator.vibrate(12); } catch (e) {}
+  }
+  function _simDragPos(d, x, y) {
+    d.ghost.style.transform = 'translate(' + (x - d.dx) + 'px,' + (y - d.dy) + 'px) rotate(-4deg) scale(1.06)';
+    var t = _simDropTarget(x, y);
+    if (t !== d.over) { if (d.over) d.over.classList.remove('sim-dropov'); if (t) t.classList.add('sim-dropov'); d.over = t; }
+  }
+  function _simDragEnd(drop, x, y) {
+    var d = _simDrag; _simDrag = null; if (!d) return;
+    clearTimeout(d.timer);
+    if (!d.live) return;
+    _simDragJust = Date.now();
+    if (d.over) d.over.classList.remove('sim-dropov');
+    if (d.ghost) d.ghost.remove();
+    d.el.classList.remove('sim-dragsrc'); document.body.classList.remove('sim-dragging');
+    if (drop) { var t = _simDropTarget(x, y); if (t) _simDropOn(d.u, t, x, y); }
+  }
+  var _SIM_DROPZ = { gy: ['gy', 'sent to the GY'], ogy: ['gy', 'sent to the GY'], ban: ['ban', 'banished'], oban: ['ban', 'banished'], hand: ['hand', 'returned to the hand'], deck: ['deck', 'returned to the Deck'], extra: ['extra', 'returned to the Extra Deck'] };
+  function _simDropOn(u, t, x, y) {
+    var f = _simFind(u); if (!f) return;
+    var c = f.c, r = _simRecord(c.id) || {};
+    var slot = t.getAttribute('data-slot');
+    if (slot) {
+      if (t.classList.contains('full')) { if (!(f.z === 'field' && c.slot === slot)) showToast('That zone is taken', 'info', 1400); return; }
+      if (_sim.zp && _sim.zp.u === u && _sim.zp.slots.indexOf(slot) > -1) { _simZpPut(slot); return; }
+      _sim.zp = null;
+      if (f.z === 'hand' && /^[me]/.test(slot) && _simIsMon(r) || f.z === 'hand' && /^s/.test(slot) && !_simIsMon(r)) {   // ask how it comes out of the hand
+        var plays = _simPlays(c, 'hand'), opts = [];
+        if (_simIsMon(r)) {
+          plays.forEach(function(p) { if (p.use === 'ns' || p.use === 'nset') opts.push({ l: p.label.replace(/\s*\(face-down Defense Position\)/, ''), use: p.use }); });
+          opts.push({ l: 'Special Summon', tap: 1 });
+        } else {
+          plays.forEach(function(p) { if (!p.trig && !p.used && /activation/i.test(p.label)) opts.push({ l: 'Activate', use: p.use }); });
+          opts.push({ l: 'Set face-down', use: 'sset' });
+        }
+        if (opts.length === 1 && opts[0].tap) { _sim.sel = u; simSlotTap(slot); return; }
+        _simDropMenu(u, slot, opts, x, y); return;
+      }
+      _sim.sel = u; simSlotTap(slot); return;
+    }
+    var k = t.getAttribute('data-pile') || t.getAttribute('data-z');
+    if (k === 'field') { if (f.z === 'field' || f.z === 'pz') return; _sim.sel = u; var free = _simIsMon(r) ? null : ['s2', 's1', 's3', 's0', 's4'].filter(function(sl) { return !_simSlotUsed(c)[sl]; })[0]; if (_simIsMon(r)) simMove(u, 'field', 'Special Summon'); else if (free) simSlotTap(free); else showToast('No free Spell & Trap Zone', 'info', 1600); return; }
+    if ((k === 'ogy' || k === 'oban') && !c.o) { showToast('Only the opponent’s cards go there', 'warning', 1600); return; }
+    if ((k === 'gy' || k === 'ban') && c.o) { /* simMove sends opponent's cards to their own pile */ }
+    var m = _SIM_DROPZ[k]; if (!m) return;
+    if (f.z === m[0] || (c.o && f.z === 'o' + m[0])) return;
+    simMove(u, m[0], m[1]);
+  }
+  function _simDropMenu(u, slot, opts, x, y) {
+    var old = document.getElementById('simDropMenu'); if (old) old.remove();
+    var f = _simFind(u), m = document.createElement('div');
+    m.id = 'simDropMenu';
+    m.innerHTML = '<div class="sdm-t">' + _simName(f.c) + '</div>' + opts.map(function(o, i) { return '<button data-i="' + i + '">' + o.l + '</button>'; }).join('') + '<button data-i="-1" class="sdm-x">Cancel</button>';
+    document.body.appendChild(m);
+    var w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px'; m.style.top = Math.max(8, Math.min(innerHeight - h - 8, y - h - 12)) + 'px';
+    var close = function() { m.remove(); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc, true); };
+    var out = function(e) { if (!m.contains(e.target)) close(); };
+    var esc = function(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    setTimeout(function() { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', esc, true); }, 0);
+    m.addEventListener('click', function(e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var o = opts[+b.getAttribute('data-i')]; close(); if (!o) return;
+      if (!_simFind(u) || _simSlotUsed(_simFind(u).c)[slot]) return;
+      _sim.sel = u;
+      if (o.tap) { simSlotTap(slot); return; }
+      _sim._wantSlot = slot; simUse(u, o.use); _sim._wantSlot = null;
+    });
+  }
+  (function() {
+    var ov = document.getElementById('forgeSimOverlay'); if (!ov) return;
+    ov.addEventListener('pointerdown', function(e) {
+      if (_simDrag || (e.button && e.button !== 0) || _sim.fus || _sim.rs) return;
+      var card = e.target.closest('.sim-card[data-u]'), fs = !card && e.target.closest('.sim-slot.full[data-slot]');
+      if (fs) card = fs.querySelector('.sim-card[data-u]');   // the whole zone is a handle (also while the card's landing animation hides it)
+      if (!card || e.target.closest('button')) return;
+      var d = _simDrag = { u: +card.getAttribute('data-u'), el: card, id: e.pointerId, type: e.pointerType || 'mouse', x0: e.clientX, y0: e.clientY, live: false };
+      if (d.type !== 'mouse') d.timer = setTimeout(function() { if (_simDrag === d) _simDragLive(d); }, 260);
+    });
+    document.addEventListener('pointermove', function(e) {
+      var d = _simDrag; if (!d || e.pointerId !== d.id) return;
+      if (!d.live) {
+        var dist = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
+        if (d.type === 'mouse') { if (dist > 6) _simDragLive(d); else return; }
+        else { if (dist > 10) { clearTimeout(d.timer); _simDrag = null; } return; }   // moved before the hold: it's a scroll
+      }
+      e.preventDefault(); _simDragPos(d, e.clientX, e.clientY);
+    }, { passive: false });
+    document.addEventListener('touchmove', function(e) { if (_simDrag && _simDrag.live) e.preventDefault(); }, { passive: false });
+    document.addEventListener('pointerup', function(e) { if (_simDrag && e.pointerId === _simDrag.id) _simDragEnd(true, e.clientX, e.clientY); });
+    document.addEventListener('pointercancel', function(e) { if (_simDrag && e.pointerId === _simDrag.id) _simDragEnd(false); });
+    ov.addEventListener('contextmenu', function(e) { if (e.target.closest('.sim-card')) e.preventDefault(); });
+    ov.addEventListener('dragstart', function(e) { if (e.target.closest('.sim-card')) e.preventDefault(); });
+  })();
   var _simHov = null;
   function _simTiltReset(el) { if (!el) return; var t = el.querySelector('.sim-tilt'); if (t) { t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); } }
   function _simTiltMove(e) {
@@ -16889,6 +17080,13 @@
     ov.addEventListener('pointerleave', function() { _simTiltReset(_simHov); _simHov = null; });
     ov.addEventListener('pointerup', function(e) { if (e.pointerType && e.pointerType !== 'mouse') { _simTiltReset(_simHov); _simHov = null; } });
     ov.addEventListener('click', function(e) {
+      if (Date.now() - _simDragJust < 400) return;   // (v85) the click that ends a drag
+      if (_sim.zp) {   // (v85) zone choice after a Summon
+        var zs = e.target.closest('[data-zp]');
+        if (zs) { _simZpPut(zs.getAttribute('data-slot')); return; }
+        _sim.zp = null;
+        if (e.target.closest('[data-act="zpkeep"]')) { _simRender(); return; }
+      }
       var card = e.target.closest('.sim-card');
       if (card) { var u = +card.getAttribute('data-u'); if (_sim.fus) { simFusTap(u); return; } if (_sim.rs) { if (u !== _sim.rs.u) simResPick(u); return; } _sim.form = null; _sim.sel = (_sim.sel === u) ? null : u; _simRender(); return; }
       var pil = !card && e.target.closest('[data-pile]');
@@ -17838,7 +18036,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 84;
+  var APP_VERSION = 85;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19235,6 +19433,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="85"><span class="tut-ver">v85</span>&#x1F4CD; <strong>Hand Lab zones &amp; drag and drop</strong> — after a Summon, pick the zone (Fusion / Synchro / Xyz can use any Main Monster Zone, Link Monsters follow Link Arrows), and drag cards onto zones and piles (hold, then drag on touch screens)</div>
           <div class="tut-new" data-since="84"><span class="tut-ver">v84</span>&#x1F9EC; <strong>Fusion Types checked</strong> — material lines with a bracketed Type list are read: Berfomet the Mythical King needs 2 monsters of different Types from Beast, Fiend or Illusion</div>
           <div class="tut-new" data-since="83"><span class="tut-ver">v83</span>&#x1F4B8; <strong>Hand Lab costs first</strong> — "by discarding / Tributing / banishing…" costs are asked for (Nightmare Apprentice), and a card only moves once its cost is paid</div>
           <div class="tut-new" data-since="82"><span class="tut-ver">v82</span>&#x1F0A0; <strong>Hand Lab duel mat &amp; Set</strong> — the field is laid out like a real mat (Extra Monster, Monster, Spell &amp; Trap, Field and Pendulum Zones), Set cards go face-down with their name showing, and "you can also… at activation" costs are optional</div>
@@ -19368,7 +19567,7 @@
           <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           ▶ <strong>Use does the effect</strong>: after Use, the Lab walks you through it step by step: costs first (discard, Tribute), then the cards it can search, send or summon glow (or appear as buttons for Deck cards). Draws and mills happen by themselves; Stop hands control back to you, and one Undo takes back the whole thing<br>
-          🂠 <strong>Duel mat &amp; Set</strong>: the field is a real mat: your opponent's Monster Zones, the Extra Monster Zones, your Monster Zones (Field Zone left, GY right) and Spell &amp; Trap Zones (Extra Deck left, Deck right; the outer two are the Pendulum Zones). Tap a card, then an empty zone to put it there. <strong>Set</strong> puts a card face-down with its name on the back (monsters in Defense Position, using your Normal Summon); Flip and Attack/Defense buttons are on the selected card. Effects like "when you activate this card, you can also…" ask first and let you Skip<br>
+          🂠 <strong>Duel mat &amp; Set</strong>: the field is a real mat: your opponent's Monster Zones, the Extra Monster Zones, your Monster Zones (Field Zone left, GY right) and Spell &amp; Trap Zones (Extra Deck left, Deck right; the outer two are the Pendulum Zones). Tap a card, then an empty zone to put it there, or <strong>drag</strong> it (on a phone or iPad: hold it a moment, then drag). Dragging a card from the hand onto a zone asks Normal Summon / Set / Special Summon, or Activate / Set for a Spell or Trap. After a Summon the zones it may legally use glow (Fusion, Synchro and Xyz Monsters: either Extra Monster Zone or any Main Monster Zone; Link Monsters: an Extra Monster Zone or a zone a Link Arrow points to). Tap one, or Keep here. <strong>Set</strong> puts a card face-down with its name on the back (monsters in Defense Position, using your Normal Summon); Flip and Attack/Defense buttons are on the selected card. Effects like "when you activate this card, you can also…" ask first and let you Skip<br>
           🔗 <strong>Link · Synchro · Xyz</strong>: Extra Deck monsters your field can make glow; tap one, pick its materials (Link Ratings / Levels are checked) and summon. Xyz materials stay attached (◈) and can be detached. 🕯 <strong>Ritual</strong>: use the Ritual Spell, pick Tributes whose Levels add up. 🔷 <strong>Pendulum</strong>: put two Pendulum Monsters in the Pendulum Zones, then Pendulum Summon once per turn; Pendulums that leave the field go face-up to the Extra Deck<br>
           🔔 <strong>Triggers</strong>: when a card is Summoned, sent to the GY, banished or added from the Deck, its "if this card is…" effects (and ones like Robina's "while this card is banished") light up with a Use / Skip bar. Extra Normal Summons from effects are counted on the Normal Summon chip. Effects that need a card to be <em>destroyed</em> aren't offered<br>
           🌀 <strong>Fusion Summon</strong>: Use a Fusion card (Polymerization, Miracle Fusion…) and it glows gold; materials that fit glow blue, so tap the ones you want; Fusion Monsters they can make glow purple, so tap one to summon it. Materials go where the card says (GY, banished, back to the Deck)<br>
