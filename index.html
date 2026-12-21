@@ -3174,6 +3174,32 @@
   .sim-pilec.ban .sim-pimg img { filter:saturate(.5) hue-rotate(160deg); opacity:.8; }
   .sim-pcount { position:absolute; top:2px; right:4px; font-size:clamp(8px, 2vw, 11px); color:#fff; text-shadow:0 1px 3px #000; }
   .sim-mathint { text-align:center; margin-top:6px; }
+  /* (v86) chains */
+  .sim-chainbar { margin:0 0 10px; padding:10px; border-radius:12px; border:1px solid rgba(120,200,255,0.45); background:linear-gradient(180deg, rgba(40,90,140,0.22), rgba(20,30,50,0.35)); }
+  .sim-ch-t { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-family:'Cinzel',serif; letter-spacing:.12em; font-size:12px; color:#9fdcff; }
+  .sim-ch-btns { display:flex; gap:6px; flex-wrap:wrap; }
+  .sim-ch-links { display:flex; align-items:center; gap:6px; overflow-x:auto; padding:8px 2px; }
+  .sim-ch-l { flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:6px 8px 6px 6px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); max-width:230px; position:relative; }
+  .sim-ch-l img { width:34px; border-radius:3px; }
+  .sim-ch-n { font-weight:700; font-size:11px; color:#0b1a28; background:#7fd4ff; border-radius:6px; padding:2px 5px; }
+  .sim-ch-x { display:flex; flex-direction:column; min-width:0; }
+  .sim-ch-x b { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sim-ch-x small { font-size:10.5px; color:rgba(255,255,255,0.65); }
+  .sim-ch-x small.ord { color:#9fdcff; }
+  .sim-ch-l.now { border-color:#ffd54a; box-shadow:0 0 14px rgba(255,213,74,0.45); }
+  .sim-ch-l.now .sim-ch-n { background:#ffd54a; }
+  .sim-ch-l.done { opacity:.55; } .sim-ch-l.neg { opacity:.45; } .sim-ch-l.neg b { text-decoration:line-through; }
+  .sim-ch-arr { color:#7fd4ff; font-size:16px; flex:0 0 auto; }
+  @media (max-width:480px) { .sim-ch-l { max-width:175px; } .sim-ch-l img { width:28px; } }
+  .sim-ch-rt { margin:8px 0 4px; font-size:11px; letter-spacing:.14em; color:#ffe27a; }
+  .sim-ch-r { padding:7px 9px; margin-bottom:6px; border-radius:9px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); font-size:12.5px; }
+  .sim-ch-rh { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .sim-ch-rh small, .sim-ch-r.no small { color:rgba(255,255,255,0.6); }
+  .sim-ch-r ul { margin:5px 0 0 16px; padding:0; color:rgba(255,255,255,0.85); } .sim-ch-r li { margin:2px 0; }
+  .sim-ch-tx { margin-top:5px; font-size:11.5px; color:rgba(255,255,255,0.55); font-style:italic; }
+  .sim-ch-r.no div { color:rgba(255,255,255,0.7); margin-top:2px; }
+  .sim-ch-no summary { cursor:pointer; font-size:12px; color:rgba(255,255,255,0.7); margin:4px 0; }
+  .sim-ch-ask { margin:6px 0; padding:8px; border-radius:9px; border:1px solid rgba(255,213,74,0.5); background:rgba(255,213,74,0.08); display:flex; flex-direction:column; gap:6px; font-size:13px; }
   /* (v85) zone choice + drag and drop */
   .sim-card { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   .sim-card img { -webkit-user-drag:none; }
@@ -15274,7 +15300,7 @@
     _sim.opp = []; _sim.ogy = []; _sim.oban = []; _sim.form = null;   // (v76) opponent's side
     _sim.pz = [];   // (v80) Pendulum Zones
     _sim.sel = null; _sim.undo = []; _sim.log = []; _sim.fx = {};
-    _sim.fus = null; _sim.rs = null; _sim.zp = null;
+    _sim.fus = null; _sim.rs = null; _sim.zp = null; _sim.ch = null;
     _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; _sim.nsx = []; _sim.pend = {};   // (v74, v79) the opening hand starts in Main Phase 1 of turn 1
   }
   function simOpen() {
@@ -15344,7 +15370,7 @@
   }
   function simUndo() {
     if (!_sim.undo.length) return;
-    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null; _sim.zp = null;
+    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null; _sim.zp = null; _sim.ch = null;
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra', 'opp', 'ogy', 'oban', 'pz'].forEach(function(z) { _sim[z] = s[z] || []; });
     if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; _sim.nsx = s.tp.nsx || []; _sim.pend = s.tp.pend || {}; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
@@ -15511,7 +15537,8 @@
     _SIM_PH.forEach(function(p, i) { h += '<button class="sim-ph' + (i === _sim.phase ? ' on' : '') + '" data-ph="' + i + '">' + p + '</button>'; });
     h += '<button class="sim-ph nxt" data-act="nextturn" title="Start your next turn: resets once-per-turn effects and the Normal Summon, then draws">Next turn &#x25B6;</button>';
     var nx = (_sim.nsx || []).length;
-    h += '<button class="sim-ns' + (_sim.ns ? ' used' : '') + '" data-act="ns" title="Tap to switch">' + (_sim.ns ? '&#x2713; Normal Summon used' : '&#x25B6; Normal Summon available') + (nx ? ' · +' + nx + ' extra' : '') + '</button></div>';
+    h += '<button class="sim-ns' + (_sim.ns ? ' used' : '') + '" data-act="ns" title="Tap to switch">' + (_sim.ns ? '&#x2713; Normal Summon used' : '&#x25B6; Normal Summon available') + (nx ? ' · +' + nx + ' extra' : '') + '</button>'
+      + '<button class="sim-ns' + (_simChainAsk ? '' : ' used') + '" data-act="chainask" title="On: Use builds a chain when another of your effects could respond, and shows what can respond and why">&#x26D3; Chains: ' + (_simChainAsk ? 'on' : 'off') + '</button></div>';
     return h + '<div class="sim-legend">Glowing cards have something to start now: &#x25B6; Summon · &#x26A1; Ignition · &#x1F590; Quick · &#x2728; Spell · &#x1FAA4; Trap · &#x2934; Special Summon · &#x1F300; Fusion · &#x1F517; Link · &#x1F3BC; Synchro · &#x2B50; Xyz · &#x1F56F; Ritual · &#x1F514; Triggered. Read from card text: costs, targets and conditions are not checked.</div>';
   }
   function _simUseHTML(c, z) {
@@ -15531,7 +15558,7 @@
     _sim.phase = i; _sim.log.push('Turn ' + _sim.turn + ' · ' + _SIM_PH[i] + ' Phase'); _simRender();
   }
   function simNextTurn() {
-    _simTP(); _simSnap();
+    _simTP(); if (_sim.ch) { showToast('Finish the chain first', 'info', 1600); return; } _simSnap();
     _sim.turn++; _sim.phase = 0; _sim.ns = false; _sim.nsx = []; _sim.pend = {};
     Object.keys(_sim.used).forEach(function(k) { if (!/^d:/.test(k)) delete _sim.used[k]; });
     var drew = '';
@@ -15543,6 +15570,7 @@
     var f = _simFind(u); if (!f) return;
     _simTP();
     var c = f.c, r = _simRecord(c.id) || {}, name = _simName(c);
+    if (_sim.ch && /^(?:sset|ns|nset|xsum)$/.test(what)) { showToast('Finish the chain first (Resolve chain or Cancel)', 'info', 2000); return; }
     if (what === 'sset') { _simSnap(); simMove(u, 'field', 'Set', null, true); return; }
     if (what === 'ns' || what === 'nset') {
       var gr = _simNsGrant(r); if (!gr) { showToast('No Normal Summon or Set left this turn', 'warning', 1800); return; }
@@ -15557,6 +15585,7 @@
     if (what === 'xsum') { simXStart(u); return; }
     var x = _simRows(c.id).filter(function(y) { return y.i === +what; })[0]; if (!x) return;
     var row = x.row, k = row.kind || '', txt = row.text || '';
+    if (_sim.ch || (_simChainAsk && _simChainable(r, row))) { _simChainUse(u, x); return; }   // (v86) chains
     if (_simFusSpecOf(x)) { simFusStart(u, x); return; }
     if (_simRitSpecOf(x)) { simRitStart(u, x); return; }   // (v80)   // (v75) Fusion Summon: pick materials, then the Fusion Monster
     _simSnap();
@@ -15577,6 +15606,170 @@
     } else if (dest === 'field') c.fu = true;
     if (steps.length) { _sim.rs = { u: u, steps: steps, i: 0 }; _simResAdvance(); }
     _simRender();
+  }
+
+  /* ── (v86) Chains ─────────────────────────────────────────────────────────────────────────────────────────────────
+     Use on an effect that starts a chain (Spell/Trap activation, Ignition, Quick, Trigger) activates it as a Chain Link:
+     once-per-turn is marked and its cost is paid at once; an activated Spell/Trap sits face-up on the field. While a chain
+     is open, `.sim-chainbar` shows the links (CL1 → CL2 …, each with its Spell Speed and when it resolves) and every one of
+     your effects that can be the next link, with the reasons (`_simChainCands`): Spell Speed (Konami: fast effects are
+     Quick Effects, Quick-Play Spells and Traps; "same speed or faster" and "only Counter Traps answer Counter Traps" are
+     the standard rule, not on the Konami page), simultaneous triggers (community SEGOC rule: only while every link so far
+     is a trigger), and for a negating effect `_chkVerdict` against the last link (the Chain Check logic). The ones that
+     can't respond are listed with why. Resolve chain resolves from the last link down to Chain Link 1 (Konami rulebook):
+     each link runs its resolution steps (v78 steps, Fusion / Ritual pickers, tokens, extra Normal Summons); if the link
+     above it negates, it asks Resolve / Negated first. Normal Spells/Traps go to the GY when the chain is done. With one
+     link and nothing that can respond, it resolves at once. Opponent responses aren't modelled. One Undo (or Cancel while
+     building) takes back the chain. Switch: "⛓ Chains" in the phase bar (localStorage ygo_sim_chainask = '0' = off). */
+  var _simChainAsk = (function() { try { return localStorage.getItem('ygo_sim_chainask') !== '0'; } catch (e) { return true; } })();
+  function _simChainable(r, row) { var k = _simKind(r, row) || ''; return /Spell activation|Trap activation|Quick Effect|Ignition|Trigger/.test(k) && !/Built-in summon/.test(k); }
+  var _SIM_SPK = { 1: 'Spell Speed 1', 2: 'Spell Speed 2', 3: 'Spell Speed 3' };
+  function _simStrip(h) { return String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x?[0-9a-f]+;/gi, ''); }
+  function _simOrd(n) { return n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'); }
+  function _simChainCands() {
+    var ch = _sim.ch, links = ch ? ch.links : [], last = links[links.length - 1], n = links.length + 1;
+    var allTrig = links.length > 0 && links.every(function(l) { return l.trig; });
+    var lastRec = last && _simRecord(last.id), can = [], cant = [];
+    ['hand', 'field', 'pz', 'gy', 'ban'].forEach(function(z) {
+      (_sim[z] || []).forEach(function(c) {
+        if (c.o || c.tok) return;
+        var r = _simRecord(c.id); if (!r) return;
+        _simPlays(c, z).forEach(function(p) {
+          if (!/^\d+$/.test(p.use) || p.trig || p.used) return;
+          if (links.some(function(l) { return l.u === c.u && l.i === +p.use; })) return;
+          var x = _simRows(c.id).filter(function(y) { return y.i === +p.use; })[0]; if (!x) return;
+          var row = x.row; if (!_simChainable(r, row)) return;
+          var sp = _chkSpeed(r, row), pd = _sim.pend && _sim.pend[c.u + ':' + p.use], kn = (_simKind(r, row) || '').replace(/\s*\(.*\)$/, '');
+          var it = { u: c.u, i: +p.use, z: z, name: _simName(c), label: kn, icon: p.icon, sp: sp, text: row.text || '', why: [] };
+          if (pd) {
+            if (allTrig) { it.why.push('Triggered at the same time (' + pd.why + '). Trigger Effects that happen at the same time go on the same chain, before any fast effect (community-explained rule, often called SEGOC; the turn player’s-first order isn’t checked).'); can.push(it); }
+            else { it.why.push('Triggered (' + pd.why + '), but this chain wasn’t started by Trigger Effects. A Trigger Effect is Spell Speed 1, so it can only join a chain with triggers that happened at the same time. It stays in the Triggered bar for after this chain.'); cant.push(it); }
+            return;
+          }
+          if (sp < 2) { it.why.push(kn + ' is Spell Speed 1: it can start a chain but can’t respond to one. Konami lists fast effects (Spell Speed 2 or higher) as Quick Effects, Quick-Play Spells and Traps.'); cant.push(it); return; }
+          if (last && sp < last.sp) { it.why.push(_SIM_SPK[sp] + ' is slower than Chain Link ' + links.length + ' (' + _SIM_SPK[last.sp] + '). A response has to be the same Spell Speed or faster, so only a Counter Trap can answer a Counter Trap (standard rule, not on the Konami page I read).'); cant.push(it); return; }
+          it.why.push(kn + ', ' + _SIM_SPK[sp] + ': a fast effect, so it can respond (Konami)' + (last ? '. Not slower than Chain Link ' + links.length + ' (' + _SIM_SPK[last.sp] + '; standard rule)' : '') + '.');
+          var ni = _chkNegInfo(r, row);
+          if (ni.negates) it.neg = true;
+          if (last && ni.negates) {
+            var v = _chkVerdict(lastRec, last.row, r, row, true);
+            if (v.v === 'no') { it.why = [_simStrip('It negates, but it can’t answer Chain Link ' + links.length + ' (' + last.name + '): ' + v.bad)]; cant.push(it); return; }
+            if (v.v === 'yes') it.why.push('Its negation fits Chain Link ' + links.length + ' (' + last.name + '): ' + _simStrip((v.lines.filter(function(l) { return l.s === 'ok' && !/Fast enough/.test(l.h); })[0] || {}).h || 'same rules as Chain Check') + ' (read from the wording, like Chain Check).');
+            else it.why.push('It may not fit Chain Link ' + links.length + ': ' + _simStrip((v.lines.filter(function(l) { return l.s === 'warn'; })[0] || {}).h || 'check the wording yourself'));
+          } else {
+            var cond = String(row.condition || '').replace(/\(Quick Effect\)/ig, '').replace(/[:;\s]+$/, '').trim();
+            if (cond) it.why.push('Needs: “' + cond + '” (not checked).');
+          }
+          if (row.cost) it.why.push('Cost, paid when you add it: ' + String(row.cost).replace(/;\s*$/, ''));
+          can.push(it);
+        });
+      });
+    });
+    return { can: can, cant: cant, n: n };
+  }
+  function _simChainUse(u, x) {
+    var f = _simFind(u); if (!f) return;
+    var c = f.c, r = _simRecord(c.id) || {}, row = x.row, ch = _sim.ch;
+    if (ch && ch.phase !== 'build') { showToast('The chain is resolving: finish it first', 'info', 1800); return; }
+    if (_sim.rs || _sim.fus) { showToast('Finish the current step first', 'info', 1600); return; }
+    if (ch) {
+      if (!_simChainable(r, row)) { showToast('That doesn’t use the chain (no Spell Speed): finish the chain first', 'info', 2200); return; }
+      var cd = _simChainCands(), ok = cd.can.filter(function(q) { return q.u === u && q.i === x.i; })[0];
+      if (!ok) { var no = cd.cant.filter(function(q) { return q.u === u && q.i === x.i; })[0]; showToast('Can’t be Chain Link ' + cd.n + (no ? ': ' + no.why[0] : ''), 'warning', 4200); return; }
+    } else { _simSnap(); ch = _sim.ch = { links: [], phase: 'build' }; }
+    if (_sim.pend) delete _sim.pend[u + ':' + x.i];
+    var o = _simOpt(c, row, x.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
+    var k = _simKind(r, row) || '', d = _simUseDest(f, r, row), isST = /Spell activation|Trap activation/.test(k);
+    var costy = !isST && /discard this card|banish this card|(?:Tribute|send) this (?:face-up )?card/i.test(String(row.cost || ''));
+    var steps = _simResSteps(row, r);
+    var L = { u: u, i: x.i, id: c.id, name: _simName(c), label: k.replace(/\s*\(.*\)$/, ''), row: row, x: x, sp: _chkSpeed(r, row), trig: /Trigger/.test(k), neg: _chkNegInfo(r, row).negates,
+      text: row.text || '', res: steps.filter(function(s) { return !s.cost; }), act: isST ? 'field' : (costy ? d : null), end: isST && d === 'gy', resd: (!isST && !costy) ? d : null, st: isST };
+    var cost = steps.filter(function(s) { return s.cost; });
+    _sim.log.push('⛓ Chain Link ' + (ch.links.length + 1) + ': ' + L.name + ' — ' + L.label + (L.text ? ' — ' + (L.text.length > 60 ? L.text.slice(0, 57) + '…' : L.text) : ''));
+    if (cost.length) { _sim.rs = { u: u, steps: cost, i: 0, chainDone: function() { _simChainAdded(L); } }; _simResAdvance(); _simRender(); return; }
+    _simChainAdded(L);
+  }
+  function _simChainAdded(L) {
+    var ch = _sim.ch; if (!ch) return;
+    var f = _simFind(L.u);
+    if (f && L.act && L.act !== f.z) simMove(L.u, L.act, 'activated (Chain Link ' + (ch.links.length + 1) + ')', true, true, true);
+    var g = _simFind(L.u); if (g && L.st && g.z === 'field') { g.c.fu = true; delete g.c.fd; }
+    ch.links.push(L);
+    if (ch.links.length === 1 && !_simChainCands().can.length) { _simChainResolve(); return; }   // nothing can respond: resolve now, as before
+    _simRender();
+  }
+  function _simChainResolve() {
+    var ch = _sim.ch; if (!ch || ch.phase !== 'build') return;
+    if (_sim.rs || _sim.fus) { showToast('Finish the current step first', 'info', 1600); return; }
+    ch.phase = 'res'; ch.ri = ch.links.length - 1;
+    if (ch.links.length > 1) _sim.log.push('⛓ Resolving the chain: Chain Link ' + ch.links.length + ' first, down to Chain Link 1');
+    _simChainStep();
+  }
+  function _simChainStep() {
+    var ch = _sim.ch; if (!ch) return;
+    while (ch.ri >= 0 && ch.links[ch.ri].state) ch.ri--;
+    if (ch.ri < 0) { _simChainEnd(); return; }
+    var L = ch.links[ch.ri], up = ch.links[ch.ri + 1];
+    if (up && up.neg && up.state === 'done' && !L.asked) { ch.ask = ch.ri; _simRender(); return; }
+    ch.ask = null; L.state = 'res';
+    var f = _simFind(L.u);
+    if (ch.links.length > 1) _sim.log.push('  ⛓ Chain Link ' + (ch.ri + 1) + ' resolves: ' + L.name);
+    _simNsGrants(L.row.res || L.row.text || '', []).forEach(function(gq) { _sim.nsx.push(gq); _sim.log.push('  + extra Normal Summon: ' + gq.label); });
+    var tks = _simTokSpecOf(L.x); if (tks) _simMakeTokens(tks, tks.n, tks.opp);
+    if (f && L.resd && L.resd !== f.z) simMove(L.u, L.resd, L.resd === 'field' ? 'Special Summon (its effect)' : 'resolved', true, true, true);
+    if (f && (_simFusSpecOf(L.x) || _simRitSpecOf(L.x))) {
+      if (_simFusSpecOf(L.x)) simFusStart(L.u, L.x); else simRitStart(L.u, L.x);
+      if (_sim.fus) { _sim.fus.chain = true; ch.wait = L; return; }   // the picker finishes the link (see _simRender)
+    }
+    if (L.res.length) { _sim.rs = { u: L.u, steps: L.res, i: 0, chainDone: function() { _simChainLinkDone(L); } }; _simResAdvance(); _simRender(); return; }
+    _simChainLinkDone(L);
+  }
+  function _simChainLinkDone(L) {
+    var ch = _sim.ch; if (!ch || L.state === 'done' || L.state === 'neg') return;
+    L.state = 'done'; ch.wait = null; ch.ri--; _simChainStep();
+  }
+  function _simChainAsk2(neg) {
+    var ch = _sim.ch; if (!ch || ch.ask == null) return;
+    var L = ch.links[ch.ask]; L.asked = true; ch.ask = null;
+    if (neg) { L.state = 'neg'; _sim.log.push('  ⛓ Chain Link ' + (ch.ri + 1) + ' (' + L.name + ') was negated: no effect'); ch.ri--; }
+    _simChainStep();
+  }
+  function _simChainEnd() {
+    var ch = _sim.ch; if (!ch) return;
+    ch.links.forEach(function(L) { if (!L.end) return; var f = _simFind(L.u); if (f && f.z === 'field') simMove(L.u, 'gy', L.state === 'neg' ? 'negated' : 'resolved', true, true, true); });
+    if (ch.links.length > 1) _sim.log.push('⛓ Chain resolved');
+    _sim.ch = null; _simRender();
+  }
+  function _simChainBarHTML() {
+    var ch = _sim.ch, N = ch.links.length, res = ch.phase === 'res';
+    var h = '<div class="sim-chainbar"><div class="sim-ch-t"><span>&#x26D3; ' + (res ? 'RESOLVING THE CHAIN' : 'CHAIN · ' + N + ' LINK' + (N > 1 ? 'S' : '')) + '</span>';
+    if (!res) h += '<span class="sim-ch-btns"><button class="sim-mv" data-act="chres">&#x25B6; Resolve chain</button><button class="sim-mv alt" data-act="chcancel" title="Take back the whole chain">Cancel</button></span>';
+    h += '</div><div class="sim-ch-links">';
+    ch.links.forEach(function(L, i) {
+      var f = _simFind(L.u), st = L.state === 'done' ? 'done' : L.state === 'neg' ? 'neg' : (res && ch.ri === i) ? 'now' : '';
+      var img = f ? '<img src="https://images.ygoprodeck.com/images/cards_small/' + _simImgOf(f.c) + '.jpg" alt="" onerror="this.style.opacity=0.15">' : '';
+      h += (i ? '<span class="sim-ch-arr">&#x2192;</span>' : '') + '<div class="sim-ch-l ' + st + '"><div class="sim-ch-n">CL' + (i + 1) + '</div>' + img
+        + '<div class="sim-ch-x"><b>' + _escHtml(L.name) + '</b><small>' + _escHtml(L.label) + ' · ' + _SIM_SPK[L.sp] + (L.neg ? ' · negates' : '') + '</small>'
+        + '<small class="ord">' + (st === 'done' ? '&#x2713; resolved' : st === 'neg' ? '&#x2715; negated' : st === 'now' ? 'resolving…' : 'resolves ' + _simOrd(N - i)) + '</small></div></div>';
+    });
+    h += '</div><div class="sim-note">The chain resolves from the last link down to Chain Link 1 (Konami rulebook). Activated Spells and Traps stay face-up on the field until it’s done.</div>';
+    if (res && ch.ask != null) {
+      var A = ch.links[ch.ask], B = ch.links[ch.ask + 1];
+      h += '<div class="sim-ch-ask"><div>Chain Link ' + (ch.ask + 2) + ' (<b>' + _escHtml(B.name) + '</b>) negates. Did it negate Chain Link ' + (ch.ask + 1) + ' (<b>' + _escHtml(A.name) + '</b>)?</div><div class="sim-ch-btns"><button class="sim-mv alt" data-act="chno">&#x2715; Negated: skip it</button><button class="sim-mv" data-act="chyes">&#x25B6; Resolve it anyway</button></div></div>';
+    }
+    if (!res) {
+      var cd = _simChainCands();
+      h += '<div class="sim-ch-rt">CAN BE CHAIN LINK ' + cd.n + '</div>';
+      if (!cd.can.length) h += '<div class="sim-note">None of your effects can respond right now. Resolve the chain.</div>';
+      cd.can.forEach(function(q) {
+        var t = q.text.length > 220 ? q.text.slice(0, 217) + '…' : q.text;
+        h += '<div class="sim-ch-r"><div class="sim-ch-rh"><span><b>' + q.icon + ' ' + _escHtml(q.name) + '</b> <small>' + _escHtml(q.label) + ' · ' + _SIM_ZN[q.z] + ' · ' + _SIM_SPK[q.sp] + (q.neg ? ' · negates' : '') + '</small></span><button class="sim-mv" data-chadd="' + q.u + ':' + q.i + '">+ Chain Link ' + cd.n + '</button></div>'
+          + '<ul>' + q.why.map(function(w) { return '<li>' + _escHtml(w) + '</li>'; }).join('') + '</ul>' + (t ? '<div class="sim-ch-tx">' + _escHtml(t) + '</div>' : '') + '</div>';
+      });
+      if (cd.cant.length) h += '<details class="sim-ch-no"><summary>Can’t respond (' + cd.cant.length + ')</summary>' + cd.cant.slice(0, 15).map(function(q) { return '<div class="sim-ch-r no"><b>' + _escHtml(q.name) + '</b> <small>' + _escHtml(q.label) + ' · ' + _SIM_ZN[q.z] + '</small><div>' + _escHtml(q.why[0]) + '</div></div>'; }).join('') + (cd.cant.length > 15 ? '<div class="sim-note">…and ' + (cd.cant.length - 15) + ' more</div>' : '') + '</details>';
+      h += '<div class="sim-note">Your opponent could respond too (hand traps, Set cards); their side isn’t modelled. Conditions marked “not checked” are yours to judge.</div>';
+    }
+    return h + '</div>';
   }
 
   /* where the activated card itself goes when its effect is used (Normal Spell → GY, "discard this card" → GY…) */
@@ -15891,6 +16084,7 @@
     }
     if (R) _simResAfter(R);
     _sim.rs = null;
+    if (R && R.chainDone) { var cb = R.chainDone; R.chainDone = null; cb(); }   // (v86) chain: the link (or its cost) is done
   }
   function simResPick(u) {
     var R = _sim.rs; if (!R) return;
@@ -15910,7 +16104,7 @@
     if (x) simResPick(x.c.u);
   }
   function simResNext() { var R = _sim.rs; if (!R) return; _simResEnd(R.steps[R.i]); R.i++; _simResAdvance(); _simRender(); }
-  function simResStop() { if (_sim.rs) { _simResEnd(_sim.rs.steps[_sim.rs.i]); _simResAfter(_sim.rs); } _sim.rs = null; _simRender(); }
+  function simResStop() { var cb = null; if (_sim.rs) { _simResEnd(_sim.rs.steps[_sim.rs.i]); _simResAfter(_sim.rs); cb = _sim.rs.chainDone; } _sim.rs = null; if (cb) { cb(); return; } _simRender(); }
   function _simResHTML() {
     var R = _sim.rs, st = R.steps[R.i], sf = _simFind(R.u), cands = _simResCands(st), done = st.done || 0;
     var off = {}, chips = '';
@@ -16586,9 +16780,9 @@
     var st = _simFusState(), x = st.cands.filter(function(cc) { return cc.r.id === id; })[0];
     if (!x || !x.ready) return;
     var sf = _simFind(F.u), xr = sf && _simRows(sf.c.id).filter(function(y) { return y.i === F.row; })[0];
-    _simSnap();
+    if (!F.chain) _simSnap();
     if (sf && xr) {
-      var o = _simOpt(sf.c, xr.row, xr.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
+      var o = !F.chain && _simOpt(sf.c, xr.row, xr.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
       _sim.log.push(_simName(sf.c) + ': ' + (xr.row.kind || '').replace(/\s*\(.*\)$/, '') + ' — ' + ((F.kind || 'fusion') === 'ritual' ? 'Ritual' : 'Fusion') + ' Summon');
     }
     var d = F.spec.dest, names = st.picked.map(function(p) { return _simName(p.c) + (p.c.o ? ' (opponent’s)' : ''); }), kind = F.kind || 'fusion';
@@ -16858,6 +17052,7 @@
 
   /* ── render + motion ── */
   function _simRender() {
+    if (_sim.ch && _sim.ch.wait && !_sim.fus) { var W = _sim.ch.wait; _sim.ch.wait = null; _simChainLinkDone(W); return; }   // (v86) a Fusion/Ritual picker that was a chain link has finished
     if (!_sim.open) return;
     var ov = document.getElementById('forgeSimOverlay'), prev = {};
     ov.querySelectorAll('.sim-card[data-u]').forEach(function(el) { prev[el.getAttribute('data-u')] = el.getBoundingClientRect(); });
@@ -16869,7 +17064,7 @@
     _sim._fs = null; if (_sim.fus) { try { _sim._fs = _simFusState(); } catch (e) { _sim.fus = null; } }
     var narrow = window.innerWidth <= 820, formHere = _sim.form && !_sim._fs && !_sim.rs;
     _sim._rsC = null; if (_sim.rs) { var _rst = _sim.rs.steps[_sim.rs.i]; _sim._rsC = {}; _simResCands(_rst).forEach(function(q) { _sim._rsC[q.c.u] = 1; }); }
-    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (_sim.rs && narrow ? _simResHTML() : '') + (!_sim._fs && !_sim.rs ? _simTrigBarHTML() : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
+    main.innerHTML = (_sim._fs ? _simFusBarHTML(_sim._fs) : '') + (_sim.rs && narrow ? _simResHTML() : '') + (_sim.ch && !_sim._fs && (!_sim.rs || !narrow) ? _simChainBarHTML() : '') + (!_sim._fs && !_sim.rs && !_sim.ch ? _simTrigBarHTML() : '') + (formHere && narrow ? _simFormHTML() : '') + _simPhaseHTML()
       + _simMatHTML()
       + _simZoneHTML('hand', '✋ HAND', 'sim-hand') + _simZoneHTML('gy', '⚰ GRAVEYARD') + _simZoneHTML('ban', '🚫 BANISHED')
       + ((_sim.ogy || []).length ? _simZoneHTML('ogy', '⚰ OPPONENT’S GY', 'sim-oppz sm') : '') + ((_sim.oban || []).length ? _simZoneHTML('oban', '🚫 OPPONENT’S BANISHED', 'sim-oppz sm') : '');
@@ -17099,6 +17294,7 @@
         if (pp && tub.hasAttribute('data-tuse')) simUse(pp.u, String(pp.i)); else if (pp) { delete _sim.pend[tk]; _simRender(); }
         return;
       }
+      var chb = e.target.closest('[data-chadd]'); if (chb) { var cp = chb.getAttribute('data-chadd').split(':'); simUse(+cp[0], cp[1]); return; }
       var rsb = e.target.closest('[data-rsid]'); if (rsb) { simResPickId(+rsb.getAttribute('data-rsid')); return; }
       var oppb = e.target.closest('[data-oppid]'); if (oppb) { simOppAdd(+oppb.getAttribute('data-oppid')); return; }
       var fz = e.target.closest('[data-ffuse],[data-ftgt],[data-fun],[data-fdk]');
@@ -17130,6 +17326,11 @@
       else if (a === 'flip' || a === 'pos') { var ff = _simFind(_sim.sel); if (ff) { _simSnap(); if (a === 'flip') { delete ff.c.fd; if (_simIsMon(_simRecord(ff.c.id))) ff.c.def = 0; else ff.c.fu = true; _sim.log.push(_simName(ff.c) + ': flipped face-up'); } else { ff.c.def = ff.c.def ? 0 : 1; _sim.log.push(_simName(ff.c) + ': changed to ' + (ff.c.def ? 'Defense' : 'Attack') + ' Position'); } _simRender(); } }
       else if (a === 'detach') { var xf = _simFind(_sim.sel); if (xf && xf.c.mats && xf.c.mats.length) { _simSnap(); var m3 = xf.c.mats.pop(); _sim[m3.o ? 'ogy' : 'gy'].push(m3); _sim.log.push(_simName(m3) + ': detached → GY'); try { _simEvent({ ev: 'gy', from: 'field', why: 'detached', how: '', c: m3, r: _simRecord(m3.id) }); } catch (e3) {} _simRender(); } }
       else if (a === 'rsstop') simResStop();
+      else if (a === 'chres') _simChainResolve();
+      else if (a === 'chcancel') { if (_sim.ch && _sim.ch.phase === 'build') simUndo(); }
+      else if (a === 'chyes') _simChainAsk2(false);
+      else if (a === 'chno') _simChainAsk2(true);
+      else if (a === 'chainask') { _simChainAsk = !_simChainAsk; try { localStorage.setItem('ygo_sim_chainask', _simChainAsk ? '1' : '0'); } catch (e4) {} _simRender(); }
       else if (a === 'rsnext') simResNext();
       else if (a === 'addtok') simFormOpen('tok');
       else if (a === 'addotok') simFormOpen('otok');
@@ -18036,7 +18237,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 85;
+  var APP_VERSION = 86;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19433,6 +19634,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
           <div class="tut-new" data-since="85"><span class="tut-ver">v85</span>&#x1F4CD; <strong>Hand Lab zones &amp; drag and drop</strong> — after a Summon, pick the zone (Fusion / Synchro / Xyz can use any Main Monster Zone, Link Monsters follow Link Arrows), and drag cards onto zones and piles (hold, then drag on touch screens)</div>
           <div class="tut-new" data-since="84"><span class="tut-ver">v84</span>&#x1F9EC; <strong>Fusion Types checked</strong> — material lines with a bracketed Type list are read: Berfomet the Mythical King needs 2 monsters of different Types from Beast, Fiend or Illusion</div>
           <div class="tut-new" data-since="83"><span class="tut-ver">v83</span>&#x1F4B8; <strong>Hand Lab costs first</strong> — "by discarding / Tributing / banishing…" costs are asked for (Nightmare Apprentice), and a card only moves once its cost is paid</div>
@@ -19568,6 +19770,7 @@
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           ▶ <strong>Use does the effect</strong>: after Use, the Lab walks you through it step by step: costs first (discard, Tribute), then the cards it can search, send or summon glow (or appear as buttons for Deck cards). Draws and mills happen by themselves; Stop hands control back to you, and one Undo takes back the whole thing<br>
           🂠 <strong>Duel mat &amp; Set</strong>: the field is a real mat: your opponent's Monster Zones, the Extra Monster Zones, your Monster Zones (Field Zone left, GY right) and Spell &amp; Trap Zones (Extra Deck left, Deck right; the outer two are the Pendulum Zones). Tap a card, then an empty zone to put it there, or <strong>drag</strong> it (on a phone or iPad: hold it a moment, then drag). Dragging a card from the hand onto a zone asks Normal Summon / Set / Special Summon, or Activate / Set for a Spell or Trap. After a Summon the zones it may legally use glow (Fusion, Synchro and Xyz Monsters: either Extra Monster Zone or any Main Monster Zone; Link Monsters: an Extra Monster Zone or a zone a Link Arrow points to). Tap one, or Keep here. <strong>Set</strong> puts a card face-down with its name on the back (monsters in Defense Position, using your Normal Summon); Flip and Attack/Defense buttons are on the selected card. Effects like "when you activate this card, you can also…" ask first and let you Skip<br>
+          &#x26D3; <strong>Chains</strong>: when another of your effects could respond, Use opens a chain bar. It shows each link (CL1 → CL2 …) with its Spell Speed and when it resolves, plus every effect that can be the next link and why: Spell Speed 2+ (Quick Effects, Quick-Play Spells, Traps), triggers that happened at the same time, and whether a negation fits. The ones that can't respond are listed with the reason. <strong>Resolve chain</strong> resolves from the last link down to Chain Link 1. If a link negates the one below it, you choose whether it was negated. Costs are paid when a link is added. Your opponent's responses aren't modelled. Switch it off with "⛓ Chains" in the phase bar<br>
           🔗 <strong>Link · Synchro · Xyz</strong>: Extra Deck monsters your field can make glow; tap one, pick its materials (Link Ratings / Levels are checked) and summon. Xyz materials stay attached (◈) and can be detached. 🕯 <strong>Ritual</strong>: use the Ritual Spell, pick Tributes whose Levels add up. 🔷 <strong>Pendulum</strong>: put two Pendulum Monsters in the Pendulum Zones, then Pendulum Summon once per turn; Pendulums that leave the field go face-up to the Extra Deck<br>
           🔔 <strong>Triggers</strong>: when a card is Summoned, sent to the GY, banished or added from the Deck, its "if this card is…" effects (and ones like Robina's "while this card is banished") light up with a Use / Skip bar. Extra Normal Summons from effects are counted on the Normal Summon chip. Effects that need a card to be <em>destroyed</em> aren't offered<br>
           🌀 <strong>Fusion Summon</strong>: Use a Fusion card (Polymerization, Miracle Fusion…) and it glows gold; materials that fit glow blue, so tap the ones you want; Fusion Monsters they can make glow purple, so tap one to summon it. Materials go where the card says (GY, banished, back to the Deck)<br>
