@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T21:07:29.803Z",
+  "updated": "2026-12-21T21:47:50.830Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -390,6 +390,11 @@
   "recent": [
     {
       "kind": "wager_void",
+      "summary": "Wager #8 (MacMetaslayerUDC vs BishopKngSlayer) was voided by a mod. Stake returned, no rating change.",
+      "at": "2026-12-21 21:41:50Z"
+    },
+    {
+      "kind": "wager_void",
       "summary": "Wager #7 (Deadmantokyo vs BrakerGaming) expired: no duel time was agreed within 24 hours. Stake returned, no rating change.",
       "at": "2026-12-21 21:01:30Z"
     },
@@ -432,11 +437,6 @@
       "kind": "rated",
       "summary": "Hydrakura defeated MacMetaslayerUDC. Hydrakura +10 pts, rating ±12. Hydrakura has earned from MacMetaslayerUDC 2/3 times this month.",
       "at": "2026-12-11 10:27:11Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Fang King defeated BishopKngSlayer. Fang King +10 pts, rating ±13. Fang King has earned from BishopKngSlayer 2/3 times this month.",
-      "at": "2026-12-11 06:32:04Z"
     }
   ]
 }
