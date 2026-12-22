@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T01:14:38.193Z",
+  "updated": "2026-12-22T05:08:18.641Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -125,9 +125,9 @@
     {
       "rank": 9,
       "name": "KamesCardShop",
-      "rating": 1485,
-      "points": 120,
-      "wins": 2,
+      "rating": 1500,
+      "points": 130,
+      "wins": 3,
       "losses": 3,
       "tier": "Bronze",
       "ranked": true,
@@ -136,11 +136,11 @@
     {
       "rank": 10,
       "name": "BishopKngSlayer",
-      "rating": 1465,
+      "rating": 1450,
       "points": 280,
       "wins": 26,
-      "losses": 34,
-      "tier": "Bronze",
+      "losses": 35,
+      "tier": "Rookie",
       "ranked": true,
       "linked": true
     },
@@ -385,9 +385,25 @@
       "tier": null,
       "ranked": false,
       "linked": false
+    },
+    {
+      "rank": null,
+      "name": "Angron UDC",
+      "rating": 1500,
+      "points": 100,
+      "wins": 0,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
     }
   ],
   "recent": [
+    {
+      "kind": "rated",
+      "summary": "KamesCardShop defeated BishopKngSlayer. KamesCardShop +10 pts, rating ±15. KamesCardShop has earned from BishopKngSlayer 1/3 times this month.",
+      "at": "2026-12-22 05:02:17Z"
+    },
     {
       "kind": "rated",
       "summary": "MacMetaslayerUDC defeated KamesCardShop. MacMetaslayerUDC +10 pts, rating ±21. MacMetaslayerUDC has earned from KamesCardShop 1/3 times this month.",
@@ -432,11 +448,6 @@
       "kind": "rated",
       "summary": "Godlum defeated UDC Nebula. Godlum +10 pts, rating ±16. Godlum has earned from UDC Nebula 1/3 times this month.",
       "at": "2026-12-18 05:10:52Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MikeEst95 defeated MacMetaslayerUDC. MikeEst95 +0 pts (monthly cap), rating ±12. MikeEst95 has earned from MacMetaslayerUDC 3/3 times this month.",
-      "at": "2026-12-15 20:05:25Z"
     }
   ]
 }
