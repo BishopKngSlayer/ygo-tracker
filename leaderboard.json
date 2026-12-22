@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T15:15:39.900Z",
+  "updated": "2026-12-22T15:45:40.468Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -102,6 +102,17 @@
     },
     {
       "rank": 7,
+      "name": "KamesCardShop",
+      "rating": 1514,
+      "points": 140,
+      "wins": 4,
+      "losses": 3,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 8,
       "name": "Hydrakura",
       "rating": 1511,
       "points": 140,
@@ -112,7 +123,7 @@
       "linked": true
     },
     {
-      "rank": 8,
+      "rank": 9,
       "name": "Tray",
       "rating": 1509,
       "points": 130,
@@ -123,23 +134,12 @@
       "linked": false
     },
     {
-      "rank": 9,
-      "name": "KamesCardShop",
-      "rating": 1500,
-      "points": 130,
-      "wins": 3,
-      "losses": 3,
-      "tier": "Bronze",
-      "ranked": true,
-      "linked": true
-    },
-    {
       "rank": 10,
       "name": "BishopKngSlayer",
-      "rating": 1450,
+      "rating": 1436,
       "points": 280,
       "wins": 26,
-      "losses": 35,
+      "losses": 36,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -401,6 +401,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "KamesCardShop defeated BishopKngSlayer. KamesCardShop +10 pts, rating ±14. KamesCardShop has earned from BishopKngSlayer 2/3 times this month.",
+      "at": "2026-12-22 15:39:39Z"
+    },
+    {
+      "kind": "rated",
       "summary": "KamesCardShop defeated BishopKngSlayer. KamesCardShop +10 pts, rating ±15. KamesCardShop has earned from BishopKngSlayer 1/3 times this month.",
       "at": "2026-12-22 05:02:17Z"
     },
@@ -443,11 +448,6 @@
       "kind": "rated",
       "summary": "Godlum defeated UDC Nebula. Godlum +10 pts, rating ±15. Godlum has earned from UDC Nebula 2/3 times this month.",
       "at": "2026-12-18 05:34:17Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Godlum defeated UDC Nebula. Godlum +10 pts, rating ±16. Godlum has earned from UDC Nebula 1/3 times this month.",
-      "at": "2026-12-18 05:10:52Z"
     }
   ]
 }
