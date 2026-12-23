@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T14:10:43.825Z",
+  "updated": "2026-12-23T20:45:18.949Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -135,6 +135,17 @@
     },
     {
       "rank": 10,
+      "name": "wolfmaster",
+      "rating": 1499,
+      "points": 130,
+      "wins": 3,
+      "losses": 2,
+      "tier": "Bronze",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 11,
       "name": "BishopKngSlayer",
       "rating": 1436,
       "points": 280,
@@ -145,25 +156,14 @@
       "linked": true
     },
     {
-      "rank": 11,
+      "rank": 12,
       "name": "MacMetaslayerUDC",
-      "rating": 1393,
+      "rating": 1381,
       "points": 270,
       "wins": 24,
-      "losses": 39,
+      "losses": 40,
       "tier": "Rookie",
       "ranked": true,
-      "linked": true
-    },
-    {
-      "rank": null,
-      "name": "wolfmaster",
-      "rating": 1487,
-      "points": 120,
-      "wins": 2,
-      "losses": 2,
-      "tier": null,
-      "ranked": false,
       "linked": true
     },
     {
@@ -401,6 +401,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +10 pts, rating ±12. wolfmaster has earned from MacMetaslayerUDC 3/3 times this month.",
+      "at": "2026-12-23 20:39:18Z"
+    },
+    {
+      "kind": "rated",
       "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +10 pts, rating ±13. wolfmaster has earned from MacMetaslayerUDC 2/3 times this month.",
       "at": "2026-12-23 14:00:51Z"
     },
@@ -443,11 +448,6 @@
       "kind": "rated",
       "summary": "BishopKngSlayer defeated DaPrinceofHearts. BishopKngSlayer +10 pts, rating ±18. BishopKngSlayer has earned from DaPrinceofHearts 2/3 times this month.",
       "at": "2026-12-21 03:53:54Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "DaPrinceofHearts defeated BishopKngSlayer. DaPrinceofHearts +10 pts, rating ±15. DaPrinceofHearts has earned from BishopKngSlayer 1/3 times this month.",
-      "at": "2026-12-21 03:53:52Z"
     }
   ]
 }
