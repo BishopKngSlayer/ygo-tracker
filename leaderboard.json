@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T15:45:40.468Z",
+  "updated": "2026-12-23T08:18:57.175Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -70,9 +70,9 @@
     {
       "rank": 4,
       "name": "D_Brah",
-      "rating": 1521,
-      "points": 160,
-      "wins": 6,
+      "rating": 1532,
+      "points": 170,
+      "wins": 7,
       "losses": 4,
       "tier": "Silver",
       "ranked": true,
@@ -147,10 +147,10 @@
     {
       "rank": 11,
       "name": "MacMetaslayerUDC",
-      "rating": 1417,
+      "rating": 1405,
       "points": 270,
       "wins": 24,
-      "losses": 37,
+      "losses": 38,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -401,6 +401,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±11. D_Brah has earned from MacMetaslayerUDC 1/3 times this month.",
+      "at": "2026-12-23 08:12:56Z"
+    },
+    {
+      "kind": "rated",
       "summary": "KamesCardShop defeated BishopKngSlayer. KamesCardShop +10 pts, rating ±14. KamesCardShop has earned from BishopKngSlayer 2/3 times this month.",
       "at": "2026-12-22 15:39:39Z"
     },
@@ -443,11 +448,6 @@
       "kind": "rated",
       "summary": "BishopKngSlayer defeated DaPrinceofHearts. BishopKngSlayer +10 pts, rating ±19. BishopKngSlayer has earned from DaPrinceofHearts 1/3 times this month.",
       "at": "2026-12-21 03:10:52Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "Godlum defeated UDC Nebula. Godlum +10 pts, rating ±15. Godlum has earned from UDC Nebula 2/3 times this month.",
-      "at": "2026-12-18 05:34:17Z"
     }
   ]
 }
