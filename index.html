@@ -4578,6 +4578,7 @@
   <div class="radial-item" onclick="openRoster();toggleRadialMenu()"><span class="ri-icon">👥</span><span class="ri-label">Roster</span></div>
   <div class="radial-item" onclick="openCardSearch();toggleRadialMenu()"><span class="ri-icon">🃏</span><span class="ri-label">Cards</span></div>
   <div class="radial-item" data-keep-forge="1" data-accent="gold" onclick="toggleRadialMenu();openForge()"><span class="ri-icon">⚒️</span><span class="ri-label">Forge</span></div>
+  <div class="radial-item" data-keep-forge="1" data-accent="gold" id="radialLabBtn" onclick="toggleRadialMenu();openHandLab()"><span class="ri-icon">🔨</span><span class="ri-label">Hand Lab</span></div>
   <div class="radial-item" data-keep-forge="1" id="radialVoiceBtn" onclick="toggleVoice();toggleRadialMenu()"><span class="ri-icon">🎤</span><span class="ri-label">Voice</span></div>
   <div class="radial-item" data-accent="gold" onclick="openTutorial();toggleRadialMenu()"><span class="ri-icon">📖</span><span class="ri-label">Tutorial</span></div>
   <div class="radial-item" data-accent="green" onclick="openPartners();toggleRadialMenu()"><span class="ri-icon">🤝</span><span class="ri-label">Join Us</span></div>
@@ -8603,16 +8604,16 @@
     var gap = 8;
     var half = Math.min(window.innerWidth, window.innerHeight) / 2 - 10;
     var fabR = ((_radialOpen ? fab.offsetWidth : 0) || fab.offsetWidth || 52) / 2;
-    function plan(S) {
+    function plan(S, want) {
       var pos = [], rSingle = (S + gap) / (2 * Math.sin(Math.PI / count));
-      if (rSingle + S / 2 <= half) {
+      if (rSingle + S / 2 <= half && !want) {
         var r1 = Math.min(Math.max(rSingle, 170), half - S / 2);
         for (var i = 0; i < count; i++) pos.push({ a: -90 + (360 / count) * i, r: r1 });
       } else {
         var rOut = half - S / 2;
         var nOutMax = Math.floor(Math.PI / Math.asin(Math.min(1, (S + gap) / (2 * rOut))));
         /* balance the rings (about 60% outside) so no button is left alone in the middle touching the centre button */
-        var nOut = Math.max(1, Math.min(count - 1, nOutMax, Math.ceil(count * 0.6))), nIn = count - nOut;
+        var nOut = Math.max(1, Math.min(count - 1, nOutMax, want || Math.ceil(count * 0.6))), nIn = count - nOut;
         var rIn = Math.max(fabR + S / 2 + 12, nIn > 1 ? (S + gap) / (2 * Math.sin(Math.PI / nIn)) : 0);
         for (var o = 0; o < nOut; o++) pos.push({ a: -90 + (360 / nOut) * o, r: rOut });
         for (var n2 = 0; n2 < nIn; n2++) pos.push({ a: -90 + (360 / nOut) / 2 + (360 / nIn) * n2, r: rIn });
@@ -8627,8 +8628,13 @@
       }
       return true;
     }
-    var S = S0, pos = plan(S);
-    while (!fits(pos, S) && S > 52) { S -= 4; pos = plan(S); }
+    /* (v87) biggest size that fits: at each size try the usual layout, then every outer/inner split (more buttons outside
+       first); go down 2px at a time, to 46px at the smallest (13 buttons in phone landscape needed this). */
+    var S = S0, pos = plan(S), done = fits(pos, S);
+    while (!done && S > 46) {
+      for (var w2 = count - 1; w2 >= Math.ceil(count / 2) && !done; w2--) { var p2 = plan(S, w2); if (fits(p2, S)) { pos = p2; done = true; } }
+      if (!done) { S -= 2; pos = plan(S); done = fits(pos, S); }
+    }
     items.forEach(function(item) {
       if (S === S0) { item.style.width = item.style.height = item.style.margin = ''; item.querySelector('.ri-icon').style.fontSize = item.querySelector('.ri-label').style.fontSize = ''; return; }
       item.style.width = item.style.height = S + 'px';
@@ -15303,6 +15309,14 @@
     _sim.fus = null; _sim.rs = null; _sim.zp = null; _sim.ch = null;
     _sim.turn = 1; _sim.phase = 2; _sim.used = {}; _sim.ns = false; _sim.nsx = []; _sim.pend = {};   // (v74, v79) the opening hand starts in Main Phase 1 of turn 1
   }
+  /* (v87) ✦ menu → Hand Lab in one tap: opens the Forge underneath (so Close lands there), then the Lab with the saved deck.
+     No Main Deck yet → the Forge stays open on its search pane so a deck can be built. */
+  function openHandLab() {
+    openForge();
+    if (!_deckList.main.length) { showToast('⚠️ Build or load a deck in the Forge first, then tap 🔨 Hand Lab', 'warning', 3200); return; }
+    if (_sim.open) return;
+    simOpen();
+  }
   function simOpen() {
     if (!_deckList.main.length) { showToast('⚠️ Add cards to the Main Deck first', 'warning', 2500); return; }
     if (!_cardDbReady) { showToast('⏳ Card data is still loading', 'info', 2000); return; }
@@ -18237,7 +18251,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 86;
+  var APP_VERSION = 87;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19634,6 +19648,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="87"><span class="tut-ver">v87</span>&#x1F528; <strong>Hand Lab in the ✦ menu</strong> — jump straight into the Hand Lab with your saved deck</div>
           <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
           <div class="tut-new" data-since="85"><span class="tut-ver">v85</span>&#x1F4CD; <strong>Hand Lab zones &amp; drag and drop</strong> — after a Summon, pick the zone (Fusion / Synchro / Xyz can use any Main Monster Zone, Link Monsters follow Link Arrows), and drag cards onto zones and piles (hold, then drag on touch screens)</div>
           <div class="tut-new" data-since="84"><span class="tut-ver">v84</span>&#x1F9EC; <strong>Fusion Types checked</strong> — material lines with a bracketed Type list are read: Berfomet the Mythical King needs 2 monsters of different Types from Beast, Fiend or Illusion</div>
@@ -19705,7 +19720,7 @@
       <div class="tutorial-slide-body">
         Tap the round <strong>menu button</strong> (bottom-right) to open the ring:<br>
         <span class="tut-list">🔄 <strong>New Game</strong> · 🏆 <strong>Mode</strong> · 🧮 <strong>Calc</strong> · 📜 <strong>Log</strong><br>
-          👥 <strong>Roster</strong> · 🃏 <strong>Cards</strong> · ⚒️ <strong>Forge</strong> · 🎤 <strong>Voice</strong><br>
+          👥 <strong>Roster</strong> · 🃏 <strong>Cards</strong> · ⚒️ <strong>Forge</strong> · 🔨 <strong>Hand Lab</strong> · 🎤 <strong>Voice</strong><br>
           📖 <strong>Tutorial</strong> · 🤝 <strong>Join Us</strong> · 🖥️ <strong>View</strong> · 🏆 <strong>Ladder</strong></span><br><br>
         The menu button and <strong>⚔️ Duel</strong> sit in the bottom bar. <strong>View</strong> cycles the layout between PC, Touch and Auto (Auto is the default: Touch on phones and tablets).
       </div>
