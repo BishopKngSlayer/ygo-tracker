@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T15:18:45.834Z",
+  "updated": "2026-12-23T03:16:45.753Z",
   "banlist": {
     "current": "2026-10-19",
     "upcoming": null,
@@ -2053,9 +2053,9 @@
         "why": "also a Warrior"
       },
       {
-        "name": "Clear Wing Synchro Dragon",
+        "name": "Stardust Warrior",
         "s": "Unlimited",
-        "why": "similar effect text"
+        "why": "also a Warrior"
       }
     ],
     "Barrier Statue of the Drought": [
@@ -3697,9 +3697,9 @@
         "why": "same archetype (Predaplant), also a Plant"
       },
       {
-        "name": "Predaplant Ambulomelides",
+        "name": "Predaplant Lilizard",
         "s": "Unlimited",
-        "why": "same archetype (Predaplant), also a Plant"
+        "why": "also a Plant"
       }
     ],
     "Protectcode Talker": [
@@ -4906,7 +4906,7 @@
       {
         "name": "Celtic Mystic",
         "s": "Unlimited",
-        "why": "similar effect text, same archetype (Light and Darkness Ritual)"
+        "why": "same archetype (Light and Darkness Ritual)"
       }
     ],
     "Harpie's Feather Duster": [
