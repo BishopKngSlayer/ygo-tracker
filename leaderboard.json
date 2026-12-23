@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T08:18:57.175Z",
+  "updated": "2026-12-23T14:06:52.421Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -147,12 +147,23 @@
     {
       "rank": 11,
       "name": "MacMetaslayerUDC",
-      "rating": 1405,
+      "rating": 1393,
       "points": 270,
       "wins": 24,
-      "losses": 38,
+      "losses": 39,
       "tier": "Rookie",
       "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": null,
+      "name": "wolfmaster",
+      "rating": 1487,
+      "points": 120,
+      "wins": 2,
+      "losses": 2,
+      "tier": null,
+      "ranked": false,
       "linked": true
     },
     {
@@ -187,17 +198,6 @@
       "tier": null,
       "ranked": false,
       "linked": false
-    },
-    {
-      "rank": null,
-      "name": "wolfmaster",
-      "rating": 1475,
-      "points": 110,
-      "wins": 1,
-      "losses": 2,
-      "tier": null,
-      "ranked": false,
-      "linked": true
     },
     {
       "rank": null,
@@ -401,6 +401,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +10 pts, rating ±13. wolfmaster has earned from MacMetaslayerUDC 2/3 times this month.",
+      "at": "2026-12-23 14:00:51Z"
+    },
+    {
+      "kind": "rated",
       "summary": "D_Brah defeated MacMetaslayerUDC. D_Brah +10 pts, rating ±11. D_Brah has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2026-12-23 08:12:56Z"
     },
@@ -443,11 +448,6 @@
       "kind": "rated",
       "summary": "DaPrinceofHearts defeated BishopKngSlayer. DaPrinceofHearts +10 pts, rating ±15. DaPrinceofHearts has earned from BishopKngSlayer 1/3 times this month.",
       "at": "2026-12-21 03:53:52Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BishopKngSlayer defeated DaPrinceofHearts. BishopKngSlayer +10 pts, rating ±19. BishopKngSlayer has earned from DaPrinceofHearts 1/3 times this month.",
-      "at": "2026-12-21 03:10:52Z"
     }
   ]
 }
