@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T20:45:18.949Z",
+  "updated": "2026-12-24T06:01:42.488Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -124,6 +124,17 @@
     },
     {
       "rank": 9,
+      "name": "wolfmaster",
+      "rating": 1510,
+      "points": 130,
+      "wins": 4,
+      "losses": 2,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 10,
       "name": "Tray",
       "rating": 1509,
       "points": 130,
@@ -132,17 +143,6 @@
       "tier": "Silver",
       "ranked": true,
       "linked": false
-    },
-    {
-      "rank": 10,
-      "name": "wolfmaster",
-      "rating": 1499,
-      "points": 130,
-      "wins": 3,
-      "losses": 2,
-      "tier": "Bronze",
-      "ranked": true,
-      "linked": true
     },
     {
       "rank": 11,
@@ -158,10 +158,10 @@
     {
       "rank": 12,
       "name": "MacMetaslayerUDC",
-      "rating": 1381,
+      "rating": 1370,
       "points": 270,
       "wins": 24,
-      "losses": 40,
+      "losses": 41,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -401,6 +401,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +0 pts (monthly cap), rating ±11. wolfmaster has earned from MacMetaslayerUDC 3/3 times this month.",
+      "at": "2026-12-24 05:55:41Z"
+    },
+    {
+      "kind": "rated",
       "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +10 pts, rating ±12. wolfmaster has earned from MacMetaslayerUDC 3/3 times this month.",
       "at": "2026-12-23 20:39:18Z"
     },
@@ -443,11 +448,6 @@
       "kind": "wager_void",
       "summary": "Wager #6 (JD_YGO vs BrakerGaming) expired: no duel time was agreed within 24 hours. Stake returned, no rating change.",
       "at": "2026-12-21 21:01:29Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BishopKngSlayer defeated DaPrinceofHearts. BishopKngSlayer +10 pts, rating ±18. BishopKngSlayer has earned from DaPrinceofHearts 2/3 times this month.",
-      "at": "2026-12-21 03:53:54Z"
     }
   ]
 }
