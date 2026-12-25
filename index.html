@@ -3176,6 +3176,10 @@
   .sim-pilec.ban .sim-pimg img { filter:saturate(.5) hue-rotate(160deg); opacity:.8; }
   .sim-pcount { position:absolute; top:2px; right:4px; font-size:clamp(8px, 2vw, 11px); color:#fff; text-shadow:0 1px 3px #000; }
   .sim-mathint { text-align:center; margin-top:6px; }
+  /* (v89) revealed */
+  .sim-rs-d { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; font-size:12px; color:var(--dim); }
+  .sim-rs-d .sim-mv { min-height:44px; } .sim-rs-d .sim-mv:not(.alt) { background:rgba(201,162,39,.38); border-color:var(--gold); color:#fff; box-shadow:0 0 12px rgba(201,162,39,.4); }
+  .sim-rvb { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); z-index:8; white-space:nowrap; font-family:'Cinzel',serif; font-size:9px; font-weight:700; letter-spacing:.5px; color:#fff2b8; background:rgba(40,28,4,.94); border:1px solid #ffd34d; border-radius:8px; padding:2px 6px; box-shadow:0 0 14px rgba(255,211,77,.8); pointer-events:none; }
   /* (v86) chains */
   .sim-chainbar { margin:0 0 10px; padding:10px; border-radius:12px; border:1px solid rgba(120,200,255,0.45); background:linear-gradient(180deg, rgba(40,90,140,0.22), rgba(20,30,50,0.35)); }
   .sim-ch-t { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-family:'Cinzel',serif; letter-spacing:.12em; font-size:12px; color:#9fdcff; }
@@ -13149,11 +13153,12 @@
     return true;
   }
   function _fetchParse(desc) {
-    var out = [];
+    var out = [], src = null, grp = 0, sOff = 0;   // (v89) src = {oc, at, end, pre, obj, after}: which verb + zone phrase an entry came from
     if (!desc || !_RX_ZONE_PREFILTER.test(desc)) return out;
     var mk = function(vb, zone, cost, obj, top, after) {
       /* (v77) "…from your Deck, except this card" is still a search; only an object that IS this card ("banish this card from your GY") is skipped.
          The except-list is read from the object AND the words after the zone ("…from your Deck to your hand, except "X""). */
+      if (src) { src.obj = obj; src.after = after || ''; }
       var exTxt = obj + ' ' + (after || '');
       var excSelf = /\bexcept\s+this card\b/i.test(exTxt);
       obj = obj.replace(/,?\s*except\s+this card\b/gi, '');
@@ -13162,20 +13167,21 @@
       if (/\bexcept\s+"/i.test(exTxt)) { exc = {}; exTxt.replace(/\bexcept\s+"([^"]+)"(?:\s+or\s+"([^"]+)")*/gi, function(all) { all.replace(/"([^"]+)"/g, function(_, n) { exc[_normName(n)] = 1; }); }); }
       if (!refs.length && !top) g = _genCrit(obj.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, ''));
       var key = vb[0] + '|' + zone + (cost ? '|c' : '') + (top ? '|t' : '');
-      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: key, refs: refs, g: g, exc: exc, excSelf: excSelf });
+      out.push({ vb: vb, zone: zone, cost: !!cost, top: !!top, key: key, refs: refs, g: g, exc: exc, excSelf: excSelf, src: src });
       /* "add 1 Level 4 Beast monster and/or 1 "Chimera Fusion"": a name AND a criteria phrase in one effect. The named half is handled
          above; read each unquoted half as its own generic effect (a half that is not fully understood is dropped, as always). */
       if (refs.length && !top) {
         obj.split(/\s+(?:and\/or|or|and)\s+(?=(?:\d|up to|one|a |an )\b)/i).forEach(function(seg) {
           if (/"/.test(seg) || /\bthis card\b/i.test(seg)) return;
           var g2 = _genCrit(seg);
-          if (g2) out.push({ vb: vb, zone: zone, cost: !!cost, top: false, key: key, refs: [], g: g2, exc: exc, excSelf: excSelf });
+          if (g2) out.push({ vb: vb, zone: zone, cost: !!cost, top: false, key: key, refs: [], g: g2, exc: exc, excSelf: excSelf, src: src, half: true });
         });
       }
     };
     /* (v77) full stops inside quoted names ("T.G. Warwolf", "Mr. Volcano") are not sentence ends */
     desc.replace(/"[^"\n]*"/g, function(q) { return q.replace(/\./g, '\u2024'); }).split(/\.\s+|\n/).forEach(function(sent) {
       sent = sent.replace(/\u2024/g, '.');
+      var s0 = desc.indexOf(sent, sOff); if (s0 < 0) s0 = sOff; else sOff = s0 + sent.length;
       if (!_RX_ANYVERB.test(sent)) return;
       /* "look at / excavate the top N cards of your Deck ... add it to your hand" */
       var tm = /\btop (?:\d+ |card )?(?:cards? )?of your Deck\b/i.exec(sent);
@@ -13222,16 +13228,19 @@
             var nb = clause.length;
             for (var vi = 0; vi < verbs.length; vi++) if (verbs[vi].idx >= zh.end) { nb = verbs[vi].idx; break; }
             if (zoneHits[zi + 1]) nb = Math.min(nb, zoneHits[zi + 1].idx);
-            var tl = clause.slice(zh.end, nb);
+            var tl = clause.slice(zh.end, nb), pre = !(vb.idx < zh.idx);
+            src = { oc: ++grp, at: s0 + cStart + vb.idx, end: s0 + cStart + zh.end + (/^\s*(?:that|which|whose|with)\b/i.test(tl) ? tl.length : 0), zat: s0 + cStart + zh.idx, pre: pre };
             if (/^\s*(?:that|which|whose|with)\b/i.test(tl)) obj += tl;
             zh.zones.forEach(function(z) { mk(vb.vb, z, cost(vb.vb), obj, false, tl); });
+            src = null;
           });
         } else if (pending && verbs.length) {
           /* effect clause with no zone of its own ("add it to your hand"): uses the target found just before */
           var v0 = verbs[0];
           if (_RX_PRONOUN_OBJ.test(clause.slice(v0.end))) {
+            src = { oc: ++grp, at: s0 + cStart + v0.idx, end: s0 + cStart + clause.length, pre: false, tgt: true };
             pending.zones.forEach(function(z) { mk(v0.vb, z, false, pending.obj); });
-            pending = null;
+            src = null; pending = null;
           }
         }
       });
@@ -15410,13 +15419,14 @@
     return null;
   }
   function _simSnap() {
+    _sim.rvl = null;
     _sim.undo.push(JSON.stringify({ deck: _sim.deck, hand: _sim.hand, field: _sim.field, gy: _sim.gy, ban: _sim.ban, extra: _sim.extra, opp: _sim.opp || [], ogy: _sim.ogy || [], oban: _sim.oban || [], pz: _sim.pz || [], n: _sim.log.length,
                                     tp: { turn: _sim.turn, phase: _sim.phase, used: _sim.used, ns: _sim.ns, nsx: _sim.nsx || [], pend: _sim.pend || {} } }));
     if (_sim.undo.length > 80) _sim.undo.shift();
   }
   function simUndo() {
     if (!_sim.undo.length) return;
-    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null; _sim.zp = null; _sim.ch = null;
+    var s = JSON.parse(_sim.undo.pop()); _sim.fus = null; _sim.rs = null; _sim.zp = null; _sim.ch = null; _sim.rvl = null;
     ['deck', 'hand', 'field', 'gy', 'ban', 'extra', 'opp', 'ogy', 'oban', 'pz'].forEach(function(z) { _sim[z] = s[z] || []; });
     if (s.tp) { _sim.turn = s.tp.turn; _sim.phase = s.tp.phase; _sim.used = s.tp.used || {}; _sim.ns = !!s.tp.ns; _sim.nsx = s.tp.nsx || []; _sim.pend = s.tp.pend || {}; }
     _sim.log.length = s.n; _sim.fx = {}; _simRender();
@@ -15511,12 +15521,16 @@
   function _simKind(r, row) {
     var k = row.kind || '';
     if (/Trigger/.test(k) && r && /Spell|Trap/.test(r.type || '') && /^(?:When|If) this card is activated\b/i.test(row.text || '')) return (/Trap/.test(r.type) ? 'Trap' : 'Spell') + ' activation';
+    if (k === 'Summoning condition' && _SIM_REVPROC.test(row.text || '')) return 'Built-in summon procedure';   // (v89) Blue-Eyes Alternative White Dragon
     return k;
   }
+  var _SIM_REVPROC = /^Must (?:first )?be Special Summoned \(from your hand\) by revealing\b/i;
   function _simFrom(row) {
     var z = row.zone || '', t = row.text || '';
     if (z === 'Hand') return 'hand'; if (z === 'GY') return 'gy'; if (z === 'Banished') return 'ban'; if (z === 'Deck') return 'deck';
     if (/Built-in summon/.test(row.kind || '')) return /\(from your (?:GY|Graveyard)\)/i.test(t) ? 'gy' : 'hand';
+    if (_SIM_REVPROC.test(t)) return 'hand';
+    if (/\breveal this card(?: in your hand)?(?=[;,]| and )/i.test(t) || /\bSpecial Summon this card from your hand\b/i.test(t)) return 'hand';   // (v89) you can only do that while holding it
     return 'field';
   }
   /* once-per-turn bookkeeping key (null = no limit we track) and how many uses it allows */
@@ -15567,7 +15581,8 @@
       var rit = !trig && !fus && !!_simRitSpecOf(x); if (rit) icon = '&#x1F56F;';
       var tks = !trig && _simTokSpecOf(x);
       var pd = _sim.pend && _sim.pend[c.u + ':' + x.i];
-      out.push({ icon: icon, fus: fus, label: (pd ? 'Triggered (' + pd.why + ') — ' : '') + k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : '') + (rit ? ' → Ritual Summon' : '') + (tks ? ' → ' + tks.n + (tks.vary ? '+' : '') + ' ' + tks.name + (tks.opp ? ' (opponent’s field)' : '') : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
+      var rvm = trig ? null : _simRevMissing(x, c.u, r);   // (v89) nothing to reveal: no glow, and the button says why
+      out.push({ noGlow: !!rvm, miss: rvm, icon: icon, fus: fus, label: (rvm ? '(nothing to reveal) ' : '') + (pd ? 'Triggered (' + pd.why + ') — ' : '') + k.replace(/\s*\(.*\)$/, '') + (fus ? ' → Fusion Summon' : '') + (rit ? ' → Ritual Summon' : '') + (tks ? ' → ' + tks.n + (tks.vary ? '+' : '') + ' ' + tks.name + (tks.opp ? ' (opponent’s field)' : '') : ''), use: String(x.i), text: row.text || '', used: used, trig: trig, once: o ? (o.max === 2 ? 'twice per turn' : /^d:/.test(o.key) ? 'once per Duel' : 'once per turn') : '' });
     });
     if (z === 'hand' && main && /Spell|Trap/.test(r.type || '')) out.push({ icon: '&#x1F0A0;', label: 'Set face-down', use: 'sset', noGlow: true, text: /Trap/.test(r.type || '') ? 'A Set Trap can be activated from your next turn.' : '' });   // (v82) after the card's own effects
     return out;
@@ -15630,6 +15645,7 @@
     }
     if (what === 'xsum') { simXStart(u); return; }
     var x = _simRows(c.id).filter(function(y) { return y.i === +what; })[0]; if (!x) return;
+    var miss = _simRevMissing(x, u, r); if (miss) { showToast('Nothing to reveal: this needs ' + miss, 'warning', 3600); return; }   // (v89)
     var row = x.row, k = row.kind || '', txt = row.text || '';
     if (_sim.ch || (_simChainAsk && _simChainable(r, row))) { _simChainUse(u, x); return; }   // (v86) chains
     if (_simFusSpecOf(x)) { simFusStart(u, x); return; }
@@ -15637,14 +15653,14 @@
     _simSnap();
     if (_sim.pend) delete _sim.pend[u + ':' + x.i];
     var o = _simOpt(c, row, x.i); if (o) _sim.used[o.key] = (_sim.used[o.key] || 0) + 1;
-    _simNsGrants(row.res || row.text || '', []).forEach(function(gq) { _sim.nsx.push(gq); _sim.log.push('  + extra Normal Summon: ' + gq.label); });
+    _simNsGrants(row.res || row.text || '', []).forEach(function(gq) { if (_simRevNs(x, r, gq)) return; _sim.nsx.push(gq); _sim.log.push('  + extra Normal Summon: ' + gq.label); });
     var dest = _simUseDest(f, r, row);
     _sim.log.push(name + ': ' + k.replace(/\s*\(.*\)$/, '') + (txt ? ' — ' + (txt.length > 70 ? txt.slice(0, 67) + '…' : txt) : ''));
     var tks = _simTokSpecOf(x);
     if (tks) _simMakeTokens(tks, tks.n, tks.opp);
     var steps = _simResSteps(row, r);   // (v78) before the card moves, so "except this card" etc. see it
     if (dest && dest !== f.z && steps.some(function(st) { return st.cost && st.kind === 'pick'; })) {   // (v83) pay the cost first, then the card moves
-      _sim.rs = { u: u, steps: steps, i: 0, after: { dest: dest, st: /Spell|Trap/.test(r.type || '') } }; _simResAdvance(); _simRender(); return;
+      _sim.rs = { u: u, steps: steps, i: 0, after: { dest: dest, st: /Spell|Trap/.test(r.type || ''), slot: _sim._wantSlot } }; _sim._wantSlot = null; _simResAdvance(); _simRender(); return;
     }
     if (dest && dest !== f.z) {
       simMove(u, dest, 'activated', null, true, true);
@@ -15681,7 +15697,7 @@
         if (c.o || c.tok) return;
         var r = _simRecord(c.id); if (!r) return;
         _simPlays(c, z).forEach(function(p) {
-          if (!/^\d+$/.test(p.use) || p.trig || p.used) return;
+          if (!/^\d+$/.test(p.use) || p.trig || p.used || p.miss) return;
           if (links.some(function(l) { return l.u === c.u && l.i === +p.use; })) return;
           var x = _simRows(c.id).filter(function(y) { return y.i === +p.use; })[0]; if (!x) return;
           var row = x.row; if (!_simChainable(r, row)) return;
@@ -15760,7 +15776,7 @@
     ch.ask = null; L.state = 'res';
     var f = _simFind(L.u);
     if (ch.links.length > 1) _sim.log.push('  ⛓ Chain Link ' + (ch.ri + 1) + ' resolves: ' + L.name);
-    _simNsGrants(L.row.res || L.row.text || '', []).forEach(function(gq) { _sim.nsx.push(gq); _sim.log.push('  + extra Normal Summon: ' + gq.label); });
+    _simNsGrants(L.row.res || L.row.text || '', []).forEach(function(gq) { if (_simRevNs(L.x, _simRecord(L.id), gq)) return; _sim.nsx.push(gq); _sim.log.push('  + extra Normal Summon: ' + gq.label); });
     var tks = _simTokSpecOf(L.x); if (tks) _simMakeTokens(tks, tks.n, tks.opp);
     if (f && L.resd && L.resd !== f.z) simMove(L.u, L.resd, L.resd === 'field' ? 'Special Summon (its effect)' : 'resolved', true, true, true);
     if (f && (_simFusSpecOf(L.x) || _simRitSpecOf(L.x))) {
@@ -15827,7 +15843,8 @@
     if (/discard this card/i.test(cost)) return 'gy';
     if (/banish this card/i.test(cost)) return 'ban';
     if (/(?:Tribute|send) this (?:face-up )?card/i.test(cost)) return 'gy';
-    if (f.z !== 'field' && /Special Summon this card/i.test(res || txt)) return 'field';
+    if (f.z !== 'field' && /Special Summon (?:this card|both\b)/i.test(res || txt)) return 'field';
+    if (f.z !== 'field' && /\breveal (?:this card|it)\b/i.test(cost || txt) && /\bSpecial Summon it\b/i.test(res || txt)) return 'field';   // (v89)
     if (f.z !== 'hand' && /\b(?:add|return) this (?:face-up )?card (?:from [^.;]*? )?to (?:your|the|its owner's) hand/i.test(res || txt)) return 'hand';   // (v79) Robina from banishment
     if (f.z !== 'deck' && /\bshuffle this card into the Deck/i.test(res || txt)) return 'deck-bot';
     return null;
@@ -15950,6 +15967,332 @@
     }).join('') + '</div>';
   }
 
+  /* ── (v89) One pick per verb ───────────────────────────────────────────────────────────────────────────────────────
+     _fetchParse returns one entry per zone and per half ("from your Deck or GY" = 2, "1 X or 1 Y" = 2), which used to become
+     one pick EACH. Entries are grouped by the verb + zone phrase they came from (`p.src`) and joined the way the text joins them:
+       • several zones                       → one pick over all of them
+       • "1 X or 1 Y", "… , or 1 Y from Z", "or if you control A, you can add 1 Y … instead" → one pick, `alts` (each with its own
+         zones / test / destination; an "if you control" option only shows while you control it)
+       • "1 X and 1 Y"                       → a pick each;  "1 X and/or 1 Y" → a pick each, both can be skipped
+       • "take 1 X from your Deck, and either add it to your hand or send it to the GY" → `dests`: choose where it goes.
+     Actions the Lab can't do (equip, attach) are left out of `dests`. */
+  function _simActs(txt) {   // "add it to your hand or send it to the GY" → [{dest, label, why}]
+    var seg = String(txt || '').split(/[.;]|, (?:then|also|but|and|ignoring)\b/i)[0], out = [];
+    seg.replace(/^\s*(?:and\s+)?(?:either\s+)?/i, '').split(/,?\s+or\s+/i).forEach(function(a) {
+      a = a.replace(/^\([^)]*\)\s*/, '').trim();
+      if (!/\b(?:it|them|each monster)\b/i.test(a) && !/^add to your hand/i.test(a)) return;
+      var d = /^add\b.*\bhand/i.test(a) ? ['hand', '✋ Hand', 'add'] : /^Special Summon/i.test(a) ? ['field', '⤴ Special Summon', 'Special Summon'] : /^send\b.*\bG(?:Y|raveyard)/i.test(a) ? ['gy', '⚰ GY', 'send'] : /^destroy/i.test(a) ? ['gy', '💥 Destroy', 'destroyed']
+        : /^banish/i.test(a) ? ['ban', '🚫 Banish', 'banish'] : /^Set\b/i.test(a) ? ['field', '🂠 Set', 'Set'] : /^activate/i.test(a) || /^place\b.*\bface-up (?:on|in) your (?:field|Spell)/i.test(a) ? ['field', '✨ Field', 'activated']
+        : /^place\b.*\bPendulum Zone/i.test(a) ? ['pz', '🔷 Pendulum Zone', 'Pendulum Zone'] : /\btop of (?:your|the) Deck/i.test(a) ? ['deck', '⤒ Deck top', 'place'] : /\bbottom of (?:your|the) Deck/i.test(a) ? ['deck-bot', '⤓ Deck bottom', 'place'] : /^shuffle\b.*\bDeck/i.test(a) ? ['deck', '🔀 Deck', 'shuffle', 1] : null;
+      if (d) out.push({ dest: d[0], label: d[1], why: d[2], shuf: d[3] });
+    });
+    return out;
+  }
+  function _simSegs(obj) {   // "1 X and/or 1 Y" → { segs, conj }; "Level 7 or 8", "Levels of 1, 2, and 3", "battle or an opponent's effect" are not two options
+    obj = String(obj || '');
+    var pm = /\(((?:\d+|an?) [^()]*? and (?:\d+|an?) [^()]*)\)/i.exec(obj); if (pm) obj = pm[1];   // "2 of your banished monsters (1 A and 1 B)"
+    var conj = null, out = [], from = 0, re = /(?:,\s*|\s+)(and\/or|or|and)\s+(?=(?:\d|up to|one|a |an )\b)/gi, m;
+    while ((m = re.exec(obj))) {
+      var bf = obj.slice(from, m.index), af = obj.slice(m.index + m[0].length);
+      if (/\d$/.test(bf) && /^\d/.test(af) || /^an? opponent/i.test(af)) continue;
+      if (!bf.replace(/[\s,(]/g, '')) { from = m.index + m[0].length; continue; }
+      out.push(bf); conj = conj || m[1].toLowerCase(); from = m.index + m[0].length;
+    }
+    out.push(obj.slice(from));
+    var ln = /\b(monsters?|cards?|Spells?(?:\/Traps?)?|Traps?)\b/i.exec(out[out.length - 1]);   // "1 LIGHT and 1 DARK monster": both are monsters
+    if (ln) out = out.map(function(q) { return /"|\b(?:monsters?|cards?|Spells?|Traps?|Tokens?)\b/i.test(q) ? q : q.replace(/\s+$/, '') + ' ' + ln[1]; });
+    return { segs: out, conj: conj };
+  }
+  function _simSegN(seg) {
+    var m = /^\s*,?\s*(?:(?:and\/or|or|and)\s+)?(?:target\s+)?(up to\s+)?(\d+|an?|one|two|three|four|five|any number of|as many)\b/i.exec(seg);
+    return { n: m ? (/any number|as many/i.test(m[2]) ? 99 : _simN(m[2])) : 1, up: !!(m && (m[1] || /any number|as many/i.test(m[2]))) };
+  }
+  function _simFieldHas(crit) { return _sim.field.some(function(c) { var r = _simRecord(c.id); return r && !(c.fd && !c.fu) && crit(r); }); }
+  function _simFetchSteps(text, src, steps, add, base) {
+    var groups = [], by = {}, m, re, prev = null;
+    _fetchParse(text).forEach(function(p) {
+      if (p.top || !p.src) return;
+      if (/^(?:fusion|synchro|xyz|link|ritual) summon$/.test(p.vb[0])) return;   // these go through their own summon flows
+      var g = by[p.src.oc]; if (!g) { g = by[p.src.oc] = { p: p, src: p.src, zones: [], at: p.src.at, end: p.src.end }; groups.push(g); }
+      if (g.zones.indexOf(p.zone) < 0) g.zones.push(p.zone);
+    });
+    var pretty = function(z) { return z === 'hand' ? 'your hand' : z === 'ban' ? 'banishment' : z === 'field' ? 'your field' : 'the ' + _SIM_ZN[z]; };
+    var clean = function(o) { return String(o || '').replace(/\s+/g, ' ').replace(/^\s*,?\s*(?:(?:and\/or|or|and)\s+)?(?:target\s+)?(?:up to\s+)?(?:\d+(?=")|(?:\d+|an?|one|two|three|any number of|as many)\s+)/i, '').replace(/^of your banished/i, 'banished').replace(/ in your (?:GY|Graveyard).*$/i, '').replace(/^(?:to your hand,\s*)?(?:both\s+)?(?:\d+\s*(?=["a-z]))?/i, '').replace(/^of your /i, '').replace(/ that (?:is|are) banished or$/i, '').replace(/ as possible\b/i, '').replace(/[.,\s]+$/, '').trim(); };
+    var push = function(at, end, vb, alts, o) {   // alts: [{ok, zones, dest, n, up, text}]
+      alts = alts.filter(function(a) { return a.zones.length; }); if (!alts.length) return null;
+      var a0 = alts[0], st = { kind: 'pick', alts: alts, zones: a0.zones, dest: a0.dest, ok: a0.ok, max: a0.n, min: o.skip || a0.up ? 0 : a0.n, shuffle: o.shuffle, dests: o.dests, di: 0, fetch: true, end: end, vb: vb };
+      _simFetchLabel(st); add(at, st); return st;
+    };
+    /* "take 1 X from your Deck, and either A or B" */
+    re = /\btake (up to )?(\d+|an?) ((?:"[^"]*"|[^.;"])+?) from (?:your|the) ((?:hand|Deck|GY|Graveyard|face-up Extra Deck|Extra Deck|banishment)(?:(?:, |,? (?:and\/or|or|and) )(?:your )?(?:hand|Deck|GY|Graveyard|face-up Extra Deck|Extra Deck|banishment))*)((?: (?:that|with)\b(?:"[^"]*"|[^.;,"])*)?)(?:, except ((?:"[^"]*"|this card)(?: or "[^"]*")*))?,? (?:and |then )?/gi;
+    var takes = [];
+    while ((m = re.exec(text))) {
+      var e0 = m.index + m[0].length, acts = _simActs(text.slice(e0)); if (!acts.length) continue;
+      var zn = m[4].toLowerCase().split(/,? (?:and\/or|or|and) |, /).map(function(z) { z = z.replace(/^your /, '').replace(/^face-up /, ''); return { hand: 'hand', deck: 'deck', gy: 'gy', graveyard: 'gy', 'extra deck': 'extra', banishment: 'ban' }[z]; }).filter(Boolean);
+      var ex = {}; (m[6] || '').replace(/"([^"]+)"/g, function(_, n) { ex[_normName(n)] = 1; }); if (/this card/i.test(m[6] || '')) ex[_normName(src.name)] = 1;
+      var sg = _simSegs(m[3] + (m[5] || '')); if (sg.conj === 'and' || /^(?:either )?[^.;]*?\b(?:1|one) of (?:them|those)\b|^[^.;]*?\bthe other/i.test(text.slice(e0))) continue;
+      var tn = _simN(m[2]), oks = sg.segs.map(function(q, qi) { var qq = clean((qi ? '' : '1 ') + q); return { ok: _simRevCrit(qq), text: qq }; });
+      var stop = text.slice(e0).search(/[.;]|, (?:then|also|but|and|or|ignoring)\b/i), te = stop < 0 ? text.length : e0 + stop;
+      takes.push([m.index, te]);
+      prev = push(m.index, te, 'Take', oks.map(function(q) { return { ok: function(r) { return !ex[_normName(r.name)] && (!q.ok || q.ok(r)); }, zones: zn, dest: acts[0].dest, n: tn, up: !!m[1], text: q.text + (q.ok ? '' : ' (not checked)') }; }), { shuffle: zn.indexOf('deck') > -1, dests: acts });
+      if (prev) prev.take = true;
+    }
+    groups.sort(function(a, b) { return a.at - b.at || a.src.oc - b.src.oc; });
+    groups.forEach(function(g) {
+      var p = g.p, vb = p.vb[0], at = g.at;
+      if (takes.some(function(t) { return (g.src.zat != null ? g.src.zat : at) >= t[0] && (g.src.zat != null ? g.src.zat : at) < t[1]; })) return;
+      var ff = g.src.pre && /^(.*?) from your (?:face-up )?field,?(?: and\/or| or) (?:your )?(?:GY|Graveyard)\b/i.exec(g.src.obj);   // "(from your hand or GY) by banishing 3 Pyro monsters from your face-up field and/or GY"
+      if (ff) { g.src = { oc: g.src.oc, at: at, end: at + vb.length + ff[0].length, pre: false, obj: ff[1], after: '' }; g.zones = ['GY']; g.ff = true; g.end = g.src.end; }
+      if (g.src.pre && (groups.some(function(o) { return o !== g && o.at === at && !o.src.pre; }) || /Special Summon(?:ed)? \($|\($/i.test(text.slice(0, g.src.zat)))) return;   // "(from your GY) by banishing …": the zone belongs to the card itself
+      if (vb === 'banish' && g.zones[0] === 'Extra Deck' && steps.some(function(x) { return x.extraBan; })) return;   // already its own step
+      if (vb === 'add' && /^\s*excavate/i.test(text.slice(Math.max(0, at - 120), at).split(/[.;]/).pop() || '')) return;   // "excavate…add 1" is its own step
+      var seg = text.slice(at, at + 200), one = seg.split(/[.;]/)[0];
+      var dest = vb === 'add' ? 'hand' : vb === 'send' ? 'gy' : vb === 'banish' ? 'ban' : (vb === 'special summon' || vb === 'set') ? 'field'
+        : vb === 'return' ? (/^[^.;,]*?\bto the (?:GY|Graveyard)/i.test(seg) ? 'gy' : /to (?:your|the|its owner's) hand/i.test(seg) ? 'hand' : (/shuffle/i.test(seg) ? 'deck' : 'deck-bot')) : null;
+      if (!dest) return;
+      var zones = g.zones.map(function(z) { return _SIM_ZMAP[z]; }).filter(function(z) { return z && !(dest === 'gy' && z === 'gy') && !(dest === 'ban' && z === 'ban') && !(dest === 'hand' && z === 'hand'); });
+      if (g.ff) zones = ['field', 'pz'].concat(zones);
+      if (!zones.length) return;
+      var phrase = g.src.zat != null ? text.slice(g.src.zat, g.end + 45) : one;
+      if (zones.indexOf('gy') > -1 && /either GY|either player's GY/i.test(phrase)) zones.push('ogy');
+      if (dest !== 'hand' && zones.indexOf('hand') < 0 && /^from your (?:[\w ]+(?:, |,? (?:or|and|and\/or) ))*hand\b/i.test(phrase)) zones.unshift('hand');   // "from your hand or Deck"
+      if (/^from your [^.;]*?(?:,| or| and\/or) (?:your )?(?:face-up )?field\b/i.test(phrase) && dest !== 'field') zones.push('field', 'pz');
+      if (g.src.tgt && /^\s*target\b[^,;]*?(?:opponent's (?:field|GY|Graveyard)|opponent controls|on the field)/i.test(g.src.obj) && !/your (?:GY|Graveyard|banish)/i.test(g.src.obj.split(',')[0])) return;   // their cards
+      if (/\b(?:the|that) revealed (?:card|monster)/i.test(g.src.obj)) return;
+      if (/\bthe above (?:cards|monsters)|\bcorrect Fusion Material/i.test(g.src.obj)) return;
+      var unread = [], sg2 = _simSegs(g.src.obj), pf0 = { exc: p.exc, excSelf: p.excSelf };
+      var alts = sg2.segs.map(function(q) {
+        var refs = _fetchRefs(q), cg = refs.length ? null : _genCrit(q.replace(/,?\s*except\s+(?:this card|"[^"]+"(?:\s+or\s+"[^"]+")*)/gi, '')), sn = _simSegN(q);
+        if (sg2.conj && /\byou control\b/i.test(q)) return null;   // has its own step
+        var rv = !refs.length && !cg && sg2.segs.length > 1 ? _simRevCrit(clean(q)) : null;
+        if (rv) return { ok: function(r) { return rv(r) && !(p.exc && p.exc[_normName(r.name)]); }, zones: zones.slice(), dest: dest, n: sn.n, up: sn.up, text: clean(q) };
+        if (!refs.length && !cg) { if (sg2.segs.length > 1) { unread.push(clean(q)); return null; } refs = p.refs; cg = p.g; }
+        var pf = { refs: refs, g: cg, zone: 'hand', exc: pf0.exc, excSelf: pf0.excSelf };
+        return { ok: function(r) { return _simFetchOk(pf, r, src); }, zones: zones.slice(), dest: dest, n: sn.n, up: sn.up, text: clean(q) };
+      }).filter(Boolean);
+      if (!alts.length) { if (/\byou control\b/i.test(g.src.obj)) return; alts = [{ ok: (function(pf) { return function(r) { return _simFetchOk(pf, r, src); }; })({ refs: p.refs, g: p.g, zone: 'hand', exc: p.exc, excSelf: p.excSelf }), zones: zones.slice(), dest: dest, n: _simSegN(g.src.obj).n, up: _simSegN(g.src.obj).up, text: clean(g.src.obj) }]; unread = []; sg2.conj = null; }
+      alts[alts.length - 1].more = unread.length ? unread.join(' / ') : null;
+      if (alts.length === 1 && /^\d*$/.test(alts[0].text) && g.src.zat != null) {   // "2 X (1 from your hand and 1 from your Deck)": the noun came earlier
+        var bt = text.slice(at, g.src.zat), nm = /(?:\d+|an?)\s+((?:"[^"]*"|[^"(,;.])*?)\s*(?:\(1 |, 1 )?from your hand and\b/i.exec(bt); alts[0].text = nm ? nm[1] : 'card'; alts[0].up = /\bup to\b/i.test(bt);
+        if (nm && zones.indexOf('hand') < 0) { var h = alts[0]; push(at, g.end, p.vb[1], [{ ok: h.ok, zones: ['hand'], dest: h.dest, n: 1, up: h.up, text: h.text }], {}); at += 0.01; }
+      }
+      if (/\beach\s*$/i.test(g.src.obj) && zones.length > 1) { var ea = alts[0]; zones.forEach(function(z, k) { prev = push(at + 0.01 * k, g.end, p.vb[1], [{ ok: ea.ok, zones: z === 'field' ? ['field', 'pz'] : [z], dest: dest, n: /,?\s*1 each\s*$/i.test(g.src.obj) ? 1 : ea.n, up: ea.up, text: ea.text.replace(/(?:,\s*1)?\s*each$/i, '') }], {}); }); return; }   // one from each zone
+      var gap = prev && at >= prev.end ? text.slice(prev.end, at) : '', cond = null, joined = false;
+      if (prev && prev.at0 === at && /^\s*,?\s*or\b/i.test(g.src.obj)) joined = true;   // "… from your hand or Deck, or 1 Fusion Monster from your Extra Deck"
+      else if (gap && gap.length < 170 && /(?:^|[\s,])or,?\s+(?:if ([^.;]*?),\s*)?(?:you can\s+)?$/i.test(gap)) { joined = true; var gm = /\bif you control (?:an?|1|another) ("[^"]+"[^,]*?|[^,"]*?(?:monster|card))(?:,| and)/i.exec(gap); if (gm) cond = _simRevCrit(gm[1]); }
+      if (joined) {
+        alts.forEach(function(a) { if (cond) { a.cond = function() { return _simFieldHas(cond); }; a.condT = gm[1].trim(); } a.why = p.vb[1]; prev.alts.push(a); });
+        prev.end = g.end; prev.at0 = at; _simFetchLabel(prev); return;
+      }
+      var addOr = vb === 'special summon' && /\badd to your hand,? or $/i.test(text.slice(0, at));   // "add to your hand, or Special Summon, 1 X"
+      var acts2 = addOr ? [{ dest: 'hand', label: '✋ Hand', why: 'add' }, { dest: 'field', label: '⤴ Special Summon', why: 'Special Summon' }] : /\beither $/i.test(text.slice(Math.max(0, at - 8), at)) ? _simActs(text.slice(at)) : [];
+      var o2 = { shuffle: /shuffle/i.test(one), dests: acts2.length > 1 ? acts2 : null };
+      var skipAll = sg2.conj === 'and/or' || (prev && prev.at0 === at && /^\s*,?\s*and\/or\b/i.test(g.src.obj));
+      if (sg2.conj === 'and' || sg2.conj === 'and/or') alts.forEach(function(a, k) { o2.skip = skipAll; prev = push(at + (k ? 0.01 * k : 0), g.end, p.vb[1], [a], o2); });
+      else prev = push(at, g.end, p.vb[1], alts, o2);
+      if (prev) prev.at0 = at;
+    });
+    /* the hand-only reader ("send 1 X from your hand …") and this one can read the same verb: keep the one that knows every zone */
+    var mine = steps.filter(function(x) { return x.fetch; });
+    for (var k = steps.length - 1; k >= 0; k--) if (!steps[k].fetch && steps[k].kind === 'pick' && steps[k].zones[0] === 'hand' && /^(?:Send|Banish)/.test(steps[k].label) && mine.some(function(x) { return Math.floor(x.pos) === steps[k].pos && x.zones.indexOf('hand') > -1; })) steps.splice(k, 1);
+  }
+  function _simFetchLabel(st) {
+    var zl = function(a) { return a.zones.filter(function(z, i) { return z !== 'pz' && a.zones.indexOf(z) === i; }).map(function(z) { return z === 'hand' ? 'your hand' : z === 'ban' ? 'banishment' : z === 'field' ? 'your field' : z === 'ogy' ? 'their GY' : 'the ' + _SIM_ZN[z]; }).join(' or '); };
+    var V = st.vb.charAt(0).toUpperCase() + st.vb.slice(1), same = st.alts.every(function(a) { return zl(a) === zl(st.alts[0]); });
+    var num = function(a) { return (a.up ? (a.n === 99 ? 'any number' : 'up to ' + a.n) : a.n); };
+    st.label = V + ' ' + st.alts.map(function(a, i) { return (i && a.why && a.why.toLowerCase() !== st.vb.toLowerCase() && !st.take ? a.why + ' ' : '') + num(a) + ' ' + (same ? '' : 'from ' + zl(a) + ': ') + a.text + (a.condT ? ' (only if you control a ' + a.condT + ')' : '') + (a.more ? ' (or ' + a.more + ': not read, move it by hand)' : ''); }).join(', or ') + (same ? ' from ' + zl(st.alts[0]) : '');
+  }
+
+  /* ── (v89) Reveal effects ───────────────────────────────────────────────────────────────────────────────────────────
+     `_simRevSteps(full, row)` reads "reveal …" into steps for v78's step runner:
+       • pick step `rev: []` (instances revealed so far): "reveal N <what> in your hand / Extra Deck / from your Deck", "by revealing …",
+         "with different names", "including this card", "1 face-down card you control and returning it…". The card is tapped and stays
+         where it is (badge 👁). Required ones have no Skip, only Cancel (= Undo), and the effect can't be started with nothing to reveal.
+       • auto steps: `revself` ("reveal this card"), `revmove` ("Special / Normal Summon / discard / shuffle / place … the revealed
+         monster", "Special Summon both"), `revrand` ("your opponent randomly picks 1…"), `drawrev` ("draw the same number of cards").
+         "you can" or "If …" in front of a revealed-card move makes it a pick step you can skip.
+       • `either`: "Special Summon 1 of the 2, and … the other".   • `perLv`: "for every 4 Levels it has … send / shuffle 1 …".
+       • `mats`: "1 of the Fusion Materials … mentioned on that monster".   • `rel`: "with the same / a different Type …" on later picks.
+     Not read: reveals by the opponent or both players, face-down cards being shown, declared names. An object the reader doesn't
+     understand accepts any card and says "(not checked)". Bulleted "based on its Attribute" parts are still done by hand. */
+  function _simRevCrit(obj) {
+    obj = String(obj || '').replace(/\bother\s+/gi, '').trim();
+    var am = /\bwith (\d+)( or (?:more|less))? ATK(?: (?:and|or) (?:\d+ )?DEF)?/i.exec(obj), atk = null;
+    if (/^cards?$/i.test(obj)) return function() { return true; };
+    if (am) atk = function(r) { var v = r.atk; return v != null && (!am[2] ? v === +am[1] : /more/i.test(am[2]) ? v >= +am[1] : v <= +am[1]); };
+    var refs = _fetchRefs(obj);
+    if (refs.length) {
+      var ix = _connIndexes();
+      if (!refs.some(function(q) { return q.mention || _resolveRef(ix, q); })) return null;
+      var pf = { refs: refs, zone: 'hand' };
+      return function(r) { return _simFetchOk(pf, r, null) && (!atk || /ATK or \d* ?DEF/i.test(am[0]) || atk(r)); };
+    }
+    var g = _genCrit(obj);
+    if (!g && /\bmonsters?\b/i.test(obj)) { var fp = null; try { fp = _simFusPart('1 ' + obj.replace(/^\d+\s+/, '')); } catch (e) {} if (fp && fp.test && !fp.name) return function(r) { return _simIsMon(r) && fp.test(r); }; }
+    if (!g) return null;
+    return function(r) { return _genOk(g, r); };
+  }
+  function _simRevSteps(full, row) {
+    var out = [], claim = [], m, re, last = null, selfRev = false;
+    var ctx = function(i, n) { return full.slice(Math.max(0, i - n), i); };
+    var clause = function(i) { return full.slice(0, i).split(/[.;●]/).pop(); };
+    var mine = function(i) { return !/(?:your opponent|opponent|each player|both players|they|the owner of this card)\s+(?:can |must |may |then )*$/i.test(ctx(i, 45)) && !/\bunless\b/i.test(clause(i)); };
+    var opt = function(i) { var c = clause(i).split(/:/).pop(); return /\byou can (?:also )?$/i.test(c) || /\bif\b(?! you do\b)[^,]*,\s*(?:you can )?$/i.test(c); };
+    var costAt = function(i, st) {   // "(from your hand) by revealing …" and Libromancer's "You can reveal 1 X in your hand: …"
+      if (/\bby\s+$/i.test(ctx(i, 6)) || (/\breveal/i.test(String(row.condition || '')) && full.indexOf(':', i) > -1 && !/[.;]/.test(full.slice(i, full.indexOf(':', i))))) st.cost = true;
+    };
+    var add = function(pos, st) { st.pos = pos; out.push(st); return st; };
+    re = /\breveal(?:ing)?\s+(\d+) face-down cards? you control and return(?:ing)? it to the hand or Extra Deck/gi;   // Ashtra
+    while ((m = re.exec(full))) { claim.push([m.index, m.index + m[0].length]); costAt(m.index, add(m.index, { kind: 'pick', label: 'Reveal ' + m[1] + ' face-down card you control and return it to the hand or Extra Deck', zones: ['field', 'pz'], dest: 'hand', req: true, min: +m[1], max: +m[1], ok: function() { return true; }, okc: function(c) { return !!c.fd && !c.fu; } })); }
+    re = /\breveal(?:ing)?\s+(this card and\s+)?(?:(up to\s+)?(\d+|another|an?|any number of)\s+)?((?:"[^"]*"|[^".;:])+?)\s+(?:in|from)\s+your\s+(hand and\/or Deck|hand or Extra Deck|hand|Extra Deck|Deck)\b((?:"[^"]*"|[^".;:])*)/gi;
+    while ((m = re.exec(full))) {
+      var back = m[6] || ''; re.lastIndex -= back.length;   // the words after the zone may hold the next reveal
+      if (!mine(m.index)) continue;
+      var obj = m[4].trim();
+      if (/^this card$/i.test(obj)) { add(m.index, { kind: 'auto', act: 'revself', label: 'Reveal this card' }); selfRev = true; continue; }
+      if (!m[3] && !/^"/.test(obj)) continue;
+      if (/\b(?:then|if you do|this card|them|their)\b/i.test(obj)) continue;
+      if (m[1]) { add(m.index, { kind: 'auto', act: 'revself', label: 'Reveal this card' }); selfRev = true; }
+      var zones = /and\/or Deck/i.test(m[5]) ? ['hand', 'deck'] : /or Extra/i.test(m[5]) ? ['hand', 'extra'] : [{ hand: 'hand', 'extra deck': 'extra', deck: 'deck' }[m[5].toLowerCase()]];
+      var tail = back.split(/,\s*(?:then|and if|also|your opponent|and your opponent|add|draw|shuffle)\b|\band (?:banish|send|discard|place|shuffle|add|Special|Tribute|your opponent)\b/i)[0];
+      var dm = /\bwith (?:[^,]*? and )?different (name|Level|Rank|Attribute|Type)s?\b/i.exec(obj + ' ' + tail), diff = dm ? dm[1].toLowerCase() : null;
+      var tatk = /\bwith (\d+(?: or (?:more|less))? ATK)/i.exec(tail);
+      var sub = obj.replace(/\s*with (?:a )?different (?:names?|Levels?|Ranks?|Attributes?|Types?)/ig, '').replace(/,?\s*except\s+"[^"]+"/ig, '').split(/\s+and\s+(?=\d+\s)/);
+      var exm = /except\s+"([^"]+)"/i.exec(obj + ' ' + tail);
+      var optional = opt(m.index) && out.some(function(q) { return q.pos < m.index; }) || /\byou can also $/i.test(ctx(m.index, 14)) || /\beither pay\b[^.;]*\bor $/i.test(ctx(m.index, 40)) || /\bthen,? you can $/i.test(ctx(m.index, 16));
+      sub.forEach(function(ob, k) {
+        var nm = k ? /^(\d+)\s+/.exec(ob) : null, w = k ? nm[1] : (m[3] || '1'), n = /any/i.test(w) ? 99 : _simN(w), o2 = nm ? ob.slice(nm[0].length) : ob;
+        if (!k && /\bincluding this card\b/i.test(tail) && n > 1) { n--; if (!selfRev) { costAt(m.index, add(m.index, { kind: 'auto', act: 'revself', label: 'Reveal this card' })); selfRev = true; } }
+        var ok = _simRevCrit(o2 + (tatk ? ' with ' + tatk[1] : ''));
+        var where = zones.map(function(z) { return z === 'hand' ? 'your hand' : 'your ' + _SIM_ZN[z]; }).join(' or ');
+        last = add(m.index + k, { kind: 'pick', rev: [], req: !optional && !m[2] && n !== 99, label: 'Reveal ' + (m[2] ? 'up to ' : '') + (n === 99 ? 'any number of' : n) + ' ' + o2 + (diff ? ' with different ' + diff + 's' : '') + ' in ' + where + (ok ? '' : ' (not checked)'),
+          zones: zones, dest: null, diff: diff, max: n, min: (optional || m[2] || n === 99) ? 0 : n, ok: ok || function() { return true; } });
+        if (exm) { var ex = _normName(exm[1]), ok0 = last.ok; last.ok = function(r) { return _normName(r.name) !== ex && ok0(r); }; }
+        costAt(m.index, last);
+      });
+    }
+    if (!selfRev && (m = /\breveal (this card|it)(?=;|,| and )/i.exec(full)) && mine(m.index) && (/this/i.test(m[1]) || /\bwhen you draw this card\b/i.test(full))) add(m.index, { kind: 'auto', act: 'revself', label: 'Reveal this card' });
+    var revs = out.filter(function(q) { return q.rev; });
+    if (!revs.length) return { steps: out, claim: claim };
+    var froms = function(i) { return revs.filter(function(q) { return q.pos < i; }); };
+    var move = function(i, verb, after) {
+      var f = froms(i); if (!f.length) return;
+      var v = verb.toLowerCase(), ns = /^normal/.test(v), a = after.slice(0, 70);
+      var dest = ns || v === 'special summon' ? 'field' : v === 'discard' || (v === 'send' && /to the G/i.test(a)) || v === 'destroy' ? 'gy' : v === 'banish' ? 'ban' : v === 'shuffle' ? 'deck' : v === 'add' ? 'hand'
+        : /bottom of/i.test(a) ? 'deck-bot' : /top of/i.test(a) ? 'top' : /to the (?:hand|Deck)/i.test(a) ? (/hand/i.test(a) ? 'hand' : 'deck-bot') : null;
+      if (!dest) return;
+      var lb = verb.charAt(0).toUpperCase() + verb.slice(1) + ' the revealed card' + (f.length > 1 || f[0].max > 1 ? 's' : ''), why = ns ? 'Normal Summon (by the effect)' : v === 'special summon' ? 'Special Summon' : verb;
+      if (opt(i)) add(i, { kind: 'pick', from: f, zones: [], dest: dest, why: why, min: 0, max: 1, label: lb + ' (optional)', ok: function() { return true; } });
+      else add(i, { kind: 'auto', act: 'revmove', from: f, dest: dest, why: why, ns: ns, label: lb });
+    };
+    re = /\b(Special Summon|Normal Summon|discard|shuffle|send|place|return|banish|destroy)(?:\/Set)?\s+(?:that|the|those|all)(?: other)? revealed (?:(?!')[\w "])*?\b(?:monster|card|Spell|Trap)s?\b(?!')/gi;
+    while ((m = re.exec(full))) move(m.index, m[1], full.slice(re.lastIndex));
+    re = /\b(place|shuffle|Normal Summon)(?:\/Set)?\s+(?:it|them)\b/gi;
+    while ((m = re.exec(full))) { var fr = froms(m.index).pop(); if (fr && !/\b(?:add|target|banish|draw|excavate|send|discard|Tribute|Set) (?:\d|an?\b|up to)/i.test(full.slice(fr.pos, m.index))) move(m.index, m[1], full.slice(re.lastIndex)); }
+    if ((m = /\bSpecial Summon both(?! this card)/i.exec(full))) move(m.index, 'Special Summon', '');
+    if ((m = /\bSpecial Summon (?:1 of (?:the 2|them)|either the revealed monster or this card),?\s*(?:and\s*)?(?:if you do,\s*)?(banish|discard|send) the other/i.exec(full)))
+      add(m.index, { kind: 'pick', either: true, from: froms(m.index), zones: [], dest: 'field', why: 'Special Summon', other: /banish/i.test(m[1]) ? 'ban' : 'gy', min: 1, max: 1, label: 'Special Summon 1 of the 2 (the other is ' + (/banish/i.test(m[1]) ? 'banished' : /discard/i.test(m[1]) ? 'discarded' : 'sent to the GY') + ')', ok: function() { return true; } });
+    if ((m = /\bfor every (\d+) Levels? it has \(round down\),\s*(send|shuffle) 1 ([^.;]*?) from your (hand and\/or field|GY and\/or banishment)[^.;,(]*(?:\([^)]*\))?/i.exec(full))) {
+      claim.push([m.index, m.index + m[0].length]);
+      add(m.index, { kind: 'pick', perLv: +m[1], from2: froms(m.index), zones: /hand/i.test(m[4]) ? ['hand', 'field', 'pz'] : ['gy', 'ban'], dest: /send/i.test(m[2]) ? 'gy' : 'deck', min: 1, max: 1, label: m[2].charAt(0).toUpperCase() + m[2].slice(1).toLowerCase() + ' 1 ' + m[3] + ' for every ' + m[1] + ' Levels', ok: _simRevCrit(m[3]) || function() { return true; } });
+    }
+    re = /\b(add|send|Special Summon)(?:, from your ([^,]+),)? 1 of the Fusion Materials whose names? (?:is|are) [^.;,]*?(?:(?:listed|mentioned) on )?(?:that|the)(?: revealed)? (?:Fusion )?(?:monster|card)(?: from your ((?:hand|Extra Deck|Deck|GY|Graveyard)(?: (?:or|and\/or) (?:hand|Extra Deck|Deck|GY|Graveyard))*))?/gi;
+    while ((m = re.exec(full))) {
+      var zt = (m[2] || m[3] || '').toLowerCase(); if (!zt) continue;
+      claim.push([m.index, m.index + m[0].length]);
+      add(m.index, { kind: 'pick', mats: froms(m.index), zones: zt.split(/ (?:or|and\/or) /).map(function(z) { return { hand: 'hand', 'extra deck': 'extra', deck: 'deck', gy: 'gy', graveyard: 'gy' }[z]; }).filter(Boolean), dest: /add/i.test(m[1]) ? 'hand' : /send/i.test(m[1]) ? 'gy' : 'field', why: /Special/i.test(m[1]) ? 'Special Summon' : null, min: 1, max: 1, shuffle: /\bdeck/.test(zt), label: m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' 1 Fusion Material named on the revealed monster', ok: function() { return true; } });
+    }
+    if ((m = /\b(?:your )?opponent (?:(randomly) )?(?:picks?|chooses?|adds?|selects?) 1\b([^.;]*)/i.exec(full)) && froms(m.index).some(function(q) { return q.zones.indexOf('deck') > -1; })) {
+      var act = /to their (?:field|hand)/i.test(m[2]) ? null : /for you to (add|Special Summon|Set)/i.exec(m[2]) || (/of them to your hand/i.test(m[2]) ? [0, 'add'] : null);
+      if (act) {
+        claim.push([m.index, m.index + m[0].length]);
+        var rest = /send the rest to the G/i.test(full) ? 'gy' : null, dst = /add/i.test(act[1]) ? 'hand' : 'field', y = /Set/i.test(act[1]) ? 'Set' : /Special/i.test(act[1]) ? 'Special Summon' : 'add';
+        if (m[1]) add(m.index, { kind: 'auto', act: 'revrand', from: froms(m.index), dest: dst, why: y, rest: rest, label: 'Your opponent randomly picks 1 to ' + (y === 'add' ? 'add to your hand' : y) });
+        else add(m.index, { kind: 'pick', from: froms(m.index), zones: [], dest: dst, why: y, min: 1, max: 1, shuffle: true, label: 'Your opponent chooses 1 to ' + (y === 'add' ? 'add to your hand' : y) + ' (pick for them)', ok: function() { return true; } });
+      }
+    }
+    if ((m = /\bdraw (?:the same number of cards|cards equal to the number of cards you shuffled into (?:the|your) Deck(\s*\+\s*1)?)/i.exec(full))) add(m.index, { kind: 'auto', act: 'drawrev', from: froms(m.index), plus: m[1] ? 1 : 0, label: 'Draw the same number' });
+    return { steps: out, claim: claim };
+  }
+  /* later picks compared with the revealed card: "1 … with the same Attribute", "with a different name" */
+  function _simRevRel(full, steps) {
+    var revs = steps.filter(function(q) { return q.rev; }); if (!revs.length) return;
+    steps.forEach(function(st) {
+      if (st.kind !== 'pick' || st.rev || st.from || st.mats || st.perLv) return;
+      var f = revs.filter(function(q) { return q.pos < st.pos; }).pop(); if (!f || f.max !== 1) return;
+      var seg = full.slice(st.pos, st.pos + 240).split(/[.;]|, (?:then|and if)/)[0], m = /\bwith (the same|a different) ((?:(?:name|Type|Attribute|Level)(?:,? (?:and|or) |, )?)+)/i.exec(seg);
+      if (!m || /than the (?:monsters|cards) you control|each other/i.test(seg)) return;
+      st.rel = { from: f, same: /same/i.test(m[1]), keys: m[2].toLowerCase().match(/name|type|attribute|level/g) };
+      st.label += ' with ' + m[1].toLowerCase() + ' ' + m[2].trim() + (/different/i.test(m[1]) ? ' from' : ' as') + ' the revealed card';
+    });
+  }
+  var _SIM_RELK = { name: function(r) { return _normName(r.name); }, type: function(r) { return r.race; }, attribute: function(r) { return r.attribute; }, level: function(r) { return r.level; }, rank: function(r) { return r.level; } };
+  function _simRevList(from) { var a = []; (from || []).forEach(function(q) { a = a.concat(q.rev || []); }); return a; }
+  /* does this instance fit a reveal-related step? (on top of st.ok) */
+  function _simRevFit(st, c, r) {
+    if (st.okc && !st.okc(c)) return false;
+    if (st.rev) {
+      if (st.rev.indexOf(c.u) > -1) return false;
+      if (st.diff && st.rev.some(function(u) { var f = _simFind(u), q = f && _simRecord(f.c.id); return q && _SIM_RELK[st.diff](q) === _SIM_RELK[st.diff](r); })) return false;
+    }
+    if (st.rel && st.rel.from.rev.length) {
+      var f2 = _simFind(st.rel.from.rev[0]), q2 = f2 && _simRecord(f2.c.id);
+      if (q2 && !st.rel.keys.every(function(k) { return (_SIM_RELK[k](q2) === _SIM_RELK[k](r)) === st.rel.same; })) return false;
+    }
+    if (st.mats) {
+      var names = {}; _simRevList(st.mats).forEach(function(u) { var f3 = _simFind(u), q3 = f3 && _simRecord(f3.c.id); if (q3) _matLine(q3).replace(/"([^"]+)"/g, function(_, n) { names[_normName(n)] = 1; }); });
+      if (!names[_normName(r.name)]) return false;
+    }
+    return true;
+  }
+  /* the reveals an effect can't start without; null = fine, otherwise the text of what is missing */
+  function _simRevMissing(x, u, src) {
+    if (x.rvq === undefined) x.rvq = /\breveal/i.test(x.row.text || '') ? _simResSteps(x.row, src).filter(function(st) { return st.req; }) : [];
+    for (var i = 0; i < x.rvq.length; i++) {
+      var st = x.rvq[i], seen = {}, n = 0;
+      st.zones.forEach(function(z) { (_sim[z] || []).forEach(function(c) {
+        var r = _simRecord(c.id); if (c.u === u || c.tok || !r || !st.ok(r) || !_simRevFit(st, c, r)) return;
+        if (st.diff) { var k = _SIM_RELK[st.diff](r); if (seen[k]) return; seen[k] = 1; }
+        n++;
+      }); });
+      if (n < st.min) return st.label.replace(/^Reveal /, '');
+    }
+    return null;
+  }
+  /* a hand monster whose own effect Summons it after a reveal → the Use index (so dragging / tapping a zone asks for the reveal too) */
+  function _simRevSummon(c) {
+    var r = _simRecord(c.id), hit = null;
+    _simPlays(c, 'hand').forEach(function(p) {
+      if (hit !== null || p.trig || p.used || !/^\d+$/.test(p.use)) return;
+      var x = _simRows(c.id).filter(function(y) { return y.i === +p.use; })[0];
+      if (x && x.rvq && x.rvq.length && _simUseDest({ z: 'hand', c: c }, r, x.row) === 'field') hit = p.use;
+    });
+    return hit;
+  }
+  function _simRevNs(x, r, gq) { return /^(?:the revealed monster|it|that monster)$/i.test(gq.ph) && /\breveal/i.test(x.row.text || '') && _simResSteps(x.row, r).some(function(st) { return st.act === 'revmove' && st.ns; }); }
+  function _simRevAuto(st, R) {
+    var me = _simFind(R.u), show = function(u) { (_sim.rvl = _sim.rvl || {})[u] = 1; };
+    if (st.act === 'revself') { if (me) { show(R.u); _sim.log.push('  ' + _simName(me.c) + ': revealed'); } return; }
+    var list = _simRevList(st.from);
+    if (st.act === 'drawrev') { for (var k = 0; k < list.length + st.plus && list.length && _sim.deck.length; k++) { var t = _sim.deck[0]; simMove(t.u, 'hand', 'Draw', true, true, true); _sim.fx[t.u] = { to: 'hand', flip: true, delay: k * 110 }; } return; }
+    if (st.act === 'revrand') {
+      if (!list.length) return;
+      var pick = list[Math.floor(Math.random() * list.length)], pf = _simFind(pick);
+      _sim.log.push('  Your opponent randomly picked ' + (pf ? _simName(pf.c) : '?'));
+      _simRevTo(pick, st.dest, st.why);
+      if (st.rest) list.forEach(function(u) { if (u !== pick) simMove(u, st.rest, 'send', true, true, true); }); else _sim.deck = _dsimShuffle(_sim.deck);
+      return;
+    }
+    if (st.act === 'revmove') list.forEach(function(u) { var f = _simFind(u); if (f && !(f.z === 'field' || f.z === 'gy' || f.z === 'ban')) _simRevTo(u, st.dest, st.why); });
+  }
+  function _simRevTo(u, dest, why) {
+    var f = _simFind(u); if (!f) return;
+    if (f.c.x && /^(?:deck|deck-bot|top|hand)$/.test(dest)) return;   // an Extra Deck card that was only shown stays there
+    simMove(u, dest === 'deck' ? 'deck-bot' : dest === 'top' ? 'deck' : dest, why || 'moved', true, true, true);
+    if (dest === 'deck') _sim.deck = _dsimShuffle(_sim.deck);
+    if (dest === 'field') { var g = _simFind(u); if (g) g.c.setT = _sim.turn; }
+  }
+
   /* ── (v78) Use resolves the effect ────────────────────────────────────────────────────────────────────────────────
      After Use, the effect's own text is turned into steps, in the order they appear: costs first (row.cost), then the
      resolution (row.res).
@@ -16000,12 +16343,14 @@
       re = /\b(send|banish) (\d+|an?|one|two|three) ((?!cards? from the top)[^,;.]*?) from your hand(?: to the (?:GY|Graveyard))?/gi;   // _fetchParse skips hand sources
       while ((m = re.exec(text))) {
         if (/this card/i.test(m[3])) continue;
+        if (/\byou control\b/i.test(m[3])) { var uc = m[3].split(/\byou control and (?=\d|an?\b)/i); if (uc.length < 2) continue; var um = /^(\d+|an?)\s+(.*)$/.exec(uc.pop()); if (!um) continue; m[2] = um[1]; m[3] = um[2]; }
+        var hf = /^\s*(?:,| or| and\/or) (?:your )?(?:face-up )?field\b/i.test(text.slice(m.index).slice(m[0].replace(/ to the (?:GY|Graveyard)$/i, '').length)), rc3 = /"/.test(m[3]) ? _simRevCrit(m[3]) : null;   // (v89) names count, and "hand or field"
         var g3 = /^(?:cards?|other cards?)$/i.test(m[3].trim()) ? null : _genCrit(m[3]);
-        add(base + m.index, { kind: 'pick', label: (/send/i.test(m[1]) ? 'Send ' : 'Banish ') + m[2] + ' ' + m[3].trim() + ' from your hand', zones: ['hand'], dest: /send/i.test(m[1]) ? 'gy' : 'ban', max: _simN(m[2]), min: _simN(m[2]), cost: isCost, ok: g3 ? function(r) { return _genOk(g3, r); } : function() { return true; } });
+        add(base + m.index, { kind: 'pick', label: (/send/i.test(m[1]) ? 'Send ' : 'Banish ') + m[2] + ' ' + m[3].trim() + ' from your hand' + (hf ? ' or field' : ''), zones: hf ? ['hand', 'field', 'pz'] : ['hand'], dest: /send/i.test(m[1]) ? 'gy' : 'ban', max: _simN(m[2]), min: _simN(m[2]), cost: isCost, ok: rc3 ? rc3 : g3 ? function(r) { return _genOk(g3, r); } : function() { return true; } });
       }
       re = /\b(send|return|banish) (\d+|an?|one|two|three) (other )?((?:(?!\byou control\b)[^,;.])*?) you control(?: to (?:the |your )?(GY|Graveyard|hand|Deck))?/gi;   // (v82) "send 1 other card you control to the GY"
       while ((m = re.exec(text))) {
-        if (/this card|your opponent/i.test(m[4])) continue;
+        if (/this card|your opponent|\bfrom your\b/i.test(m[4])) continue;
         var tz5 = (m[5] || '').toLowerCase(), d5 = /send/i.test(m[1]) ? 'gy' : /banish/i.test(m[1]) ? 'ban' : (tz5 === 'hand' ? 'hand' : 'deck-bot');
         var g5 = /^(?:cards?)$/i.test(m[4].trim()) ? null : _genCrit(m[4]);
         add(base + m.index, { kind: 'pick', label: m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2] + ' ' + (m[3] || '') + m[4].trim() + ' you control' + (d5 === 'gy' ? ' to the GY' : ''), zones: ['field', 'pz'], dest: d5, max: _simN(m[2]), min: _simN(m[2]), cost: isCost, ok: g5 ? function(r) { return _genOk(g5, r); } : function() { return true; } });
@@ -16035,24 +16380,7 @@
         var vb2 = m[5].toLowerCase(), d2 = vb2 === 'special summon' ? 'field' : vb2 === 'add' ? 'hand' : vb2 === 'banish' ? 'ban' : 'deck-bot';
         add(base + m.index, { kind: 'pick', label: m[5] + ' ' + m[1] + ' ' + m[2] + ' from ' + (m[3].toLowerCase() === 'either' ? 'either GY' : 'their ' + m[4]), zones: zs2, dest: d2, max: _simN(m[1]), min: _simN(m[1]), ok: g4 ? function(r) { return _genOk(g4, r); } : _simIsMon });
       }
-      var low = text.toLowerCase();
-      _fetchParse(text).forEach(function(p) {
-        if (p.vb[0] === 'banish' && p.zone === 'Extra Deck' && steps.some(function(x) { return x.extraBan; })) return;   // already its own step
-        if (/^\s*excavate/i.test(text.slice(Math.max(0, low.indexOf(p.vb[0]) - 120), low.indexOf(p.vb[0])).split(/[.;]/).pop() || '') && p.vb[0] === 'add') return;   // "excavate…add 1" is its own step
-        if (p.top) return;
-        var vb = p.vb[0], z = _SIM_ZMAP[p.zone]; if (!z) return;
-        if (/^(?:fusion|synchro|xyz|link|ritual) summon$/.test(vb)) return;   // these go through their own summon flows
-        var at = low.search(new RegExp('\\b' + vb.replace(' ', '\\s+') + '\\b')); if (at < 0) at = 0;
-        var seg = text.slice(at, at + 160), nm = /^\w+(?:\s+summon)?\s+(up to\s+)?(\d+|an?|one|two|three|four|five|any number of)\b/i.exec(seg);
-        var n = nm ? (/any number/i.test(nm[2]) ? 99 : _simN(nm[2])) : 1;
-        var dest = vb === 'add' ? 'hand' : vb === 'send' ? 'gy' : vb === 'banish' ? 'ban' : (vb === 'special summon' || vb === 'set') ? 'field'
-          : vb === 'return' ? (/to (?:your|the|its owner's) hand/i.test(seg) ? 'hand' : (/shuffle/i.test(seg) ? 'deck' : 'deck-bot')) : null;
-        if (!dest || (dest === 'gy' && z === 'gy') || (dest === 'ban' && z === 'ban') || (dest === 'hand' && z === 'hand')) return;
-        var zones = [z]; if (z === 'gy' && /either GY|either player's GY/i.test(seg)) zones.push('ogy');
-        if (z !== 'hand' && /from your hand(?:,|\s+or\b|\s+and\/or\b)/i.test(seg) && zones.indexOf('hand') < 0 && dest !== 'hand') zones.unshift('hand');   // "from your hand or Deck"
-        add(base + at, { kind: 'pick', label: p.vb[1].charAt(0).toUpperCase() + p.vb[1].slice(1) + ' ' + (nm && nm[1] ? 'up to ' : '') + (n === 99 ? 'any number' : n) + ' from ' + (p.zone === 'Banishment' ? 'banishment' : p.zone === 'hand' ? 'your hand' : 'the ' + p.zone) + (p.g ? ': ' + p.g.label : ''),
-          zones: zones, dest: dest, max: n, min: nm && nm[1] || n === 99 ? 0 : n, cost: isCost, ok: function(r) { return _simFetchOk(p, r, src); }, shuffle: /shuffle/i.test(seg) });
-      });
+      _simFetchSteps(text, src, steps, function(pos, st) { st.cost = isCost; add(base + pos, st); }, base);
     };
     var full = String(row.text || ((row.cost ? row.cost + '; ' : '') + (row.res || '')));
     /* (v83) "Special Summon this card (from your hand) by discarding 1 card": "by …ing" costs read like the plain verb, padded to the same
@@ -16060,9 +16388,11 @@
     var GER = { discarding: 'discard', tributing: 'Tribute', banishing: 'banish', sending: 'send', returning: 'return', shuffling: 'shuffle' };
     var byCost = /\bby (?:discarding|Tributing|banishing|sending|returning|shuffling)\b/i.test(full);
     full = full.replace(/\bby (discarding|Tributing|banishing|sending|returning|shuffling)\b/gi, function(all, g) { var b = GER[g.toLowerCase()]; return 'by ' + new Array(g.length - b.length + 1).join(' ') + b; });
-    var cut = (row.cost || row.hasSemi) ? full.indexOf(';') : -1;   // everything before the first ; is the cost
+    var cut0 = (row.cost || row.hasSemi) ? full.indexOf(';') : -1, cutTxt = full.slice(0, Math.max(0, cut0)).replace(/"[^"]*"/g, function(q) { return q.replace(/\./g, '_'); });
+    var cut = cut0;   // (v89) a cost sits in the same sentence as its ;
+    var isCut = function(pos) { return cut0 > -1 && pos < cut0 && !/\.\)?\s+[A-Z(]/.test(cutTxt.slice(Math.floor(pos))); };   // everything before the first ; is the cost
     part(full, 0, false);
-    steps.forEach(function(st) { if (cut > -1 && st.pos < cut) st.cost = true; });
+    steps.forEach(function(st) { if (isCut(st.pos)) st.cost = true; });
     if (byCost) { var bre = /\bby\s+(?:discard|Tribute|banish|send|return|shuffle)\b/gi, bm; while ((bm = bre.exec(full))) { var b0 = bm.index, b1 = bm.index + bm[0].length; steps.forEach(function(st) { if (st.pos >= b0 && st.pos <= b1) st.cost = true; }); } }
     /* (v82) "When you activate this card, you can also <do X>;" = optional at activation; a later "if you <did X> at activation" step
        only happens when it was done (The Hidden Hecahands) */
@@ -16077,6 +16407,12 @@
         if (/if you (?:sent|discarded|banished|Tributed|returned|revealed|paid|did)[^.;]*?(?:at activation|to activate this card|when you activated this card)[^.;]*$/i.test(back)) { st.cond = optS; st.label += ' (because you did the optional part)'; if (st.min) st.min = 0; }
       });
     }
+    if (/\breveal/i.test(full)) {   // (v89)
+      var RV = _simRevSteps(full, row);
+      steps = steps.filter(function(st) { return !RV.claim.some(function(q) { return st.pos >= q[0] && st.pos < q[1]; }); });
+      RV.steps.forEach(function(st) { if (isCut(st.pos)) st.cost = true; steps.push(st); });
+      _simRevRel(full, steps);
+    }
     steps.sort(function(a, b) { return a.pos - b.pos; });
     steps.forEach(function(st, i) { if (st.top === 'banished') { for (var j = i - 1; j >= 0; j--) if (steps[j].extraBan) { st.topFrom = steps[j]; break; } if (!st.topFrom) st.top = 3; } });
     return steps;
@@ -16088,7 +16424,19 @@
       _sim.deck.forEach(function(c) { if (st.exc.indexOf(c.u) > -1) out.push({ c: c, z: 'deck' }); });
       return out;
     }
-    st.zones.forEach(function(z) { (_sim[z] || []).forEach(function(c) { if (c.u !== R.u && !c.tok && st.ok(_simRecord(c.id))) out.push({ c: c, z: z }); }); });
+    if (st.from) {   // (v89) only what was revealed (and this card, for "1 of the 2")
+      _simRevList(st.from).concat(st.either ? [R.u] : []).forEach(function(u) { var f = _simFind(u); if (f && f.z !== 'gy' && f.z !== 'ban') out.push({ c: f.c, z: f.z }); });
+      return out;
+    }
+    if (st.alts) {   // (v89) one pick, several options
+      var got = {};
+      st.alts.forEach(function(a) {
+        if (a.cond && !a.cond()) return;
+        a.zones.forEach(function(z) { (_sim[z] || []).forEach(function(c) { var r = _simRecord(c.id); if (!got[c.u] && r && c.u !== R.u && !c.tok && a.ok(r) && _simRevFit(st, c, r)) { got[c.u] = 1; out.push({ c: c, z: z, a: a }); } }); });
+      });
+      return out;
+    }
+    st.zones.forEach(function(z) { (_sim[z] || []).forEach(function(c) { var r = _simRecord(c.id); if (c.u !== R.u && !c.tok && st.ok(r) && _simRevFit(st, c, r)) out.push({ c: c, z: z }); }); });
     return out;
   }
   function _simResEnd(st) {   // leaving a step: excavated cards that weren't picked go to the bottom of the Deck (or are shuffled in)
@@ -16102,7 +16450,9 @@
   function _simResAfter(R) {   // (v83) the activating card moves once its cost is paid
     if (!R || !R.after) return;
     var a = R.after; R.after = null;
-    simMove(R.u, a.dest, 'activated', true, true, true);
+    if (a.slot) _sim._wantSlot = a.slot;
+    simMove(R.u, a.dest, a.dest === 'field' && !a.st ? 'Special Summon (its effect)' : 'activated', true, true, true);
+    _sim._wantSlot = null;
     var g = _simFind(R.u); if (g && a.dest === 'field' && a.st) { g.c.fu = true; delete g.c.fd; }
   }
   function _simResAdvance() {   // run automatic steps, skip empty ones, stop at the first pick step that has something to pick
@@ -16111,7 +16461,9 @@
       var st = R.steps[R.i];
       if (R.after && !st.cost) _simResAfter(R);
       if (st.top && st.exc && ((st.done || 0) >= st.max)) { _simResEnd(st); R.i++; continue; }
+      if (st.perLv && !st.lvSet) { var lvf = _simFind(_simRevList(st.from2)[0]), lvr = lvf && _simRecord(lvf.c.id); st.lvSet = true; st.max = st.min = lvr ? Math.floor((lvr.level || 0) / st.perLv) : 0; }
       if (st.kind === 'auto') {
+        if (/^(?:rev|drawrev)/.test(st.act)) { _simRevAuto(st, R); R.i++; continue; }   // (v89)
         if (st.act === 'detach') { var xs = _simFind(R.u); for (var dk2 = 0; dk2 < st.n && xs && xs.c.mats && xs.c.mats.length; dk2++) { var mm2 = xs.c.mats.pop(); _sim[mm2.o ? 'ogy' : 'gy'].push(mm2); _sim.log.push('  ' + _simName(mm2) + ': detached → GY'); } R.i++; continue; }
         if (st.per) { var bn = 0; R.steps.forEach(function(x) { if (x.extraBan) bn += x.done || 0; }); st.n = Math.floor(bn / st.per); }
         for (var k = 0; k < st.n && _sim.deck.length; k++) {
@@ -16136,9 +16488,27 @@
     var R = _sim.rs; if (!R) return;
     var st = R.steps[R.i], cand = _simResCands(st).filter(function(x) { return x.c.u === u; })[0];
     if (!cand) { showToast('That card doesn’t fit this step', 'info', 1600); return; }
-    var to = st.dest; if ((to === 'deck' || to === 'deck-bot') && cand.c.x) to = 'extra';
-    simMove(u, to === 'deck' ? 'deck-bot' : to, st.label.replace(/^Optional at activation: /, '').replace(/ (?:up to )?\d+.*$/, ''), true, true, true);
-    if (st.shuffle || to === 'deck') _sim.deck = _dsimShuffle(_sim.deck);
+    if (st.rev) {   // (v89) revealed: it stays where it is
+      st.rev.push(u); (_sim.rvl = _sim.rvl || {})[u] = 1; _sim.log.push('  ' + _simName(cand.c) + ': revealed (' + _SIM_ZN[cand.z] + ')');
+      st.done = (st.done || 0) + 1;
+      if (st.done >= st.max) { R.i++; _simResAdvance(); }
+      _simRender(); return;
+    }
+    if (st.from) {   // (v89) moving a revealed card
+      _simRevTo(u, st.dest, st.why);
+      if (st.either) _simRevList(st.from).concat([R.u]).forEach(function(o) { if (o !== u) simMove(o, st.other, st.other === 'ban' ? 'banished' : 'sent', true, true, true); });
+      if (st.shuffle) _sim.deck = _dsimShuffle(_sim.deck);
+      st.done = (st.done || 0) + 1;
+      if (st.done >= st.max) { R.i++; _simResAdvance(); }
+      _simRender(); return;
+    }
+    var to = st.dest, dc = null;
+    if (cand.a) { to = cand.a.dest; if (st.dests && cand.a === st.alts[0] || st.dests && !cand.a.why) { dc = st.dests[st.di] || st.dests[0]; to = dc.dest; } }
+    if (st.okc && cand.c.x) to = 'extra'; if ((to === 'deck' || to === 'deck-bot') && cand.c.x) to = 'extra';
+    simMove(u, to === 'deck' ? 'deck-bot' : to, (dc && dc.why) || st.why || st.label.replace(/^Optional at activation: /, '').replace(/ (?:up to )?\d+.*$/, ''), true, true, true);
+    if (dc && dc.why === 'activated') { var gf = _simFind(u); if (gf) { gf.c.fu = true; delete gf.c.fd; } }
+    if (dc && to === 'deck' && !dc.shuf) { var tp = _simFind(u); if (st.shuffle) _sim.deck = _dsimShuffle(_sim.deck.filter(function(c) { return c.u !== u; })); else _sim.deck = _sim.deck.filter(function(c) { return c.u !== u; }); if (tp) _sim.deck.unshift(tp.c); }
+    else if (st.shuffle || to === 'deck') _sim.deck = _dsimShuffle(_sim.deck);
     if (to === 'field') { var g = _simFind(u); if (g) g.c.setT = _sim.turn; }
     st.done = (st.done || 0) + 1;
     if (st.done >= st.max) { _simResEnd(st); R.i++; _simResAdvance(); }
@@ -16149,8 +16519,9 @@
     var x = _simResCands(R.steps[R.i]).filter(function(q) { return q.c.id === id && (q.z === 'deck' || q.z === 'extra'); })[0];
     if (x) simResPick(x.c.u);
   }
-  function simResNext() { var R = _sim.rs; if (!R) return; _simResEnd(R.steps[R.i]); R.i++; _simResAdvance(); _simRender(); }
-  function simResStop() { var cb = null; if (_sim.rs) { _simResEnd(_sim.rs.steps[_sim.rs.i]); _simResAfter(_sim.rs); cb = _sim.rs.chainDone; } _sim.rs = null; if (cb) { cb(); return; } _simRender(); }
+  function _simRevNeeded() { var R = _sim.rs, st = R && R.steps[R.i]; return !!(st && st.req && (st.done || 0) < st.min); }
+  function simResNext() { var R = _sim.rs; if (!R) return; if (_simRevNeeded()) { showToast('Tap the card you reveal first, or Cancel', 'info', 2000); return; } _simResEnd(R.steps[R.i]); R.i++; _simResAdvance(); _simRender(); }
+  function simResStop() { if (_simRevNeeded()) { simUndo(); return; } var cb = null; if (_sim.rs) { _simResEnd(_sim.rs.steps[_sim.rs.i]); _simResAfter(_sim.rs); cb = _sim.rs.chainDone; } _sim.rs = null; if (cb) { cb(); return; } _simRender(); }
   function _simResHTML() {
     var R = _sim.rs, st = R.steps[R.i], sf = _simFind(R.u), cands = _simResCands(st), done = st.done || 0;
     var off = {}, chips = '';
@@ -16158,11 +16529,13 @@
     cands.forEach(function(x) { if (x.z !== 'deck' && x.z !== 'extra') return; var k = x.c.id; off[k] = off[k] || { n: 0, name: _simName(x.c), z: x.z }; off[k].n++; });
     Object.keys(off).forEach(function(id) { chips += '<button class="sim-fchip" data-rsid="' + id + '">+ ' + _escHtml(off[id].name) + (off[id].n > 1 ? ' ×' + off[id].n : '') + ' <small>' + _SIM_ZN[off[id].z] + '</small></button>'; });
     var onTable = cands.length - Object.keys(off).reduce(function(s, k) { return s + off[k].n; }, 0);
-    return '<div class="sim-zone sel sim-rsz"><div class="sim-zone-t"><span>&#x25B6; ' + _escHtml(sf ? _simName(sf.c) : '') + ' · STEP ' + (R.i + 1) + ' OF ' + R.steps.length + '</span><button class="sim-x" data-act="rsstop" title="Stop resolving and carry on by hand">&#x25A0; Stop</button></div>'
+    return '<div class="sim-zone sel sim-rsz"><div class="sim-zone-t"><span>&#x25B6; ' + _escHtml(sf ? _simName(sf.c) : '') + ' · STEP ' + (R.i + 1) + ' OF ' + R.steps.length + '</span><button class="sim-x" data-act="rsstop" title="' + (_simRevNeeded() ? 'Take back the activation' : 'Stop resolving and carry on by hand') + '">' + (_simRevNeeded() ? '&#x2715; Cancel' : '&#x25A0; Stop') + '</button></div>'
       + '<div class="sim-rs-l">' + (st.cost ? '<span class="sim-rs-cost">COST</span> ' : '') + _escHtml(st.label) + (st.max > 1 && st.max < 99 ? ' <small>(' + done + ' of ' + st.max + ')</small>' : '') + '</div>'
+      + (st.dests && st.dests.length > 1 ? '<div class="sim-rs-d"><span>Where it goes:</span>' + st.dests.map(function(d, i) { return '<button class="sim-mv' + (i === (st.di || 0) ? '' : ' alt') + '" data-rsd="' + i + '" aria-pressed="' + (i === (st.di || 0)) + '">' + d.label + '</button>'; }).join('') + '</div>' : '')
       + (onTable ? '<div class="sim-note">Tap a glowing card on the table.</div>' : '')
       + (chips ? '<div class="sim-fus-chips">' + chips + '</div>' : '')
-      + '<div class="sim-mvrow"><button class="sim-mv alt" data-act="rsnext">' + (done >= st.min ? (done ? '&#x2713; Done' : 'Skip') : 'Skip this step') + '</button></div>'
+      + (st.rev ? '<div class="sim-note">Revealed cards stay where they are.</div>' : '')
+      + '<div class="sim-mvrow">' + (_simRevNeeded() ? '<button class="sim-mv alt" data-act="rsstop">&#x2715; Cancel</button></div>' : '<button class="sim-mv alt" data-act="rsnext">' + (done >= st.min ? (done ? '&#x2713; Done' : 'Skip') : 'Skip this step') + '</button></div>')
       + '<div class="sim-note">Read from the card text; you decide what is legal. Undo takes back the whole activation.</div></div>';
   }
 
@@ -16404,7 +16777,9 @@
     if (isF && !/Field/.test(r.race || '')) { showToast('Only Field Spells go in the Field Zone', 'warning', 1800); return; }
     var target = (isS && mon) ? 'pz' : 'field';
     if (f.z === target) { _simSnap(); c.slot = slot; _simRender(); return; }
+    var rvs = mon && target === 'field' && f.z === 'hand' ? _simRevSummon(c) : null;
     _sim._wantSlot = slot;
+    if (rvs !== null) { simUse(c.u, rvs); _sim._wantSlot = null; return; }   // (v89) its Summon needs a reveal
     simMove(c.u, target, mon ? (target === 'pz' ? 'Pendulum Zone' : 'Special Summon') : 'Set');
   }
 
@@ -16941,7 +17316,7 @@
     var st = '--c:' + _simTypeColor(r && r.type) + ';';
     if (hand) { var m = i - (n - 1) / 2; st += '--rot:' + (m * Math.min(4.5, 26 / Math.max(n, 1))).toFixed(2) + 'deg;--ty:' + (m * m * 2.2).toFixed(1) + 'px;--ov:' + ov + 'px;'; }
     return '<div class="sim-card' + (_sim.sel === c.u && !FS ? ' sel' : '') + (c.x ? ' ex' : '') + (live.length ? ' play' : '') + fcls + (c.tok ? ' tok' : '') + (c.o ? ' own-o' : '') + (c.fd && !c.fu ? ' fd' : '') + (c.def ? ' pos-def' : '') + '" data-u="' + c.u + '" title="' + _escHtml(name) + (live.length ? ' — can do now: ' + _escHtml(live.map(function(x) { return x.label; }).join(', ')) : '') + '" style="' + st + '">'
-      + _simTiltHTML(c, false, !!(fx && fx.flip)) + (icons ? '<div class="sim-playb">' + icons + '</div>' : '') + (fbadge ? '<div class="sim-fusb">' + fbadge + '</div>' : '') + (c.o && z !== 'opp' && z !== 'ogy' && z !== 'oban' ? '<div class="sim-ownb" title="Your opponent owns this card">OPP</div>' : '') + (c.mats && c.mats.length ? '<div class="sim-matb" title="Xyz Materials attached">◈' + c.mats.length + '</div>' : '') + (c.pfu ? '<div class="sim-pfub" title="Face-up in the Extra Deck">FACE-UP</div>' : '') + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
+      + _simTiltHTML(c, false, !!(fx && fx.flip)) + (icons ? '<div class="sim-playb">' + icons + '</div>' : '') + (_sim.rvl && _sim.rvl[c.u] ? '<div class="sim-rvb" title="Revealed">&#x1F441;&#xFE0F; REVEALED</div>' : '') + (fbadge ? '<div class="sim-fusb">' + fbadge + '</div>' : '') + (c.o && z !== 'opp' && z !== 'ogy' && z !== 'oban' ? '<div class="sim-ownb" title="Your opponent owns this card">OPP</div>' : '') + (c.mats && c.mats.length ? '<div class="sim-matb" title="Xyz Materials attached">◈' + c.mats.length + '</div>' : '') + (c.pfu ? '<div class="sim-pfub" title="Face-up in the Extra Deck">FACE-UP</div>' : '') + '<div class="sn">' + _escHtml(name) + '</div>' + (dots ? '<div class="sim-dots">' + dots + '</div>' : '') + '</div>';
   }
   function _simZoneHTML(key, title, cls, btns) {
     var arr = _sim[key] || [], hand = key === 'hand', ov = -16;
@@ -17241,7 +17616,7 @@
         var plays = _simPlays(c, 'hand'), opts = [];
         if (_simIsMon(r)) {
           plays.forEach(function(p) { if (p.use === 'ns' || p.use === 'nset') opts.push({ l: p.label.replace(/\s*\(face-down Defense Position\)/, ''), use: p.use }); });
-          opts.push({ l: 'Special Summon', tap: 1 });
+          var rvs = _simRevSummon(c); opts.push(rvs !== null ? { l: 'Special Summon (reveal first)', use: rvs } : { l: 'Special Summon', tap: 1 });
         } else {
           plays.forEach(function(p) { if (!p.trig && !p.used && /activation/i.test(p.label)) opts.push({ l: 'Activate', use: p.use }); });
           opts.push({ l: 'Set face-down', use: 'sset' });
@@ -17252,7 +17627,7 @@
       _sim.sel = u; simSlotTap(slot); return;
     }
     var k = t.getAttribute('data-pile') || t.getAttribute('data-z');
-    if (k === 'field') { if (f.z === 'field' || f.z === 'pz') return; _sim.sel = u; var free = _simIsMon(r) ? null : ['s2', 's1', 's3', 's0', 's4'].filter(function(sl) { return !_simSlotUsed(c)[sl]; })[0]; if (_simIsMon(r)) simMove(u, 'field', 'Special Summon'); else if (free) simSlotTap(free); else showToast('No free Spell & Trap Zone', 'info', 1600); return; }
+    if (k === 'field') { if (f.z === 'field' || f.z === 'pz') return; _sim.sel = u; var free = _simIsMon(r) ? null : ['s2', 's1', 's3', 's0', 's4'].filter(function(sl) { return !_simSlotUsed(c)[sl]; })[0]; var rv9 = f.z === 'hand' && _simIsMon(r) ? _simRevSummon(c) : null; if (rv9 !== null) simUse(u, rv9); else if (_simIsMon(r)) simMove(u, 'field', 'Special Summon'); else if (free) simSlotTap(free); else showToast('No free Spell & Trap Zone', 'info', 1600); return; }
     if ((k === 'ogy' || k === 'oban') && !c.o) { showToast('Only the opponent’s cards go there', 'warning', 1600); return; }
     if ((k === 'gy' || k === 'ban') && c.o) { /* simMove sends opponent's cards to their own pile */ }
     var m = _SIM_DROPZ[k]; if (!m) return;
@@ -17345,6 +17720,7 @@
         return;
       }
       var chb = e.target.closest('[data-chadd]'); if (chb) { var cp = chb.getAttribute('data-chadd').split(':'); simUse(+cp[0], cp[1]); return; }
+      var rsd = e.target.closest('[data-rsd]'); if (rsd) { var dR = _sim.rs; if (dR) { dR.steps[dR.i].di = +rsd.getAttribute('data-rsd'); _simRender(); } return; }
       var rsb = e.target.closest('[data-rsid]'); if (rsb) { simResPickId(+rsb.getAttribute('data-rsid')); return; }
       var oppb = e.target.closest('[data-oppid]'); if (oppb) { simOppAdd(+oppb.getAttribute('data-oppid')); return; }
       var fz = e.target.closest('[data-ffuse],[data-ftgt],[data-fun],[data-fdk]');
@@ -18287,7 +18663,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 88;
+  var APP_VERSION = 89;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
@@ -19568,6 +19944,7 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
           <div class="tut-new" data-since="88"><span class="tut-ver">v88</span>&#x2728; <strong>Smoother and flashier</strong> — new star background, rolling life points, hit sparks, a draining damage bar, turn banners and Extra Deck light pillars. Faster start, bigger damage buttons, and Reduce Motion is respected. Card scanning was removed</div>
           <div class="tut-new" data-since="87"><span class="tut-ver">v87</span>&#x1F528; <strong>Hand Lab in the ✦ menu</strong> — jump straight into the Hand Lab with your saved deck</div>
           <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
@@ -19693,6 +20070,7 @@
           <strong>Phases and turns</strong>: tap Draw … End, or <strong>Next turn</strong> (draws a card, resets once-per-turn effects and your Normal Summon)<br>
           Cards that can do something <strong>now</strong> glow green (▶ Summon · ⚡ Ignition · 🖐 Quick · ✨ Spell · 🪤 Trap · ⤴ Special Summon); tap one and press its <strong>Use</strong> button to mark the effect used and move the card where the activation sends it. Costs, targets and conditions aren't checked: it's read from the card text<br>
           ▶ <strong>Use does the effect</strong>: after Use, the Lab walks you through it step by step: costs first (discard, Tribute), then the cards it can search, send or summon glow (or appear as buttons for Deck cards). Draws and mills happen by themselves; Stop hands control back to you, and one Undo takes back the whole thing<br>
+          👁 <strong>Reveals</strong>: an effect that needs a reveal waits until you tap the card you show; it stays where it is, marked REVEALED. When a card says “add it to your hand or send it to the GY”, pick <strong>Where it goes</strong> first<br>
           🂠 <strong>Duel mat &amp; Set</strong>: the field is a real mat: your opponent's Monster Zones, the Extra Monster Zones, your Monster Zones (Field Zone left, GY right) and Spell &amp; Trap Zones (Extra Deck left, Deck right; the outer two are the Pendulum Zones). Tap a card, then an empty zone to put it there, or <strong>drag</strong> it (on a phone or iPad: hold it a moment, then drag). Dragging a card from the hand onto a zone asks Normal Summon / Set / Special Summon, or Activate / Set for a Spell or Trap. After a Summon the zones it may legally use glow (Fusion, Synchro and Xyz Monsters: either Extra Monster Zone or any Main Monster Zone; Link Monsters: an Extra Monster Zone or a zone a Link Arrow points to). Tap one, or Keep here. <strong>Set</strong> puts a card face-down with its name on the back (monsters in Defense Position, using your Normal Summon); Flip and Attack/Defense buttons are on the selected card. Effects like "when you activate this card, you can also…" ask first and let you Skip<br>
           &#x26D3; <strong>Chains</strong>: when another of your effects could respond, Use opens a chain bar. It shows each link (CL1 → CL2 …) with its Spell Speed and when it resolves, plus every effect that can be the next link and why: Spell Speed 2+ (Quick Effects, Quick-Play Spells, Traps), triggers that happened at the same time, and whether a negation fits. The ones that can't respond are listed with the reason. <strong>Resolve chain</strong> resolves from the last link down to Chain Link 1. If a link negates the one below it, you choose whether it was negated. Costs are paid when a link is added. Your opponent's responses aren't modelled. Switch it off with "⛓ Chains" in the phase bar<br>
           🔗 <strong>Link · Synchro · Xyz</strong>: Extra Deck monsters your field can make glow; tap one, pick its materials (Link Ratings / Levels are checked) and summon. Xyz materials stay attached (◈) and can be detached. 🕯 <strong>Ritual</strong>: use the Ritual Spell, pick Tributes whose Levels add up. 🔷 <strong>Pendulum</strong>: put two Pendulum Monsters in the Pendulum Zones, then Pendulum Summon once per turn; Pendulums that leave the field go face-up to the Extra Deck<br>
