@@ -1821,6 +1821,10 @@
   .cd-btn.close { color:var(--dim); border-color:rgba(96,96,160,0.3); }
   .cd-btn.close:hover { color:var(--text); }
 
+  .player-card.eliminated .btn-elim { position:relative; z-index:11; }   /* ↩ sits above the knocked-out layer, which used to cover it */
+  #endBar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-shrink:0; width:100%; min-height:44px; padding:4px 14px; position:relative; z-index:2; background:linear-gradient(90deg, rgba(120,90,10,.55), rgba(30,24,8,.9)); border:none; border-bottom:1px solid rgba(201,162,39,.6); color:#fff2c8; font-family:'Rajdhani',sans-serif; font-size:16px; cursor:pointer; } #endBar b { color:var(--gold); white-space:nowrap; }
+  #summaryHold { margin-bottom:8px; } #summaryHold:empty { display:none; }
+
   /* (v92) role bar, card tags, spectator lock */
   #syncBar { display:flex; align-items:center; gap:12px; flex-shrink:0; width:100%; min-height:40px; padding:4px 12px; position:relative; z-index:2; background:rgba(10,14,28,.92); border:none; border-bottom:1px solid rgba(120,150,255,.25); color:var(--text); font-family:'Rajdhani',sans-serif; font-size:14px; text-align:left; cursor:pointer; }
   .sb-role { flex:none; padding:3px 10px; border-radius:99px; font-size:13px; font-weight:700; white-space:nowrap; border:1px solid; }
@@ -4649,6 +4653,7 @@
   <button class="tourn-btn view" id="bannerBracketBtn" onclick="openBracketModal()" style="display:none;">&#x1F3C6; Bracket</button>
 </div>
 
+<button id="endBar" style="display:none" onclick="_endReshow()"></button>
 <button id="syncBar" style="display:none" onclick="openSyncModal()" aria-label="Room and role"></button>
 <div class="grid" id="playerGrid"></div>
 
@@ -4911,6 +4916,7 @@
   <div class="summary-title" id="summaryTitle">Duel Complete</div>
   <div class="summary-grid" id="summaryGrid"></div>
   <div class="summary-sub" id="summarySubtitle" style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);letter-spacing:3px;margin-bottom:8px;text-align:center;"></div>
+  <div class="summary-buttons" id="summaryHold"></div>
   <div class="summary-buttons" id="summaryButtons">
     <button class="summary-btn gold" onclick="closeSummary(false)">↩ Review Board</button>
     <button class="summary-btn dim"  onclick="openMatchHistory();">👥 Match Record</button>
@@ -5935,6 +5941,8 @@
   const PRESETS = [50, 100, 500, 1000];   // damage quick buttons (v72)
 
   let players     = [];
+var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap = null, _holds = [], _holdT = null, _holdEnd = 0, _sentGid = null, _lastOut = null;   // (v93) end of a duel; declared here because initPlayers() runs at start-up
+  var _BOARD = 'ygo_board', _boardOn = false, _boardT = null;
   let activeTurn  = 0;
   let pendingOrder = null;
   // per-card panel state: null | 'minus' | 'plus' | 'both'
@@ -5944,6 +5952,7 @@
 
   /* ── Init ─────────────────────────────── */
   function initPlayers(count) {
+    _flushHolds(); clearTimeout(_endT); _doneGid = null; _endInfo = null; _lastOut = null;
     _fbGameId = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     _fbSig = [];
     players    = Array.from({ length: count }, (_, i) => ({
@@ -6174,7 +6183,7 @@
             <div class="preset-row">
               <button class="preset-btn half-btn" onclick="applyHalfLP(${i})" title="Deal half current LP">½</button>
               ${[50,100,500,1000].map(v=>`<button class="preset-btn" onclick="applyPreset(${i},-${v})">${v}</button>`).join('')}
-              <button class="preset-btn hit-all-btn" onclick="applyAllPreset(${i})" title="Deal to all active players">All</button>
+              <button class="preset-btn hit-all-btn" onclick="applyAllPreset(${i})" title="Everyone except this player">Others</button>
             </div>
             <select class="source-select" id="src-${i}">
               <option value="">— Source Player —</option>
@@ -6184,6 +6193,7 @@
               <input type="number" class="panel-input" id="cm-${i}" placeholder="Amt" min="0" onkeydown="if(event.key==='Enter')applyCustomWithSource(${i},-1,'cm-${i}')">
               <button class="panel-apply" onclick="applyCustomWithSource(${i},-1,'cm-${i}')">Apply</button>
             </div>
+            <button class="transfer-btn" onclick="applyAllPreset(${i}, true)" title="Deal the typed amount to every player, this one included">💥 Everyone</button>
             <button class="transfer-btn" onclick="openTransfer(${i})" title="Transfer LP to another player">⇄ Transfer</button>
           </div>
 
@@ -6242,7 +6252,7 @@
     }
     // Anything else that is a full-screen layer and currently open (deck builder, challenge picker, other modals).
     var layers = document.querySelectorAll('[id$="Modal"].open,[id$="Overlay"].open,[id$="Overlay"].show,[id$="Wizard"].open,[id$="Forge"].open,#challengeOverlay');
-    for (var j = 0; j < layers.length; j++) if (layers[j].id !== 'duelRadialBackdrop' && layers[j].id !== 'radialBackdrop') return true;
+    for (var j = 0; j < layers.length; j++) if (layers[j].id !== 'duelRadialBackdrop' && layers[j].id !== 'radialBackdrop' && !(layers[j].id === 'challengeOverlay' && layers[j].style.display === 'none')) return true;   // (v93) the join pop-up stays in the page after it closes
     return false;
   }
   function _duelBtnShouldShow() {
@@ -6350,7 +6360,7 @@
     // Save undo snapshot
     if (!lpHistory[i]) lpHistory[i] = [];
     if (lpHistory[i].length > 20) lpHistory[i].shift(); // cap at 20
-    lpHistory[i].push({ lp: players[i] ? players[i].lp : 0, teamLP: teamLP.length ? [...teamLP] : null });
+    var _h = { lp: players[i] ? players[i].lp : 0 }; lpHistory[i].push(_h);
 
     // In team mode, damage/heal the shared team pool instead of individual LP
     // vsOne: solo player (soloIdx) bypasses shared pool and uses standard LP path
@@ -6360,7 +6370,8 @@
       var oldPool = teamLP[teamIdx];
       teamLP[teamIdx] = Math.max(0, teamLP[teamIdx] + delta);
       var actualDelta = teamLP[teamIdx] - oldPool;
-      if (actualDelta === 0) return;
+      _h.d = actualDelta;
+      if (actualDelta === 0) { lpHistory[i].pop(); return; }
       var resolvedType = type || (delta < 0 ? (dmgTypeState[i] || 'effect') : 'heal');
       var validSrc = (sourceIdx != null && sourceIdx >= 0 && sourceIdx < players.length);
       gameLog.push({
@@ -6400,6 +6411,8 @@
         render();
         checkWinCondition();
       }
+      _boardSave();
+      if (_fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); }   // (v93) shared team LP never synced before
       return;
     }
 
@@ -6431,11 +6444,12 @@
       dueling = true;
       if (delta < 0 && firstBlood === null) { firstBlood = i; showToast(p.name + " takes first blood! 🩸", "damage"); }
       if (!timerRunning) timerStart(); // auto-start timer on first action
+      if (delta < 0) biggestHit[i] = Math.max(biggestHit[i] || 0, Math.abs(delta));   // (v93) only team pools recorded this, so the results screen said 0
       if (!lpOverTime[i]) lpOverTime[i] = [MAX_LP];
       lpOverTime[i].push(p.lp);
       flashCard(i, delta > 0);
       updateLPDisplay(i);
-      _tournSessionSave(); // LP changes don't call render(), so autosave here too
+      _tournSessionSave(); _boardSave(); // LP changes don't call render(), so autosave here too
       showLog(i, delta, old);
       spawnDeltaFloat(i, delta);
       drawSparkline(i);
@@ -6446,7 +6460,8 @@
       if (delta < 0 && p.lp > 0 && p.lp <= Math.round(MAX_LP * 0.25) && old > Math.round(MAX_LP * 0.25)) { showToast('⚠️ ' + p.name + ' is in danger zone! (' + p.lp.toLocaleString() + ' LP)', 'warning'); }
       // Milestone toasts
       const milestones = [4000, 2000, 1000];
-      milestones.forEach(m => { if (delta < 0 && old > m && p.lp <= m) showToast(p.name + ' crossed ' + m.toLocaleString() + ' LP', 'info'); });
+      const crossed = delta < 0 && p.lp > 0 ? milestones.filter(m => old > m && p.lp <= m).pop() : null;   // the lowest one only; none on a KO
+      if (crossed) showToast(p.name + ' crossed ' + crossed.toLocaleString() + ' LP', 'info');
       // Haptic feedback
       if (navigator.vibrate) navigator.vibrate(delta < 0 ? [30, 10, 30] : [20]);
       if (p.lp === 0) {
@@ -6495,13 +6510,13 @@
     _autoCollapsePanel(i);
   }
 
-  function applyAllPreset(i) {
+  function applyAllPreset(i, self) {
     const el  = document.getElementById('cm-' + i);
     const val = parseInt(el ? el.value : '');
     if (!isNaN(val) && val > 0) {
       const type = dmgTypeState[i] || 'effect';
       let affected = 0;
-      players.forEach((p, pi) => { if (pi !== i && !p.eliminated) { adjustLP(pi, -val, type, i); affected++; } });
+      players.forEach((p, pi) => { if ((self || pi !== i) && !p.eliminated) { adjustLP(pi, -val, type, self ? null : i); affected++; } });
       if (el) el.value = '';
       if (affected > 0) showToast('💥 Hit All: -' + val.toLocaleString() + ' LP × ' + affected + ' players', 'damage');
       _autoCollapsePanel(i);
@@ -6512,21 +6527,26 @@
     }
   }
 
-  function undoLP(i) {
+  function undoLP(i, quiet) {
     if (!lpHistory[i] || lpHistory[i].length === 0) {
       showToast('Nothing to undo', 'info');
       return;
     }
     const snap = lpHistory[i].pop();
-    if (gameMode === 'team' && matchCtx && matchCtx.teams && snap.teamLP) {
-      teamLP[0] = snap.teamLP[0];
-      teamLP[1] = snap.teamLP[1];
+    var solo = matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx, ids = [i];
+    if (gameMode === 'team' && matchCtx && matchCtx.teams && teamLP.length && !matchCtx.separateLP && !solo) {
+      var ti = matchCtx.teams[0].indexOf(i) !== -1 ? 0 : 1, was = teamLP[ti]; ids = matchCtx.teams[ti];
+      teamLP[ti] = Math.max(0, was - (snap.d || 0));   // this hit only: the other team, and later hits on a teammate, stay
+      if (!was && teamLP[ti] > 0) ids.forEach(function(k) { if (players[k] && !players[k].forfeited) players[k].eliminated = false; });
     } else if (players[i]) {
       players[i].lp = snap.lp;
-      if (players[i].lp > 0 && players[i].eliminated) players[i].eliminated = false;
+      if (players[i].lp > 0 && players[i].eliminated) { players[i].eliminated = false; players[i].forfeited = false; }
     }
+    for (var k = gameLog.length - 1; k >= 0; k--) if (gameLog[k].target === i) { gameLog.splice(k, 1); break; }
+    biggestHit[i] = gameLog.reduce(function(m, e) { return e.target === i && e.sign === 'damage' ? Math.max(m, e.amount) : m; }, 0);   // an undone hit isn't in the log or the stats
+    var ot = lpOverTime[ids.length > 1 ? ti : i]; if (ot && ot.length > 1) ot.pop();
     render();
-    showToast('↩ Undone', 'info');
+    if (!quiet) { showToast('↩ Undone', 'info'); _endRecheck(); }
   }
 
   function applyCustom(i, sign, inputId) {
@@ -6657,8 +6677,10 @@
   function showLog(i, delta, old) { /* handled by spawnDeltaFloat */ }
 
   function toggleElim(i) {
+    if (!players[i].eliminated) _lastOut = { i: i, lp: players[i].lp };
     players[i].eliminated = !players[i].eliminated;
     if (players[i].eliminated) {
+      players[i].prevLP = players[i].lp;
       players[i].lp = 0;
       players[i].forfeited = false; // manual elim is not a forfeit
       panelState[i] = null;
@@ -6667,12 +6689,19 @@
       checkWinCondition();
     } else {
       players[i].forfeited = false;
+      if (!players[i].lp) players[i].lp = players[i].prevLP > 0 ? players[i].prevLP : 1;   // back with the LP they had, not 0
       render();
+      _endRecheck();
     }
   }
 
   function secondChance(i) {
     const p = players[i];
+    var solo = matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx;
+    if (gameMode === 'team' && matchCtx && matchCtx.teams && teamLP.length && !matchCtx.separateLP && !solo) {
+      var ti = matchCtx.teams[0].indexOf(i) !== -1 ? 0 : 1;
+      if (!teamLP[ti]) { teamLP[ti] = 1; matchCtx.teams[ti].forEach(function(k) { if (players[k]) { players[k].eliminated = false; players[k].forfeited = false; } }); }
+    }
     const restoreLP = p.prevLP > 0 ? p.prevLP : 1;
     p.lp = restoreLP;
     p.prevLP = 0;
@@ -6680,6 +6709,7 @@
     p.forfeited  = false;
     panelState[i] = null;
     render();
+    _endRecheck();
   }
 
   /* ── Turn ─────────────────────────────── */
@@ -6706,6 +6736,7 @@
   function updateTurnLabel() {
     const el = document.getElementById('turnLabel');
     fbPushState(); // host sync after every render
+    _boardSave(); _endBar();
     if (_fbRoom || _challenge) _syncBar();   // tags are re-added after the cards are rebuilt
     if (_fbRoom && !_fbIsHost) fbPushGuestState(); // guest sync too
     // Update turn counter display
@@ -7321,6 +7352,8 @@
   function wizStartDuel(skipped) {
     var o = _wizOrder, only = _wizFirstOnly;
     if (!only) {
+      _flushHolds(); _doneGid = null; _endInfo = null; _lastOut = null; lpHistory = {};
+      _fbGameId = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); _fbSig = [];
       dueling = false;
       players.forEach(function(p) { p.lp = MAX_LP; p.prevLP = MAX_LP; p.eliminated = false; p.forfeited = false; });
       gameLog = []; logEventId = 0;
@@ -7347,8 +7380,8 @@
     });
     if (!only) dueling = true;
     closeWizard(true);
+    timerStart();   // before render(), which sends the board: the other device starts its clock too
     render();
-    timerStart();
     playSound('duelStart');
     if (skipped) showToast('⚔️ It\'s time to Duel!', 'info', 2500);
     else _banner(players[activeTurn].name + ' goes first', 'It\u2019s time to duel!', _turnColor(activeTurn));
@@ -7424,6 +7457,8 @@
 
   function timerToggle() {
     if (timerRunning) timerPause(); else timerStart();
+    _boardSave();
+    if (_fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); }   // pausing pauses both devices
   }
 
   var _chainActive = false;
@@ -8328,23 +8363,199 @@
   }
 
   /* ━━ WIN CONDITION ━━━━━━━━━━━━━━━━━━━━━━━━ */
-  function checkWinCondition() {
-    if (gameMode === "team") { checkTeamWinCondition(); return; }
-    const alive = players.filter(function(p) { return !p.eliminated; });
-    if (alive.length === 1 && players.length > 1) {
-      setTimeout(function() {
-        if (gameMode === "bestof")      { handleBestOfDuelEnd(alive[0]); }
-        else if (gameMode === "tournament") { handleTournamentDuelEnd(alive[0]); }
-        else if (gameMode === "koth")   { handleKothDuelEnd(alive[0]); }
-        else { showSummary(alive[0]); }
-      }, 900);
+  /* ── The end of a duel (v93) ── every KO, forfeit, undo and synced update goes through here.
+     checkWinCondition() only starts a 0.9 s timer; `_endFire` looks at the board AGAIN when it runs, so an undone KO doesn't end the duel
+     and two players reaching 0 together is a draw. `_doneGid` = the game (`_fbGameId`) whose result is recorded, so nothing counts twice.
+     Sending (Omega, Discord, bracket, duel room) is held for _HOLD_S seconds or until the next duel starts (`_hold` / `_flushHolds`);
+     undoing in that time takes the result back everywhere (`_unEnd`). The result is part of the synced snapshot (`end`), so the other
+     device shows it too (`_endSync`); only the device where the last hit was entered records the match score and sends. */
+  var _HOLD_S = 15;
+  function checkWinCondition() { clearTimeout(_endT); if (_endState()) _endT = setTimeout(_endFire, 900); }
+  function checkTeamWinCondition() { checkWinCondition(); }
+  /** null while the duel goes on, else { draw } or { w: winning player, or winning team in team modes } */
+  function _endState() {
+    if (players.length < 2) return null;
+    var up = function(i) { return players[i] && !players[i].eliminated; };
+    if (gameMode === 'team' && matchCtx && matchCtx.teams) {
+      var a, b;
+      if (matchCtx.vsOne) { b = up(matchCtx.soloIdx); a = teamLP[0] > 0 && matchCtx.teams[0].some(up); }
+      else { a = matchCtx.teams[0].some(up); b = matchCtx.teams[1].some(up); if (!matchCtx.separateLP && teamLP.length) { a = a && teamLP[0] > 0; b = b && teamLP[1] > 0; } }
+      return a && b ? null : !a && !b ? { draw: true } : { w: a ? 0 : 1 };
     }
+    var alive = players.map(function(p, i) { return i; }).filter(up);
+    return alive.length > 1 ? null : alive.length ? { w: alive[0] } : { draw: true };
   }
+  function _endFire() {
+    var st = _endState(); if (!st) return;
+    if (_doneGid === _fbGameId) { _endReshow(); return; }
+    _endRun(st, false);
+  }
+  function _clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+  function _endRun(st, remote) {
+    clearTimeout(_endT);
+    _endSnap = { roster: _clone(roster), ctx: _clone(matchCtx), hist: _duelHistory.slice(), wager: !!window._wagerDuel, remote: remote };
+    _doneGid = _fbGameId; _endInfo = { gid: _fbGameId, draw: !!st.draw, w: st.draw ? -1 : st.w }; _endRemote = remote;
+    if (timerRunning) timerPause();
+    try {
+      if (st.draw) showDraw();
+      else if (gameMode === 'team') showTeamSummary(st.w);
+      else {
+        var win = players[st.w];
+        if (gameMode === 'bestof') handleBestOfDuelEnd(win);
+        else if (gameMode === 'tournament') handleTournamentDuelEnd(win);
+        else if (gameMode === 'koth') handleKothDuelEnd(win);
+        else showSummary(win);
+      }
+    } finally { _endRemote = false; }
+    document.getElementById('toastContainer').textContent = '';   // hits' pop-ups would sit on the result buttons
+    var ap = _fbApplying; _fbApplying = true; render(); _fbApplying = ap;   // records on the cards
+    _holdUI(); _endBar(); _boardSave();
+    if (!remote && _fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); }
+  }
+  function _endReshow() { if (_doneGid !== _fbGameId) return; document.getElementById('summaryOverlay').classList.add('show'); _endBar(); }
+  /** After an undo or revive: the duel goes on, so take the result back. */
+  function _endRecheck(remote) {
+    if (_endState()) { if (!remote) checkWinCondition(); return; }
+    clearTimeout(_endT);
+    if (_doneGid !== _fbGameId) return;
+    if (_sentGid === _fbGameId) { showToast('⚠️ The result was already sent to Omega. Undo changes this board only; a mod has to correct the result in Discord.', 'warning', 8000); return; }
+    var sn = _endSnap; _holds.forEach(function(h) { if (h.undo) h.undo(); }); _holds = []; clearInterval(_holdT);
+    _doneGid = null; _endInfo = null;
+    if (sn) {
+      roster = sn.roster; _duelHistory = sn.hist; rosterSave();
+      if (!remote && !sn.remote) { matchCtx = sn.ctx; if (matchCtx && matchCtx.troom) _troomSave(); }
+      if (sn.wager && !window._wagerDuel && typeof setWagerDuel === 'function') setWagerDuel(true);
+    }
+    document.getElementById('summaryOverlay').classList.remove('show');
+    if (gameMode === 'tournament') renderBracket();
+    updateMatchBanner(); _endBar(); _boardSave();
+    if (!remote) { if (dueling) timerStart(); showToast('↩ The duel goes on. The result was taken back.', 'info', 3500); if (_fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); } }
+  }
+  /** The other device's result, or its undo. */
+  function _endSync(e) {
+    if (e && e.gid === _fbGameId) { if (_doneGid !== _fbGameId) _endRun({ draw: e.draw, w: e.w }, true); }
+    else if (_doneGid === _fbGameId && !_endState()) _endRecheck(true);
+  }
+  /** "Not over": put back whatever ended the duel. */
+  function undoResult() {
+    for (var k = 0; k < 6 && _endState(); k++) {
+      if (_lastOut && players[_lastOut.i] && players[_lastOut.i].eliminated) {
+        var o = _lastOut, q = players[o.i]; _lastOut = null;
+        q.lp = o.lp; q.eliminated = false; q.forfeited = false; if (_endSnap && o.roster) _endSnap.roster = o.roster;
+        render(); continue;
+      }
+      var last = gameLog[gameLog.length - 1]; if (!last) break;
+      undoLP(last.target, true);
+    }
+    _endRecheck();
+  }
+  function _hold(send, undo) { if (_endRemote && !_challenge) return; _holds.push({ send: send, undo: undo }); }
+  function _flushHolds() {
+    clearInterval(_holdT); if (!_holds.length) return;
+    var l = _holds; _holds = []; _sentGid = _doneGid;
+    l.forEach(function(h) { try { h.send(); } catch (e) { console.warn('Send failed:', e); showToast('⚠️ The result couldn\'t be sent. Report it in Discord.', 'warning', 7000); } });
+    _holdUI();
+  }
+  function _holdUI() {
+    var el = document.getElementById('summaryHold'); if (!el) return;
+    clearInterval(_holdT);
+    var watch = _fbRoom && _fbSpectator, can = _doneGid === _fbGameId && _sentGid !== _fbGameId && !watch;
+    var draw = function(tick) {
+      var left = Math.max(0, Math.ceil((_holdEnd - Date.now()) / 1000)), num = document.getElementById('holdNum');
+      if (_holds.length && !left) { _flushHolds(); return; }
+      if (tick === true) { if (num) num.textContent = left; return; }   // only the number: replacing the buttons would swallow a tap in progress
+      el.innerHTML = (can ? '<button class="summary-btn" onclick="undoResult()">↩ Not over: undo</button>' : '')
+        + (_holds.length ? '<button class="summary-btn dim" onclick="_flushHolds()">📨 Send result now (<span id="holdNum">' + left + '</span>)</button>' : '');
+    };
+    if (_holds.length) { _holdEnd = Date.now() + _HOLD_S * 1000; _holdT = setInterval(function() { draw(true); }, 500); }
+    draw();
+  }
+  document.addEventListener('visibilitychange', function() { if (document.hidden) _flushHolds(); });
+  window.addEventListener('pagehide', function() { _flushHolds(); });
+
+  function showDraw() {
+    document.getElementById('summaryTitle').textContent = 'Draw';
+    document.getElementById('summarySubtitle').textContent = 'BOTH SIDES REACHED 0' + (gameMode === 'standard' ? '' : ' · THIS GAME DOESN\'T COUNT');
+    document.getElementById('summaryGrid').innerHTML = players.map(function(p) { return '<div class="summary-card"><div class="summary-player-name">' + escHtml(p.name) + '</div></div>'; }).join('');
+    _duelHistory.push({ duelNum: matchCtx && matchCtx.duelNum ? matchCtx.duelNum : _duelHistory.length + 1, winner: 'Draw', players: players.map(function(p) { return { name: p.name, lp: p.lp, isWinner: false }; }), duration: gameSeconds, turns: globalTurnNum - 1, mode: gameMode, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    var again = gameMode === 'bestof' ? 'bestOfNextDuel()' : gameMode === 'tournament' ? 'bo3NextGame()' : gameMode === 'koth' ? 'kothReplay()' : gameMode === 'team' ? 'teamRematch()' : 'rematch()';
+    document.getElementById('summaryButtons').innerHTML = '<button class="summary-btn gold" onclick="' + again + '">🔁 Play it again</button><button class="summary-btn dim" onclick="closeSummary(false)">↩ Review Board</button><button class="summary-btn dim" onclick="closeSummary(true)">✕ ' + (gameMode === 'standard' ? 'New Game' : 'End') + '</button>';
+    playSound('win');
+    document.getElementById('summaryOverlay').classList.add('show');
+  }
+  function kothReplay() { var a = players[0].name, b = players[1].name; document.getElementById('summaryOverlay').classList.remove('show'); _kothSetupMatch(a, b); }
+  function teamRematch() {
+    var names = players.map(function(p) { return p.name; }), c = matchCtx, lost = null;
+    document.getElementById('summaryOverlay').classList.remove('show');
+    initPlayers(names.length);
+    names.forEach(function(n, i) { players[i].name = n; });
+    if (c.vsOne) { players[c.soloIdx].lp = players[c.soloIdx].prevLP = c.soloMaxLP || 8000; teamLP = [MAX_LP]; }
+    else teamLP = c.separateLP ? [] : [MAX_LP, MAX_LP];
+    render(); updateMatchBanner(); askFirst(lost);
+  }
+  /** Bar shown when the results screen was closed ("Review Board"): the way back to it, and to the next duel. */
+  function _endBar() {
+    var b = document.getElementById('endBar'); if (!b) return;
+    var on = _doneGid === _fbGameId && !!_endInfo && !document.getElementById('summaryOverlay').classList.contains('show');
+    b.style.display = on ? 'flex' : 'none';
+    if (on) { var w = _endInfo.w, n = _endInfo.draw ? 'Draw' : gameMode === 'team' && matchCtx ? matchCtx.teamNames[w] + ' won' : (players[w] ? players[w].name : '?') + ' won'; b.innerHTML = '<span>🏁 ' + escHtml(n) + '</span><b>Results and next duel ▶</b>'; }
+  }
+
+  /* ── Autosave (v93) ── the board, log and match survive a refresh or iOS closing the app. Tournaments have their own save
+     (ygo_tourn_session); synced rooms then take the room's newer board on top. Spectators don't save. 12 hours. */
+  
+  function _boardSave() { if (!_boardOn) return; clearTimeout(_boardT); _boardT = setTimeout(_boardWrite, 250); }
+  function _boardWrite() {
+    if (!_boardOn) return; clearTimeout(_boardT);
+    if (_fbRoom && _fbSpectator) return;
+    try {
+      if (gameMode === 'tournament' || !(dueling || globalTurnNum > 1 || gameMode !== 'standard')) { localStorage.removeItem(_BOARD); return; }
+      if (timerRunning) _clkSample();
+      var o = _getGameSnapshot();
+      o.x = { log: gameLog, logId: logEventId, tl: turnLogs, tt: playerTotalTurnTime, ot: lpOverTime, bh: biggestHit, fb: firstBlood, hist: lpHistory, tok: counterTokens, col: playerColors, rot: cardRotations, duels: _duelHistory, kq: _kothQueue, base: document.getElementById('startingLPInput') ? document.getElementById('startingLPInput').value : null,
+              done: _doneGid, sent: _sentGid, snap: _endSnap };
+      localStorage.setItem(_BOARD, JSON.stringify(o));
+    } catch (e) { console.warn('Autosave failed:', e); }
+  }
+  function _boardRestore() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(_BOARD) || 'null'); } catch (e) {}
+    var t = null; try { t = localStorage.getItem('ygo_tourn_session'); } catch (e) {}
+    if (!o || t || !o.players || o.players.length < 2 || Date.now() - o.ts > 12 * 3600 * 1000) { _boardOn = true; return; }
+    try {
+      var x = o.x || {}, n = o.players.length, arr = function(v, f) { return Array.from({ length: n }, function(_, i) { return v && v[i] != null ? v[i] : f(i); }); };
+      if (o.MAX_LP) MAX_LP = o.MAX_LP;
+      initPlayers(n);
+      players = o.players; _fbGameId = o.gameId || _fbGameId; _fbSig = players.map(function(p) { return p.lp + '|' + !!p.eliminated + '|' + !!p.forfeited; });
+      activeTurn = o.activeTurn || 0; currentPhase = o.currentPhase != null ? o.currentPhase : 1; globalTurnNum = o.globalTurnNum || 1;
+      gameMode = o.gameMode || 'standard'; matchCtx = o.matchCtx || null; teamLP = o.teamLP || []; dueling = !!o.dueling;
+      gameLog = x.log || []; logEventId = x.logId || 0; turnLogs = arr(x.tl, function() { return []; }); playerTotalTurnTime = arr(x.tt, function() { return 0; });
+      lpOverTime = arr(x.ot, function() { return [MAX_LP]; }); biggestHit = arr(x.bh, function() { return 0; }); firstBlood = x.fb != null ? x.fb : null;
+      lpHistory = x.hist || {}; counterTokens = arr(x.tok, function() { return []; }); playerColors = arr(x.col, function(i) { return PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]; }); cardRotations = arr(x.rot, function() { return 0; });
+      _duelHistory = x.duels || []; _kothQueue = x.kq || []; if (x.base && document.getElementById('startingLPInput')) document.getElementById('startingLPInput').value = x.base;
+      _duelBtnVisible = false;
+      if (o.wagerDuel && typeof setWagerDuel === 'function') setWagerDuel(true);
+      render(); updateMatchBanner(); _syncClock(o);
+      if (x.done && x.done === _fbGameId && _endState()) { _boardResult(x); }
+      else { showToast('↩ Your duel is back where you left it.', 'info', 3500); if (_endState()) checkWinCondition(); }
+    } catch (e) { console.warn('Restore failed:', e); initPlayers(2); }
+    _boardOn = true;
+  }
+  /** Refreshed on the results screen: show it again without recording or sending a second time. */
+  function _boardResult(x) {
+    var keep = _clone(roster), h = _duelHistory.slice(), c = _clone(matchCtx);
+    _endRun(_endState(), true);
+    roster = keep; _duelHistory = h; matchCtx = c; rosterSave();
+    _endSnap = x.snap || null; _sentGid = _fbGameId;   // the page closing sent it
+    _holds = []; _holdUI(); updateMatchBanner();
+  }
+  document.addEventListener('DOMContentLoaded', function() { _boardRestore(); });
+  window.addEventListener('pagehide', _boardWrite);
+  document.addEventListener('visibilitychange', function() { if (document.hidden) _boardWrite(); });
 
   /* ━━ DUEL SUMMARY ━━━━━━━━━━━━━━━━━━━━━━━━━ */
   function showSummary(winner) {
-    var wi = players.indexOf(winner);
-    players.forEach(function(p, i) {
+    var wi = players.indexOf(winner), watching = _fbRoom && _fbSpectator;
+    if (!watching) players.forEach(function(p, i) {
       var k = p.name.trim().toLowerCase();
       if (!roster[k]) roster[k] = {name:p.name.trim(), w:0, l:0, f:0, duels:0};
       // Don't double-count a forfeit as a loss — forfeit already incremented duels in surrenderPlayer
@@ -8380,7 +8591,7 @@
       const bh    = (biggestHit[i] || 0).toLocaleString();
       return '<div class="summary-card' + (isWin ? ' winner-card' : '') + '">'
         + (isWin ? '<div class="summary-crown">&#x1F451;</div>' : '')
-        + '<div class="summary-player-name">' + p.name + '</div>'
+        + '<div class="summary-player-name">' + escHtml(p.name) + '</div>'
         + '<div class="summary-stat"><div class="summary-stat-val">' + p.lp.toLocaleString() + '</div>'
         + '<div class="summary-stat-label">LP Remaining</div></div>'
         + '<div class="summary-stat"><div class="summary-stat-val">' + bh + '</div>'
@@ -8427,11 +8638,13 @@
       }
       var tournSynced = gameMode === 'tournament' && !!(matchCtx && matchCtx.tid && !matchCtx.noSync);
       var troomPlay = gameMode === 'bestof' && !!(matchCtx && matchCtx.troom);
-      if (tournSynced || troomPlay) {
+      if (_endRemote) {
+        // the other device sends it
+      } else if (tournSynced || troomPlay) {
         // Duel room (v70): the match result goes to Omega through rooms/TRNACTIVE/reports (see _troomReport), not as a normal duel.
         // Synced tournament: Omega counts each match on the ladder and posts it (after the owner approves), so don't post it twice.
       } else if (_discordReady()) {
-        discordPostDuelResult('🏆 ' + winner.name + ' wins!', dLines);
+        _hold(function() { discordPostDuelResult('🏆 ' + winner.name + ' wins!', dLines); });
       } else if (!viaChallenge && players.length === 2 && gameMode !== 'team' && !(window._wagerDuel && !deciding)) {
         var loserP = players[wi === 0 ? 1 : 0];
         sendResultViaServer({
@@ -8440,15 +8653,14 @@
           score: (window._wagerDuel && deciding && boCtx) ? 'Match: ' + boCtx.names[0] + ' ' + boCtx.scores[0] + '–' + boCtx.scores[1] + ' ' + boCtx.names[1] : null
         });
       }
-      if (window._wagerDuel && deciding && typeof setWagerDuel === 'function') setWagerDuel(false);
+      if (!_endRemote && window._wagerDuel && deciding && typeof setWagerDuel === 'function') setWagerDuel(false);
     } catch(e) { console.warn('Result post failed:', e); }
     // Challenge link from Omega: this duel settles a wager.
     try {
-      if (_challenge) _chEndShown = true;
       if (_challenge && _challenge.slot !== null) {
         if (sub) sub.textContent = _challenge.sent ? 'Wager #' + _challenge.wagerId + ': result already sent to Omega.'
                                                    : 'Wager #' + _challenge.wagerId + ': sending the result to Omega. Both duelists confirm by DM.';
-        _chSendResult(wi);
+        if (!_challenge.sent) _hold(function() { _chSendResult(wi); });
       }
     } catch(e) { console.warn('Challenge result failed:', e); }
   }
@@ -8475,8 +8687,13 @@
       _outboxSet(_outboxGet().filter(function (x) { return x.id !== item.id; }));
       if (!quiet) showToast('📨 Sent to Omega. ' + item.data.loser + ' (or a mod) confirms it in Discord.', 'heal');
     }).catch(function (err) {
-      // Permission denied usually means it was already delivered (results can't be overwritten): drop it.
-      if (err && /permission/i.test(String(err.code || err.message))) _outboxSet(_outboxGet().filter(function (x) { return x.id !== item.id; }));
+      // (v93) Refused: either it is already there (a result can't be overwritten) or the server won't take it. It used to be dropped
+      // without a word. Kept for 3 openings (Omega ignores repeats: same id), then given up on with a message.
+      if (err && /permission/i.test(String(err.code || err.message))) {
+        var n = (item.no || 0) + 1;
+        _outboxSet(_outboxGet().map(function (x) { if (x.id === item.id) x.no = n; return x; }).filter(function (x) { return x.id !== item.id || n < 3; }));
+        if (n === 1 || n >= 3) showToast('⚠️ The server refused ' + item.data.winner + ' vs ' + item.data.loser + (n >= 3 ? '. Check Discord; if it is not there, use Record my duel.' : '. It will be tried again next time the tracker opens.'), 'warning');
+      }
       else if (!quiet) showToast('📴 Couldn\'t reach the server. Saved; it will retry next time the tracker opens.', 'info');
     });
   }
@@ -8492,14 +8709,16 @@
     var ref = _resultsRef();
     var id = ref ? ref.push().key : ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
     var item = { id: id, data: data };
-    var box = _outboxGet(); box.push(item); _outboxSet(box);
-    _pushOutboxItem(item, false);
+    var box = _outboxGet(); box.push(item); _outboxSet(box);   // kept on the device first, so closing the app can't lose it
+    _hold(function() { _pushOutboxItem(item, false); }, function() { _outboxSet(_outboxGet().filter(function (x) { return x.id !== id; })); });
   }
   // Retry anything left over from last time (closed tab, no signal).
   setTimeout(function () { _fbWhen(function () { _outboxGet().forEach(function (it) { _pushOutboxItem(it, true); }); }); }, 5000);
 
   function closeSummary(newGame) {
-    document.getElementById('summaryOverlay').classList.remove('show');
+    if (newGame && _fbRoom && _fbSpectator) newGame = false;
+    if (newGame) _flushHolds();
+    document.getElementById('summaryOverlay').classList.remove('show'); _endBar();
     if (newGame) {
       // Restore base LP if we inflated it for team battle
       if (gameMode === 'team' && matchCtx && !matchCtx.separateLP) {
@@ -9768,7 +9987,7 @@
   function handleBestOfDuelEnd(winner) {
     if (!matchCtx) return showSummary(winner);
     var wi = players.indexOf(winner);
-    matchCtx.scores[wi]++;
+    if (!_endRemote) matchCtx.scores[wi]++;
     if (matchCtx.troom) _troomSave();
     // update roster for this duel
     showSummary(winner);  // show standard duel summary with extra buttons
@@ -9788,9 +10007,9 @@
         '<button class="summary-btn gold" onclick="closeSummary(false)">&#x21A9; Review Board</button>'
         + '<button class="summary-btn dim" onclick="openMatchHistory();">&#x1F4CB; Match Record</button>'
         + '<button class="summary-btn dim" onclick="closeSummary(true)">&#x2715; End Match</button>';
-      if (matchCtx.troom) _troomReport(mwinner);
+      if (matchCtx.troom && !_endRemote) { _hold(function() { _troomReport(mwinner); }); if (sub) sub.textContent += '  ·  sending to Omega shortly'; }
     } else {
-      matchCtx.duelNum++;
+      if (!_endRemote) matchCtx.duelNum++;
       if (btns) btns.innerHTML =
         '<button class="summary-btn gold" onclick="bestOfNextDuel()">&#x25B6; Duel ' + matchCtx.duelNum + '</button>'
         + '<button class="summary-btn dim" onclick="closeSummary(false)">&#x21A9; Review Board</button>';
@@ -10086,7 +10305,7 @@
       + '<li><b>Duelist links wait for approval.</b> A result from a duelist\'s link posts and counts after the tournament owner approves it in Discord. A mod\'s link counts straight away.</li>'
       + '<li><b>Needs a Discord link.</b> Omega can only DM names linked to Discord on the ladder (<b>/register</b>). Otherwise pick Recording as a mod.</li>'
       + '<li><b>Needs Omega online.</b> If Omega doesn\'t answer, ask a mod in Discord. A result played offline is kept on that device and sent the next time the tracker opens online.</li>'
-      + '<li><b>Don\'t close or reload mid-game.</b> Opening the same link again keeps the match score (best of 3), but the current game\'s life points start over.</li>'
+      + '<li><b>Refreshing is safe on the same device.</b> The game and score come back. Opening the link on another device keeps nothing from the first one.</li>'
       + '</ul></details>';
   }
   function _atAsk(ri, mi, who) {
@@ -10157,6 +10376,7 @@
       var n = _tournNormalize(v), m = n.rounds[r.ri] && n.rounds[r.ri][r.mi];
       if (!m || !m.p1 || !m.p2) { showToast('That match isn\'t ready yet: both duelists have to be known.', 'info', 6000); return; }
       if (m.winner) { showToast('That match is already recorded: ' + m.winner + ' won.', 'info', 7000); return; }
+      if (matchCtx && matchCtx.troom && matchCtx.troom.tid === r.tid && matchCtx.troom.ri === r.ri && matchCtx.troom.mi === r.mi) { showToast('🏟️ You\'re already in this duel room.', 'info', 4000); return; }
       if ((gameMode !== 'standard' || matchCtx || dueling) && !confirm('Open the duel room for ' + m.p1 + ' vs ' + m.p2 + '? This replaces the game on this device.')) return;
       _troomOpen(r, v, n, m);
     }, function () { showToast('⚠️ Could not reach the tournament server. Open the link again when you\'re online.', 'info', 7000); });
@@ -10174,7 +10394,7 @@
     _troomSave();
     render(); updateMatchBanner(); askFirst();
     showToast('🏟️ Duel room: ' + r.tname + ' · ' + r.round + ' · ' + m.p1 + ' vs ' + m.p2 + (r.bo3 ? ' (best of 3)' : '') + '. When the match ends the result goes to Omega.', 'info', 9000);
-    setTimeout(function () { showToast('⚠️ Play this match on this one device only, and don\'t reload mid-game: the score of games already won is kept, the current game\'s LP is not.' + (r.token ? '' : ''), 'info', 9000); }, 1500);
+    setTimeout(function () { showToast('⚠️ Play this match on this one device only. Refreshing here is fine: the game comes back.', 'info', 7000); }, 1500);
   }
   function _troomSave() {
     try { if (matchCtx && matchCtx.troom) localStorage.setItem(_TROOM_KEY, JSON.stringify({ r: matchCtx.troom, scores: matchCtx.scores, duelNum: matchCtx.duelNum, ts: Date.now() })); } catch (e) {}
@@ -10615,7 +10835,7 @@
     // ── Bo3: track game scores ──────────────────────────────────
     if (matchCtx.bo3) {
       var isP1 = (match.p1 === winner.name);
-      if (isP1) match.scores.p1++; else match.scores.p2++;
+      if (!_endRemote) { if (isP1) match.scores.p1++; else match.scores.p2++; }
       var neededWins = 2;
       var matchWinner = match.scores.p1 >= neededWins ? match.p1
                       : match.scores.p2 >= neededWins ? match.p2 : null;
@@ -10628,7 +10848,7 @@
 
       if (matchWinner) {
         // Match over — advance
-        propagateWinner(matchCtx.rounds, ri, mi, matchWinner);
+        if (!_endRemote) propagateWinner(matchCtx.rounds, ri, mi, matchWinner);
         var isChampionship = (ri === matchCtx.rounds.length - 1);
         if (isChampionship) matchCtx.champion = matchWinner;
         if (sub) sub.textContent = 'TOURNAMENT · ' + roundLabel.toUpperCase() + ' · MATCH ' + scoreStr;
@@ -10652,14 +10872,14 @@
             + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
         }
       }
-      tournPublish();
+      _hold(tournPublish);
       renderBracket();
       updateMatchBanner();
       return;
     }
 
     // ── Standard Bo1 path ───────────────────────────────────────
-    propagateWinner(matchCtx.rounds, ri, mi, winner.name);
+    if (!_endRemote) propagateWinner(matchCtx.rounds, ri, mi, winner.name);
     var isChampionship = (ri === matchCtx.rounds.length - 1);
     if (isChampionship) matchCtx.champion = winner.name;
     showSummary(winner);
@@ -10677,7 +10897,7 @@
           + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
       }
     }
-    tournPublish();
+    _hold(tournPublish);
     renderBracket();
     updateMatchBanner();
   }
@@ -10899,39 +11119,6 @@
     askFirst();
   }
 
-  function checkTeamWinCondition() {
-    if (!matchCtx || !matchCtx.teams) return;
-
-    if (matchCtx.vsOne) {
-      // vsOne: team wins if solo is eliminated; solo wins if team pool hits 0
-      var soloAlive = players[matchCtx.soloIdx] && !players[matchCtx.soloIdx].eliminated;
-      var teamAlive = teamLP.length > 0 && teamLP[0] > 0;
-      if (!soloAlive || !teamAlive) {
-        var winTeamIdx = !soloAlive ? 0 : 1; // 0=team wins, 1=solo wins
-        setTimeout(function() { showTeamSummary(winTeamIdx); }, 900);
-      }
-      return;
-    }
-
-    if (matchCtx.separateLP) {
-      // Separate LP: team loses when ALL members are eliminated
-      var aAlive = matchCtx.teams[0].some(function(pi) { return players[pi] && !players[pi].eliminated; });
-      var bAlive = matchCtx.teams[1].some(function(pi) { return players[pi] && !players[pi].eliminated; });
-      if (!aAlive || !bAlive) {
-        var winTeamIdx = aAlive ? 0 : 1;
-        setTimeout(function() { showTeamSummary(winTeamIdx); }, 900);
-      }
-      return;
-    }
-    // Shared LP: team loses when the pool hits 0
-    if (!teamLP.length) return;
-    var aAlive = teamLP[0] > 0;
-    var bAlive = teamLP[1] > 0;
-    if (!aAlive || !bAlive) {
-      var winTeamIdx = aAlive ? 0 : 1;
-      setTimeout(function() { showTeamSummary(winTeamIdx); }, 900);
-    }
-  }
 
   function showTeamSummary(winTeamIdx) {
     var winName = matchCtx.teamNames[winTeamIdx];
@@ -10939,7 +11126,7 @@
     var sub = document.getElementById('summarySubtitle');
     if (sub) sub.textContent = 'TEAM BATTLE · ' + matchCtx.format.toUpperCase() + (matchCtx.vsOne ? '' : matchCtx.separateLP ? ' · SEPARATE LP' : ' · SHARED LP');
     // update roster for all players
-    players.forEach(function(p, i) {
+    if (!(_fbRoom && _fbSpectator)) players.forEach(function(p, i) {
       var k = p.name.trim().toLowerCase();
       if (!roster[k]) roster[k] = {name:p.name.trim(), w:0, l:0, f:0, duels:0};
       roster[k].duels = (roster[k].duels||0) + 1;
@@ -10953,18 +11140,18 @@
       var dLines = ['**Mode:** Team Battle · ' + matchCtx.format.toUpperCase() + ' · **Time:** ' + _fmtClock(gameSeconds)];
       matchCtx.teams.forEach(function(team, ti) {
         var names = team.map(function(pi) { return players[pi] ? players[pi].name : '?'; }).join(', ');
-        var lpStr = matchCtx.separateLP ? '' : ' — ' + (teamLP[ti] || 0).toLocaleString() + ' LP';
+        var lpStr = matchCtx.separateLP || (matchCtx.vsOne && ti === 1) ? '' : ' — ' + (teamLP[ti] || 0).toLocaleString() + ' LP';
         dLines.push((ti === winTeamIdx ? '👑 ' : '💀 ') + '**' + matchCtx.teamNames[ti] + '**' + lpStr + ': ' + names);
       });
-      discordPostDuelResult('🏆 ' + winName + ' wins!', dLines);
-    } catch(e) {}
+      if (_discordReady() && !_endRemote) _hold(function() { discordPostDuelResult('🏆 ' + winName + ' wins!', dLines); });
+    } catch(e) { console.warn(e); }
     var grid = document.getElementById('summaryGrid');
     grid.innerHTML = matchCtx.teams.map(function(team, ti) {
       var isWin = (ti === winTeamIdx);
       return '<div class="summary-card' + (isWin ? ' winner-card' : '') + '" style="grid-column:span 1;">'
         + (isWin ? '<div class="summary-crown">&#x1F451;</div>' : '')
         + '<div class="summary-player-name" style="font-size:12px;letter-spacing:3px;">' + matchCtx.teamNames[ti] + '</div>'
-        + '<div style="font-family:\'Cinzel Decorative\',serif;font-size:16px;color:var(--gold);margin:6px 0;">' + (teamLP[ti]||0).toLocaleString() + ' LP</div>'
+        + '<div style="font-family:\'Cinzel Decorative\',serif;font-size:16px;color:var(--gold);margin:6px 0;">' + (matchCtx.vsOne && ti === 1 ? (players[matchCtx.soloIdx] ? players[matchCtx.soloIdx].lp : 0) : matchCtx.separateLP ? team.reduce(function(a, k) { return a + (players[k] ? players[k].lp : 0); }, 0) : (teamLP[ti]||0)).toLocaleString() + ' LP</div>'
         + team.map(function(pi) {
             var p = players[pi];
             return '<div style="font-family:\'Cinzel\',serif;font-size:10px;color:var(--dim);margin:3px 0;">' + (p ? escHtml(p.name) : '?') + '</div>';
@@ -10973,7 +11160,8 @@
     }).join('');
     var btns = document.getElementById('summaryButtons');
     if (btns) btns.innerHTML =
-      '<button class="summary-btn gold" onclick="closeSummary(false)">&#x21A9; Review Board</button>'
+      '<button class="summary-btn gold" onclick="teamRematch()">&#x1F503; Rematch</button>'
+      + '<button class="summary-btn dim" onclick="closeSummary(false)">&#x21A9; Review Board</button>'
       + '<button class="summary-btn dim" onclick="openMatchHistory();">&#x1F4CB; Match Record</button>'
       + '<button class="summary-btn dim" onclick="closeSummary(true)">&#x2715; New Game</button>';
     document.getElementById('summaryOverlay').classList.add('show');
@@ -11036,10 +11224,11 @@
       label.textContent = '👑 KotH' + (streak > 1 ? ' · ' + streak + ' streak' : '');
       bbtn.style.display = 'none';
       var champ = matchCtx.champion || (players[0] ? players[0].name : '');
-      var next  = matchCtx.queue && matchCtx.queue.length > 0 ? matchCtx.queue[0] : '—';
+      var next  = matchCtx.challenger || (matchCtx.queue && matchCtx.queue[0]) || '—', after = matchCtx.queue && matchCtx.queue[0];
+      champ = players[0] && players.length === 2 ? players[0].name : champ;   // the duel on the board, not the one after it
       score.innerHTML = '<span class="banner-player" style="color:var(--gold)">👑 ' + champ + '</span>'
         + '<span class="banner-vs">vs</span>'
-        + '<span class="banner-player">' + next + '</span>';
+        + '<span class="banner-player">' + next + '</span>' + (after && after !== next && after !== champ ? '<span class="banner-vs">then ' + after + '</span>' : '');
     } else {
       banner.classList.remove('visible');
       if (bbtn) bbtn.style.display = 'none';
@@ -11864,6 +12053,7 @@
       MAX_LP:       MAX_LP,
       wagerDuel:    !!window._wagerDuel,
       dueling:      !!dueling,
+      end:          _endInfo && _endInfo.gid === _fbGameId ? _endInfo : null,
       clock:        { g: gameSeconds || 0, t: turnSeconds || 0, run: !!timerRunning },
       ts:           Date.now()
     };
@@ -11902,10 +12092,11 @@
   }
   function _applyGuest(data) {
     if (!data || !data.players || !(data.ts > _lastGuestTs)) return;
+    data = _netClean(data);
     var stale = (data.base || 0) < _lastActTs, other = data.gameId !== _fbGameId;
     _lastGuestTs = data.ts;
     if (stale && other) { fbPushState(true); return; }   // it was still on the previous game
-    var wasT = activeTurn, wasP = currentPhase, wasN = globalTurnNum;
+    var wasT = activeTurn, wasP = currentPhase, wasN = globalTurnNum, wasG = _fbGameId;
     _fbApplying = true;
     players = _fbMerge(data.players, data.gameId, true);
     if (!stale) {
@@ -11921,15 +12112,28 @@
     render();
     updateMatchBanner();
     renderTurnLabel();
+    if (wasG !== _fbGameId) _netNewGame();
+    if (data.clock && (wasG !== _fbGameId || !!data.clock.run !== timerRunning) && !data.end) _syncClock(data);
     _fbApplying = false;
     _tpKey = _tpNow();
+    if (!stale) _endSync(data.end);
     if (wasT !== activeTurn || wasN !== globalTurnNum) _turnBanner(activeTurn); else if (wasP !== currentPhase) _phaseBanner();
     fbPushState(true);
     _chCheckEnd();
   }
 
+  /** Text from another device goes into the page in places that don't escape it, so markup never gets in. */
+  function _netClean(v) { return JSON.parse(JSON.stringify(v).replace(/[<>]/g, '')); }
+  /** The other device started another duel: this one's results screen and undo history belong to the old one. */
+  function _netNewGame() {
+    _flushHolds(); clearTimeout(_endT); _doneGid = null; _endInfo = null; _lastOut = null; lpHistory = {}; gameLog = []; logEventId = 0; firstBlood = null;
+    var n = players.length; lpOverTime = players.map(function() { return [MAX_LP]; }); biggestHit = Array(n).fill(0); turnLogs = players.map(function() { return []; }); playerTotalTurnTime = Array(n).fill(0); panelState = Array(n).fill(null);
+    counterTokens = players.map(function(p, i) { return counterTokens[i] || []; }); playerColors = players.map(function(p, i) { return playerColors[i] || PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]; });
+    document.getElementById('summaryOverlay').classList.remove('show'); render();
+  }
   function _applySnapshot(snap) {
     if (!snap) return;
+    snap = _netClean(snap); var wasG = _fbGameId;
     _fbApplying = true;
     var wasT = _fbGotHost ? activeTurn : -1, wasP = currentPhase, wasN = globalTurnNum;   // (v91) show the other device's turn / phase changes too
     var first = !_fbGotHost;
@@ -11949,12 +12153,14 @@
     teamLP        = snap.teamLP       || [];
     if (snap.MAX_LP) MAX_LP = snap.MAX_LP;
     if (snap.dueling !== undefined) dueling = !!snap.dueling;
-    if (first || _fbSpectator) _syncClock(snap);   // a spectator's clock follows the duel
+    if (wasG !== _fbGameId) _netNewGame();
+    if (first || _fbSpectator || wasG !== _fbGameId || snap.clock && !!snap.clock.run !== timerRunning && !snap.end) _syncClock(snap);   // a spectator's clock follows the duel
     render();
     updateMatchBanner();
     renderTurnLabel();
     _fbApplying = false;
     if (wasT >= 0) { if (wasT !== activeTurn || wasN !== globalTurnNum) _turnBanner(activeTurn); else if (wasP !== currentPhase) _phaseBanner(); }
+    _endSync(snap.end);
     _chCheckEnd();
   }
 
@@ -12213,7 +12419,7 @@
   }
   window.addEventListener('load', function() {
     ['adjustLP', 'nextTurn', 'prevTurn', 'setPhase', 'advancePhase', 'toggleElim', 'surrenderPlayer', 'undoLP', 'secondChance', 'resetAllLP', 'confirmNewGame', 'resetGame', 'timerToggle', 'applyHalfLP',
-     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch'].forEach(function(n) {
+     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch', 'teamRematch', 'bestOfNextDuel', 'bo3NextGame', 'tournamentNextMatch', 'kothNextMatch', 'kothReplay', 'kothEditQueue', 'undoResult'].forEach(function(n) {
       var f = window[n]; if (typeof f !== 'function') { console.warn('watch guard: no', n); return; }
       window[n] = function() { if (_watchOnly()) return; return f.apply(this, arguments); };
     });
@@ -12371,14 +12577,12 @@
   }
 
   /** A synced update ended the duel (the other device dealt the last hit): show the result here too. */
-  var _chEndShown = false;
   function _chCheckEnd() {
-    if (!_challenge || _chEndShown || gameMode !== 'standard' || players.length !== 2) return;
+    if (!_challenge || _doneGid === _fbGameId || gameMode !== 'standard' || players.length !== 2) return;
     var alive = players.filter(function(p) { return !p.eliminated; });
     if (alive.length !== 1) return;
     var ov = document.getElementById('summaryOverlay');
     if (ov && ov.classList.contains('show')) return;
-    _chEndShown = true;
     checkWinCondition();
   }
 
@@ -18876,7 +19080,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 92;
+  var APP_VERSION = 93;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -19037,6 +19241,7 @@
   // Surrender
   function surrenderPlayer(i) {
     openConfirm(players[i].name + ' forfeits?', function() {
+      _lastOut = { i: i, lp: players[i].lp, roster: _clone(roster) }; players[i].prevLP = players[i].lp;
       players[i].lp = 0;
       players[i].eliminated = true;
       players[i].forfeited  = true;
@@ -19370,7 +19575,8 @@
 
       // ── LP — UNDO ────────────────────────────────────────────
       if (/^(undo|take back|revert|undo lp)/.test(t)) {
-        undoLP(activeTurn); setResult('Undone ✓','ok'); return;
+        var lastHit = gameLog.length ? gameLog[gameLog.length - 1].target : activeTurn;   // (v93) the last change, whoever took it
+        undoLP(lastHit); setResult('Undone: ' + players[lastHit].name + ' ✓','ok'); return;
       }
 
       // ── LP — RESET ───────────────────────────────────────────
@@ -19408,7 +19614,8 @@
       // KotH next challenger
       if (gameMode === 'koth' && /^(next challenger|next match|next opponent|send in the next)/.test(t)) {
         if (matchCtx && matchCtx.queue && matchCtx.queue.length > 0) {
-          kothNextMatch(); setResult('Next challenger: ' + matchCtx.queue[0] + ' ✓', 'ok');
+          var nextUp = matchCtx.queue[0];
+          kothNextMatch(); setResult('Next challenger: ' + nextUp + ' ✓', 'ok');
         } else {
           setResult('Queue is empty', 'err');
         }
@@ -20028,6 +20235,9 @@
     var loserName = loser ? loser.name : '';
 
     // Track all-time KotH wins
+    if (!matchCtx.allTime) matchCtx.allTime = {};
+    if (!matchCtx.queue) matchCtx.queue = [];
+    if (!_endRemote) {
     if (!matchCtx.allTime[winner.name]) matchCtx.allTime[winner.name] = 0;
     matchCtx.allTime[winner.name]++;
 
@@ -20043,6 +20253,7 @@
     }
 
     matchCtx.duelNum++;
+    }
     showSummary(winner);
 
     // Patch summary subtitle and buttons
@@ -20059,12 +20270,14 @@
           '<button class="summary-btn gold" onclick="kothNextMatch()">⚔️ Next: ' + nextChallenger + '</button>'
           + '<button class="summary-btn" style="color:#c0a0ff;border-color:rgba(160,120,255,0.4);" onclick="kothEditQueue()">📋 Edit Queue</button>'
           + '<button class="summary-btn dim" onclick="openMatchHistory();">📋 Match Record</button>'
+          + '<button class="summary-btn dim" onclick="closeSummary(false)">↩ Review Board</button>'
           + '<button class="summary-btn dim" onclick="closeSummary(true)">✕ End KotH</button>';
       } else {
         // Queue exhausted — champion is unchallenged
         btns.innerHTML =
           '<button class="summary-btn gold" onclick="kothEditQueue()">📋 Add More Players</button>'
           + '<button class="summary-btn dim" onclick="openMatchHistory();">📋 Match Record</button>'
+          + '<button class="summary-btn dim" onclick="closeSummary(false)">↩ Review Board</button>'
           + '<button class="summary-btn dim" onclick="closeSummary(true)">✕ End KotH</button>';
         if (sub) sub.textContent = '👑 ' + matchCtx.champion.toUpperCase() + ' REIGNS SUPREME!';
       }
@@ -20127,11 +20340,13 @@
           '<button class="summary-btn gold" onclick="kothNextMatch()">⚔️ Next: ' + nextChallenger + '</button>'
           + '<button class="summary-btn" style="color:#c0a0ff;border-color:rgba(160,120,255,0.4);" onclick="kothEditQueue()">📋 Edit Queue</button>'
           + '<button class="summary-btn dim" onclick="openMatchHistory();">📋 Match Record</button>'
+          + '<button class="summary-btn dim" onclick="closeSummary(false)">↩ Review Board</button>'
           + '<button class="summary-btn dim" onclick="closeSummary(true)">✕ End KotH</button>';
       } else {
         btns.innerHTML =
           '<button class="summary-btn gold" onclick="kothEditQueue()">📋 Add More Players</button>'
           + '<button class="summary-btn dim" onclick="openMatchHistory();">📋 Match Record</button>'
+          + '<button class="summary-btn dim" onclick="closeSummary(false)">↩ Review Board</button>'
           + '<button class="summary-btn dim" onclick="closeSummary(true)">✕ End KotH</button>';
         if (sub) sub.textContent = '👑 ' + matchCtx.champion.toUpperCase() + ' — Queue Empty';
       }
@@ -20156,11 +20371,11 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="93"><span class="tut-ver">v93</span>&#x1F4BE; <strong>Duels survive a refresh</strong> — every mode picks up where it was. Undoing a knockout takes the result back, both players at 0 is a draw, and results show on both synced devices</div>
           <div class="tut-new" data-since="92"><span class="tut-ver">v92</span>&#x1F4E1; <strong>Synced rooms fixed</strong> — refreshing keeps you in the room, your opponent's changes reach the host, and a bar shows who is hosting, dueling or watching</div>
           <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search and 🎲 coin &amp; dice sit in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
           <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
           <div class="tut-new" data-since="88"><span class="tut-ver">v88</span>&#x2728; <strong>Smoother and flashier</strong> — new star background, rolling life points, hit sparks, a draining damage bar, turn banners and Extra Deck light pillars. Faster start, bigger damage buttons, and Reduce Motion is respected. Card scanning was removed</div>
-          <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
         </div>
         <div class="tut-note">Shows changes from the last 30 versions.</div>
       </div>
