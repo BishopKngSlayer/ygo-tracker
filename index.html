@@ -18663,14 +18663,11 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 89;
+  var APP_VERSION = 90;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
-    // What's New keeps only changes from the last 20 versions: an item tagged data-since="N" goes once APP_VERSION - N > 20.
-    document.querySelectorAll('#tutWhatsNew .tut-new').forEach(function(el) {
-      var since = parseInt(el.getAttribute('data-since'), 10);
-      el.style.display = (!isNaN(since) && APP_VERSION - since > 20) ? 'none' : '';
-    });
+    // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
+    document.querySelectorAll('#tutWhatsNew .tut-new').forEach(function(el, i) { el.style.display = i < 5 ? '' : 'none'; });
   }
   var _tutorialSlide = 0;
   var _tutorialTotal = 13;   // recounted from the markup every time the tutorial opens, so adding a slide needs no edit here
@@ -19946,24 +19943,9 @@
         <div class="tut-list" id="tutWhatsNew">
           <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
           <div class="tut-new" data-since="88"><span class="tut-ver">v88</span>&#x2728; <strong>Smoother and flashier</strong> — new star background, rolling life points, hit sparks, a draining damage bar, turn banners and Extra Deck light pillars. Faster start, bigger damage buttons, and Reduce Motion is respected. Card scanning was removed</div>
-          <div class="tut-new" data-since="87"><span class="tut-ver">v87</span>&#x1F528; <strong>Hand Lab in the ✦ menu</strong> — jump straight into the Hand Lab with your saved deck</div>
           <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
           <div class="tut-new" data-since="85"><span class="tut-ver">v85</span>&#x1F4CD; <strong>Hand Lab zones &amp; drag and drop</strong> — after a Summon, pick the zone (Fusion / Synchro / Xyz can use any Main Monster Zone, Link Monsters follow Link Arrows), and drag cards onto zones and piles (hold, then drag on touch screens)</div>
-          <div class="tut-new" data-since="84"><span class="tut-ver">v84</span>&#x1F9EC; <strong>Fusion Types checked</strong> — material lines with a bracketed Type list are read: Berfomet the Mythical King needs 2 monsters of different Types from Beast, Fiend or Illusion</div>
-          <div class="tut-new" data-since="83"><span class="tut-ver">v83</span>&#x1F4B8; <strong>Hand Lab costs first</strong> — "by discarding / Tributing / banishing…" costs are asked for (Nightmare Apprentice), and a card only moves once its cost is paid</div>
           <div class="tut-new" data-since="82"><span class="tut-ver">v82</span>&#x1F0A0; <strong>Hand Lab duel mat &amp; Set</strong> — the field is laid out like a real mat (Extra Monster, Monster, Spell &amp; Trap, Field and Pendulum Zones), Set cards go face-down with their name showing, and "you can also… at activation" costs are optional</div>
-          <div class="tut-new" data-since="80"><span class="tut-ver">v80</span>&#x1F517; <strong>Hand Lab: Link, Synchro, Xyz, Ritual &amp; Pendulum</strong> — Extra Deck monsters you can make glow, pick the materials, Xyz materials stay attached, Ritual Spells and Pendulum Zones work</div>
-          <div class="tut-new" data-since="79"><span class="tut-ver">v79</span>&#x1F514; <strong>Hand Lab triggers</strong> — "when this card is Summoned / sent to the GY / banished" effects pop up to use, and extra Normal Summons (Floowandereeze, Ritual Beast) are tracked</div>
-          <div class="tut-new" data-since="78"><span class="tut-ver">v78</span>&#x25B6; <strong>Hand Lab: Use does the effect</strong> — pick the card it searches, sends or summons, pay discard/Tribute costs, and draws, mills and Pot of Prosperity run by themselves</div>
-          <div class="tut-new" data-since="77"><span class="tut-ver">v77</span>&#x1F50D; <strong>Sharper card connections</strong> — searches can find another copy of the card itself, “except …” and Level / Fusion / Link limits are respected, and the Hand Lab shows matching cards that aren’t in the Deck</div>
-          <div class="tut-new" data-since="76"><span class="tut-ver">v76</span>&#x1FA99; <strong>Hand Lab tokens &amp; opponent</strong> — token effects make their tokens, + Token adds your own, and an opponent’s field for monsters you can take, tribute or use in "either field" Fusions</div>
-          <div class="tut-new" data-since="75"><span class="tut-ver">v75</span>&#x1F300; <strong>Hand Lab Fusion Summons</strong> — use a Fusion card, tap the glowing materials, then the Fusion Monster; materials go to the GY, banishment or Deck as the card says</div>
-          <div class="tut-new" data-since="74"><span class="tut-ver">v74</span>&#x1F528; <strong>Hand Lab turns</strong> — phase buttons, Next turn (draws, resets once-per-turn), cards that can do something now glow, and Use buttons for each effect</div>
-          <div class="tut-new" data-since="73"><span class="tut-ver">v73</span>⚔️ <strong>Battle quick hits</strong> — 50 / 100 / 500 / 1000 buttons in the Battle panel (work with ×2 and Undo battle)</div>
-          <div class="tut-new" data-since="72"><span class="tut-ver">v72</span>➖ <strong>Damage buttons</strong> — quick damage is now 50 / 100 / 500 / 1000 (Effect and Battle, and Damage All)</div>
-          <div class="tut-new" data-since="70"><span class="tut-ver">v70</span>🏟️ <strong>Active tournament button</strong> — find your match and get a duel room link from Omega; card details show ban list dates, similar cards and tournament pairings; Duel and menu buttons moved to the bottom bar</div>
-          <div class="tut-new" data-since="69"><span class="tut-ver">v69</span>🏷️ <strong>Advanced view labels</strong> — Summon lines (Ritual, alternate Xyz/Link material, Normal Summon without Tributing) and material rules are no longer shown as chain-starting effects</div>
-          <div class="tut-new" data-since="68"><span class="tut-ver">v68</span>⚡ <strong>Deck Forge on phones</strong> — Search / Deck / Analysis tabs, header buttons fit, nothing cut off the edge</div>
         </div>
         <div class="tut-note">Shows changes from the last 30 versions.</div>
       </div>

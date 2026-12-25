@@ -1,5 +1,5 @@
 /* ── YGO Tracker Service Worker ── */
-const CACHE_NAME = 'ygo-tracker-v89';     // the app itself: replaced on every deploy
+const CACHE_NAME = 'ygo-tracker-v90';     // the app itself: replaced on every deploy
 const LIB_CACHE = 'ygo-lib-1';            // fonts + Firebase SDK: kept across deploys (bump only if they change)
 const IMG_CACHE = 'ygo-img-1';            // card art for offline use: kept across deploys
 const IMG_MAX = 250;                      // oldest card images go first
