@@ -1821,6 +1821,20 @@
   .cd-btn.close { color:var(--dim); border-color:rgba(96,96,160,0.3); }
   .cd-btn.close:hover { color:var(--text); }
 
+  /* (v92) role bar, card tags, spectator lock */
+  #syncBar { display:flex; align-items:center; gap:12px; flex-shrink:0; width:100%; min-height:40px; padding:4px 12px; position:relative; z-index:2; background:rgba(10,14,28,.92); border:none; border-bottom:1px solid rgba(120,150,255,.25); color:var(--text); font-family:'Rajdhani',sans-serif; font-size:14px; text-align:left; cursor:pointer; }
+  .sb-role { flex:none; padding:3px 10px; border-radius:99px; font-size:13px; font-weight:700; white-space:nowrap; border:1px solid; }
+  .sb-role.host { color:#ffd86b; border-color:rgba(255,216,107,.6); background:rgba(201,162,39,.18); } .sb-role.duelist { color:#8fc4ff; border-color:rgba(110,170,255,.6); background:rgba(60,110,220,.2); }
+  .sb-role.watch { color:#cfa8ff; border-color:rgba(190,140,255,.6); background:rgba(130,70,210,.2); } .sb-role.none { color:var(--dim); border-color:rgba(255,255,255,.2); }
+  .sb-ps { flex:1; min-width:0; display:flex; align-items:center; gap:8px; } .sb-ps small { color:var(--dim); } .sb-p { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sb-p i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; background:#4be08a; } .sb-p.off i { background:#ff6b5e; } .sb-p.empty i { background:#777; } .sb-p em { font-style:normal; font-size:12px; color:#ff9d92; } .sb-p.empty em { color:var(--dim); }
+  .sb-off { flex:1; color:#ffb84d; font-weight:700; } .sb-rt { flex:none; margin-left:auto; display:flex; gap:10px; font-size:13px; color:#b9bde0; white-space:nowrap; }
+  .sync-chip { position:absolute; top:-1px; left:14px; z-index:3; padding:1px 8px 3px; border-radius:0 0 6px 6px; font-size:10px; font-weight:700; letter-spacing:1px; color:#c9cdf0; background:#1c2140; border:1px solid rgba(140,150,220,.45); border-top:none; pointer-events:none; } .sync-chip.me { color:#0b1a0f; background:#5fe39a; border-color:#5fe39a; } .sync-chip.off { opacity:.55; }
+  @media (max-width:480px) { #syncBar { gap:8px; padding:4px 8px; font-size:13px; } .sb-role { font-size:12px; padding:2px 8px; } .sb-rt { font-size:12px; gap:6px; } .sb-p em { font-size:0; } .sb-p.off em::after { content:'off'; font-size:11px; } }
+  body.sync-watch .toggle-btn, body.sync-watch .btn-elim, body.sync-watch .btn-surrender, body.sync-watch .phase-step:not(.current), body.sync-watch .turn-controls .btn, body.sync-watch #timerToggleBtn { opacity:.35; }
+  body.sync-watch .player-name { pointer-events:none; }
+  .sp-t { margin:14px 0 6px; text-align:center; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--dim); } .sp-r { display:flex; align-items:center; gap:10px; min-height:40px; padding:4px 10px; margin:4px 0; border-radius:8px; background:rgba(255,255,255,.04); font-size:15px; } .sp-r.dim { color:var(--dim); justify-content:center; }
+
   /* (v91) coin, dice and who-goes-first */
   .cd-wrap { width:min(420px, 94vw); min-width:0; max-height:92vh; overflow-y:auto; }
   #coinDiceModal .cd-btn, .wz-again { min-height:44px; font-size:12px; border-radius:8px; }
@@ -4635,6 +4649,7 @@
   <button class="tourn-btn view" id="bannerBracketBtn" onclick="openBracketModal()" style="display:none;">&#x1F3C6; Bracket</button>
 </div>
 
+<button id="syncBar" style="display:none" onclick="openSyncModal()" aria-label="Room and role"></button>
 <div class="grid" id="playerGrid"></div>
 
 <div class="turn-controls">
@@ -5216,7 +5231,7 @@
       <div id="syncRoomIdle">
         <p class="sync-info" style="text-align:center;margin-bottom:16px;line-height:1.7;">
           Host a room and send your opponent the join link.<br>
-          <span style="color:var(--dim);font-size:10px;">Each player controls their own LP. Turn &amp; phase controlled by host.</span>
+          <span style="color:var(--dim);font-size:10px;">You host as Player 1. Your opponent joins as Player 2, and anyone else can watch.</span>
         </p>
         <div class="sync-row" style="margin-bottom:14px;justify-content:center;">
           <button class="sync-btn host" style="padding:12px 28px;font-size:12px;" onclick="hostRoom()">⚡ Host Duel</button>
@@ -5225,7 +5240,7 @@
         <div class="sync-row" style="margin-bottom:8px;">
           <input class="sync-input mono" id="joinCodeInput" placeholder="ROOM CODE" maxlength="6"
             style="flex:1;text-transform:uppercase;letter-spacing:4px;font-size:16px;text-align:center;" oninput="this.value=this.value.replace(/\D/g,'')">
-          <button class="sync-btn join" onclick="joinRoom()">Join</button>
+          <button class="sync-btn join" onclick="joinAsk()">Join</button>
         </div>
         <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);text-align:center;margin:10px 0;">— OR PASTE THE JOIN LINK —</div>
         <div class="sync-row">
@@ -5242,7 +5257,7 @@
         <div id="syncHostStatus" style="display:none;">
           <!-- Copyable join link -->
           <div style="margin:10px 0 4px;">
-            <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;text-align:center;">SEND THIS LINK TO YOUR OPPONENT</div>
+            <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;text-align:center;">SEND THIS LINK TO YOUR OPPONENT AND ANYONE WATCHING</div>
             <div class="sync-row" style="gap:6px;">
               <input class="sync-input mono" id="syncShareLink" readonly
                 style="flex:1;font-size:10px;letter-spacing:0;color:#88ccff;cursor:text;">
@@ -5250,16 +5265,14 @@
             </div>
           </div>
           <div class="sync-status connected" style="margin-top:8px;">🟢 HOSTING — your LP pushes live</div>
-          <div id="syncGuestStatus" class="sync-status idle" style="margin-top:6px;">⏳ Waiting for opponent to join…</div>
+          
         </div>
 
         <div id="syncViewStatus" style="display:none;">
-          <div class="sync-status viewing" style="margin-top:10px;">🔵 JOINED — you control your LP (right card)</div>
-          <p class="sync-info" style="text-align:center;margin-top:8px;">
-            Turn &amp; phase are controlled by the host.<br>Adjust your own LP freely — it syncs live.
-          </p>
+          <div class="sync-status viewing" id="syncViewText" style="margin-top:10px;"></div>
         </div>
 
+        <div id="syncPeople"></div>
         <div style="margin-top:16px;display:flex;justify-content:center;">
           <button class="sync-btn leave" onclick="leaveRoom()">✕ Leave Room</button>
         </div>
@@ -6233,7 +6246,7 @@
     return false;
   }
   function _duelBtnShouldShow() {
-    if (!_duelBtnVisible || dueling) return false;
+    if (!_duelBtnVisible || dueling || _fbSpectator) return false;
     if (gameMode !== 'standard' || matchCtx) return false;               // tournament, best-of, team, king of the hill
     if (typeof timerRunning !== 'undefined' && timerRunning) return false;
     if (_radialOpen) return false;
@@ -6693,6 +6706,7 @@
   function updateTurnLabel() {
     const el = document.getElementById('turnLabel');
     fbPushState(); // host sync after every render
+    if (_fbRoom || _challenge) _syncBar();   // tags are re-added after the cards are rebuilt
     if (_fbRoom && !_fbIsHost) fbPushGuestState(); // guest sync too
     // Update turn counter display
     const tc = document.getElementById('turnCounterDisplay');
@@ -7397,7 +7411,7 @@
       }
     }
     // Rule: auto-eliminate if turn exceeds limit
-    if (gameRules.turnTimeLimit) {
+    if (gameRules.turnTimeLimit && !_fbSpectator) {
       var limitSecs = (gameRules.turnTimeMinutes || 10) * 60;
       if (turnSeconds >= limitSecs && activeTurn < players.length && !players[activeTurn].eliminated) {
         players[activeTurn].eliminated = true;
@@ -11752,10 +11766,18 @@
       if (linkEl) linkEl.value = _buildJoinLink(_fbRoom);
       var hs = document.getElementById('syncHostStatus');
       var vs = document.getElementById('syncViewStatus');
-      var gs = document.getElementById('syncGuestStatus');
       if (hs) hs.style.display = _fbIsHost ? 'block' : 'none';
       if (vs) vs.style.display = !_fbIsHost ? 'block' : 'none';
-      if (gs) gs.style.display = _fbIsHost ? 'block' : 'none';
+      var vt = document.getElementById('syncViewText');
+      if (vt) vt.textContent = _fbSpectator ? '👀 SPECTATOR: you see everything live but can\'t change the board' : '⚔️ DUELIST: life points, turns and phases sync both ways';
+      var pl = document.getElementById('syncPeople');
+      if (pl) {
+        var ks = Object.keys(_people).sort(function(a, b) { return 'hdw'.indexOf(_people[a].role[0]) - 'hdw'.indexOf(_people[b].role[0]); });
+        pl.innerHTML = '<div class="sp-t">IN THIS ROOM</div>' + ks.map(function(k) {
+          var q = _people[k], n = q.role !== 'watch' && players[q.slot] ? escHtml(players[q.slot].name) : 'Watching';
+          return '<div class="sp-r"><b class="sb-role ' + q.role + '">' + (_ROLE_T[q.role] || '') + '</b><span>' + n + (k === _pid ? ' (you)' : '') + '</span></div>';
+        }).join('') + (ks.some(function(k) { return _people[k].role === 'duelist'; }) ? '' : '<div class="sp-r dim">⏳ Waiting for an opponent to join…</div>');
+      }
     } else {
       idle.style.display = 'block';
       conn.style.display = 'none';
@@ -11791,7 +11813,7 @@
       if (/^\d{6}$/.test(val)) code = val;
     }
     if (!code || code.length !== 6) { alert('Paste the full join link, e.g. https://...?room=123456'); return; }
-    joinRoom(code.toUpperCase());
+    joinAsk(code);
   }
 
   function _genRoomCode() {
@@ -11841,32 +11863,77 @@
       teamLP:       teamLP.slice(),
       MAX_LP:       MAX_LP,
       wagerDuel:    !!window._wagerDuel,
+      dueling:      !!dueling,
+      clock:        { g: gameSeconds || 0, t: turnSeconds || 0, run: !!timerRunning },
       ts:           Date.now()
     };
   }
 
-  function fbPushState() {
+  /* Who wins when both devices act at once (v92). LP merges per player (_fbMerge). Turn, phase and "new game" can't be merged, so:
+     `_lastActTs` = when the HOST last changed one of them; the opponent's snapshot carries `base` = the ts of the last host state it
+     had seen. base older than _lastActTs → it hadn't seen the host's change, so only its LP is taken.
+     After applying the opponent's change the host sends the merged board back (`echo`, with `gts` = the opponent snapshot it answers),
+     so spectators and a refreshed page see it too; the opponent ignores echoes older than its own last change. */
+  var _lastActTs = 0, _tpKey = '', _lastGuestTs = 0, _lastGuestPushTs = 0, _fbBase = 0, _pushEcho = true;
+  function _tpNow() { return [_fbGameId, globalTurnNum, activeTurn, currentPhase, gameMode].join('|'); }
+  function fbPushState(echo) {
     if (!_fbIsHost || !_fbDb || !_fbRoom || _fbApplying) return;
+    var k = _tpNow(); if (k !== _tpKey) { _tpKey = k; _lastActTs = Date.now(); }
+    if (echo !== true) _pushEcho = false;
     clearTimeout(_fbPushTimer);
     _fbPushTimer = setTimeout(function() {
-      _lastHostPushTs = Date.now();
-      _fbDb.ref('rooms/' + _fbRoom + '/state').set(_getGameSnapshot()).catch(function(e) {
+      if (!_fbIsHost || !_fbRoom) return;
+      var snap = _getGameSnapshot(); snap.gts = _lastGuestTs; if (_pushEcho) snap.echo = true;
+      _pushEcho = true; _lastHostPushTs = snap.ts;
+      _fbDb.ref('rooms/' + _fbRoom + '/state').set(snap).catch(function(e) {
         console.warn('Firebase push failed:', e);
       });
+      _sessTouch();
     }, 120);
   }
 
-  // Guest pushes full game state so host sees all changes (LP, phases, turns)
+  /* The opponent's full board. It goes to /duelist: the database rules reject full boards at the old /guest path (found Dec 25, v92),
+     so before v92 the opponent's changes never reached the host. */
   function fbPushGuestState() {
     if (_fbIsHost || _fbSpectator || !_fbGotHost || !_fbDb || !_fbRoom || _fbApplying) return;
-    _fbDb.ref('rooms/' + _fbRoom + '/guest').set(_getGameSnapshot()).catch(function(e) { console.warn('Guest push failed:', e); });
+    var snap = _getGameSnapshot(); snap.base = _fbBase; _lastGuestPushTs = snap.ts;
+    _fbDb.ref('rooms/' + _fbRoom + '/duelist').set(snap).catch(function(e) { console.warn('Guest push failed:', e); showToast('⚠️ Your change didn\'t reach the other device.', 'warning', 4000); });
+    _sessTouch();
+  }
+  function _applyGuest(data) {
+    if (!data || !data.players || !(data.ts > _lastGuestTs)) return;
+    var stale = (data.base || 0) < _lastActTs, other = data.gameId !== _fbGameId;
+    _lastGuestTs = data.ts;
+    if (stale && other) { fbPushState(true); return; }   // it was still on the previous game
+    var wasT = activeTurn, wasP = currentPhase, wasN = globalTurnNum;
+    _fbApplying = true;
+    players = _fbMerge(data.players, data.gameId, true);
+    if (!stale) {
+      activeTurn    = data.activeTurn   != null ? data.activeTurn : activeTurn;
+      currentPhase  = data.currentPhase != null ? data.currentPhase : currentPhase;
+      globalTurnNum = data.globalTurnNum|| globalTurnNum;
+      gameMode      = data.gameMode     || gameMode;
+      matchCtx      = data.matchCtx     || matchCtx;
+      if (data.MAX_LP) MAX_LP = data.MAX_LP;
+      dueling       = other ? !!data.dueling : (dueling || !!data.dueling);
+    }
+    teamLP = data.teamLP || teamLP;
+    render();
+    updateMatchBanner();
+    renderTurnLabel();
+    _fbApplying = false;
+    _tpKey = _tpNow();
+    if (wasT !== activeTurn || wasN !== globalTurnNum) _turnBanner(activeTurn); else if (wasP !== currentPhase) _phaseBanner();
+    fbPushState(true);
+    _chCheckEnd();
   }
 
   function _applySnapshot(snap) {
     if (!snap) return;
     _fbApplying = true;
     var wasT = _fbGotHost ? activeTurn : -1, wasP = currentPhase, wasN = globalTurnNum;   // (v91) show the other device's turn / phase changes too
-    _fbGotHost = true;
+    var first = !_fbGotHost;
+    _fbGotHost = true; _fbBase = snap.ts || 0;
     // Merge per player (newer change wins; host wins ties) instead of trusting either side blindly
     players       = snap.players ? _fbMerge(snap.players, snap.gameId, _fbIsHost) : players;
     activeTurn    = snap.activeTurn   != null ? snap.activeTurn : activeTurn;
@@ -11881,6 +11948,8 @@
     matchCtx      = snap.matchCtx     || null;
     teamLP        = snap.teamLP       || [];
     if (snap.MAX_LP) MAX_LP = snap.MAX_LP;
+    if (snap.dueling !== undefined) dueling = !!snap.dueling;
+    if (first || _fbSpectator) _syncClock(snap);   // a spectator's clock follows the duel
     render();
     updateMatchBanner();
     renderTurnLabel();
@@ -11902,6 +11971,7 @@
     if (window._fbState === 'loading') { _fbWhen(function () { hostRoom(codeOverride, slot); }); return; }
     if (!_fbInit()) { alert('Firebase connection failed. Check your internet connection.'); return; }
     var code = (typeof codeOverride === 'string' && codeOverride) ? codeOverride : _genRoomCode();
+    if (code !== codeOverride) _challenge = null;
     _fbRoom   = code;
     _fbIsHost = true;
     _fbSpectator = false;
@@ -11910,33 +11980,9 @@
     // Ensure 2 players for remote duel
     if (players.length < 2) { initPlayers(2); }
     fbPushState();
-    // Listen for guest state updates (full snapshot)
-    _fbGuestListener = _fbDb.ref('rooms/' + code + '/guest').on('value', function(snapshot) {
-      var data = snapshot.val();
-      if (!data || !data.players) return;
-      // Only apply if guest's timestamp is newer than our last push
-      if (data.ts && data.ts > (_lastHostPushTs || 0)) {
-        _fbApplying = true;
-        // Apply guest's state, merged per player (host wins ties)
-        players       = data.players ? _fbMerge(data.players, data.gameId, true) : players;
-        activeTurn    = data.activeTurn   != null ? data.activeTurn : activeTurn;
-        currentPhase  = data.currentPhase != null ? data.currentPhase : currentPhase;
-        globalTurnNum = data.globalTurnNum|| globalTurnNum;
-        gameMode      = data.gameMode     || gameMode;
-        matchCtx      = data.matchCtx     || matchCtx;
-        teamLP        = data.teamLP       || teamLP;
-        if (data.MAX_LP) MAX_LP = data.MAX_LP;
-        render();
-        updateMatchBanner();
-        renderTurnLabel();
-        _fbApplying = false;
-        _chCheckEnd();
-      }
-      // Update guest connected indicator
-      var gName = data.players && data.players[_fbGuestSlot] ? data.players[_fbGuestSlot].name : 'Guest';
-      var gs = document.getElementById('syncGuestStatus');
-      if (gs) { gs.textContent = '🟢 ' + gName + ' connected'; gs.className = 'sync-status connected'; }
-    });
+    // Listen for the opponent's changes (full board)
+    _fbGuestListener = _fbDb.ref('rooms/' + code + '/duelist').on('value', function(snapshot) { _applyGuest(snapshot.val()); });
+    _syncEnter();
     _updateSyncDot();
     _renderSyncPanel();
     var stab = document.getElementById('mtab-sync');
@@ -11948,7 +11994,7 @@
     if (window._fbState === 'loading') { _fbWhen(function () { joinRoom(codeOverride, slot); }); return; }
     if (!_fbInit()) { alert('Firebase connection failed. Check your internet connection.'); return; }
     var code = codeOverride || (document.getElementById('joinCodeInput') ? document.getElementById('joinCodeInput').value.trim().toUpperCase() : '');
-    if (!code || code.length !== 6) { alert('Enter a valid 6-digit room code'); return; }
+    if (!code || code.length !== 6) { showToast('Enter the 6-digit room code.', 'warning'); return; }
     _fbRoom   = code;
     _fbIsHost = false;
     _fbGotHost = false;
@@ -11957,14 +12003,11 @@
     // Listen to host state
     _fbListener = _fbDb.ref('rooms/' + code + '/state').on('value', function(snapshot) {
       var data = snapshot.val();
-      if (data) {
-        _applySnapshot(data);
-        // After applying, overwrite our own slot with local values (guest owns their LP)
-        // (host will sync from /guest path)
-      }
+      if (!data) return;
+      if (data.echo && (data.gts || 0) < _lastGuestPushTs) return;   // answers an older change of ours; the next one is on its way
+      _applySnapshot(data);
     });
-    // Push our current slot info so host sees us connected
-    fbPushGuestState();
+    _syncEnter();
     _updateSyncDot();
     _renderSyncPanel();
     closeSyncModal();
@@ -11973,17 +12016,208 @@
   }
 
   function leaveRoom() {
-    if (_fbDb && _fbRoom) {
-      if (_fbListener) _fbDb.ref('rooms/' + _fbRoom + '/state').off('value', _fbListener);
-      if (_fbGuestListener) _fbDb.ref('rooms/' + _fbRoom + '/guest').off('value', _fbGuestListener);
-    }
-    _fbRoom = null; _fbIsHost = false; _fbListener = null; _fbGuestListener = null; _fbMySlot = 0; _fbGuestSlot = 1; _fbSpectator = false;
-    _updateSyncDot();
-    _renderSyncPanel();
-    var stab3 = document.getElementById('mtab-sync');
-    if (stab3) { stab3.style.color = ''; stab3.style.borderBottomColor = ''; stab3.textContent = '🔴 Sync'; }
+    _syncExit();
+    _sessClear();
+    try { if (/[?&](room|challenge)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     closeModeModal();
+    showToast('You left the room. This board is no longer synced.', 'info', 4000);
   }
+  /** Stop syncing without forgetting the room (also used when a wager link re-joins). */
+  function _syncExit() {
+    clearTimeout(_fbPushTimer);
+    if (_fbDb && _fbRoom) {
+      var R = _fbDb.ref('rooms/' + _fbRoom);
+      if (_fbListener) R.child('state').off('value', _fbListener);
+      if (_fbGuestListener) R.child('duelist').off('value', _fbGuestListener);
+      if (_pplL) R.child('people').off('value', _pplL);
+      if (_hostL) R.child('host').off('value', _hostL);
+      if (_conL) _fbDb.ref('.info/connected').off('value', _conL);
+      R.child('people/' + _pid).remove().catch(function() {});
+      if (_seatMine) R.child('seat').remove().catch(function() {});
+      if (_fbIsHost && _challenge) R.child('host').remove().catch(function() {});
+    }
+    _fbRoom = null; _fbIsHost = false; _fbListener = null; _fbGuestListener = null; _fbMySlot = 0; _fbGuestSlot = 1; _fbSpectator = false; _fbGotHost = false;
+    _pplL = _hostL = _conL = null; _people = {}; _seatMine = false; _online = true; _lastGuestTs = _lastGuestPushTs = _lastActTs = _fbBase = 0; _tpKey = '';
+    document.body.classList.remove('sync-watch');
+    _updateSyncDot(); _renderSyncPanel(); _syncBar();
+  }
+
+  /* ── Who's here (v92) ──
+     rooms/<code>/people/<pid> = { role: host | duelist | watch, slot, ts }, removed by the server when the device disconnects.
+     rooms/<code>/seat = { pid, ts }: the opponent's seat in a hosted room, kept through a refresh; someone else can take it only while its
+     owner is offline. pid = one per tab (sessionStorage survives a refresh). */
+  var _pid = '', _people = {}, _pplL = null, _hostL = null, _conL = null, _seatMine = false, _online = true;
+  (function() {
+    try { _pid = sessionStorage.getItem('ygo_pid') || ''; } catch (e) {}
+    if (!_pid) _pidSet('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+  })();
+  function _pidSet(v) { _pid = v; try { sessionStorage.setItem('ygo_pid', v); } catch (e) {} }
+  function _myRole() { return !_fbRoom ? null : _fbIsHost ? 'host' : _fbSpectator ? 'watch' : 'duelist'; }
+  function _syncEnter() {
+    var code = _fbRoom, R = _fbDb.ref('rooms/' + code), me = R.child('people/' + _pid);
+    document.body.classList.toggle('sync-watch', _fbSpectator);
+    var here = function() {
+      me.onDisconnect().remove().catch(function() {});
+      me.set({ role: _myRole(), slot: _fbMySlot, ts: Date.now() }).catch(function(e) { console.warn('Presence failed:', e); });
+      if (_fbIsHost && _challenge) R.child('host').onDisconnect().remove().catch(function() {});
+    };
+    _conL = _fbDb.ref('.info/connected').on('value', function(v) { if (_fbRoom !== code) return; _online = !!v.val(); if (_online) here(); _syncBar(); });
+    _pplL = R.child('people').on('value', function(v) { if (_fbRoom !== code) return; _people = v.val() || {}; _syncBar(); _renderSyncPanel(); });
+    if (_fbIsHost && _challenge) _hostL = R.child('host').on('value', function(v) {   // a dropped connection frees the wager's host claim: take it back
+      if (v.val() || _fbRoom !== code || !_fbIsHost) return;
+      R.child('challenge/status').once('value').then(function(st) {
+        if (st.val() !== 'open' || _fbRoom !== code) return;
+        _chClaim(R, _fbMySlot).then(function(ok) { if (ok) R.child('host').onDisconnect().remove(); else if (_challenge) _chStart(_challenge); });
+      });
+    });
+    _sessSave(); _syncBar();
+  }
+  function _chClaim(R, slot) {
+    return R.child('host').transaction(function(cur) { return cur && cur.pid !== _pid ? undefined : { slot: slot, ts: Date.now(), pid: _pid }; }).then(function(r) { return r.committed; });
+  }
+
+  /* ── Rejoin after a refresh (v92) ── kept per tab, with a copy in localStorage for when iOS closes the Home Screen app. */
+  var _SESS = 'ygo_sync_session', _sessT = 0;
+  function _sessSave() {
+    var o = JSON.stringify({ code: _fbRoom, role: _myRole(), slot: _fbMySlot, wager: !!_challenge, pid: _pid, ts: Date.now() });
+    _sessT = Date.now();
+    try { sessionStorage.setItem(_SESS, o); } catch (e) {} try { localStorage.setItem(_SESS, o); } catch (e) {}
+  }
+  function _sessTouch() { if (_fbRoom && Date.now() - _sessT > 30000) _sessSave(); }
+  function _sessClear() { try { sessionStorage.removeItem(_SESS); } catch (e) {} try { localStorage.removeItem(_SESS); } catch (e) {} }
+  function _sessGet() {
+    var r = null, tab = false;
+    try { r = JSON.parse(sessionStorage.getItem(_SESS) || 'null'); tab = !!r; } catch (e) {}
+    if (!r) try { r = JSON.parse(localStorage.getItem(_SESS) || 'null'); } catch (e) {}
+    if (!r || !/^\d{6}$/.test(r.code || '') || Date.now() - r.ts > 12 * 3600 * 1000) return null;
+    r.tab = tab; return r;
+  }
+  function _syncClock(snap) {   // first board from the room: carry on with its clock instead of 00:00
+    var c = snap.clock; if (!c) return;
+    var gone = c.run ? Math.floor((Date.now() - (snap.ts || 0)) / 1000) : 0; if (gone < 0 || gone > 1800) gone = 0;
+    timerPause();
+    gameSeconds = (c.g || 0) + gone; turnSeconds = (c.t || 0) + gone;
+    document.getElementById('gameTimerDisplay').textContent = fmt(gameSeconds);
+    document.getElementById('turnTimerDisplay').textContent = fmt(turnSeconds);
+    if (c.run) timerStart();
+  }
+  var _ROLE_T = { host: '👑 Hosting', duelist: '⚔️ Duelist', watch: '👀 Spectator' };
+  function _syncBoot() {
+    var q = new URLSearchParams(location.search), room = q.get('room'), se = _sessGet();
+    if (q.get('challenge') || q.get('troom')) return;   // these links look after themselves
+    if (room && /^\d{6}$/.test(room) && !(se && se.code === room)) { joinAsk(room); return; }
+    if (se) _syncResume(se);
+  }
+  function _syncResume(se, sure) {
+    if (!_fbInit()) return;
+    var R = _fbDb.ref('rooms/' + se.code);
+    R.once('value').then(function(v) {
+      var room = v.val(), ppl = room && room.people || {};
+      if (!room || (!room.state && !se.wager)) { _sessClear(); showToast('Room ' + se.code + ' has ended.', 'info', 5000); return; }
+      if (!se.tab && !sure && ppl[se.pid]) {   // still connected: another tab, or the app was closed a moment ago
+        window._sePend = se;
+        _chOverlay('<div style="font-size:34px;margin-bottom:8px;">📡</div><div style="font-size:18px;font-weight:800;margin-bottom:10px;color:#f5d76e;">Rejoin room ' + se.code + '?</div>'
+          + '<div style="font-size:14px;line-height:1.5;opacity:.85;margin-bottom:16px;">You were ' + (se.role === 'host' ? 'hosting' : se.role === 'watch' ? 'watching' : 'dueling') + ' there. If the tracker is open in another tab, use that one instead.</div>'
+          + '<button class="summary-btn gold" style="display:block;width:100%;margin:8px 0;padding:12px;" onclick="_chCloseOverlay();_syncResume(window._sePend,true)">Rejoin</button>'
+          + '<button class="summary-btn dim" style="display:block;width:100%;" onclick="_chCloseOverlay();_sessClear()">Not now</button>');
+        return;
+      }
+      if (!se.tab) _pidSet(se.pid);
+      if (se.wager) { openChallenge(se.code, true); return; }
+      if (se.role === 'host') {
+        _applySnapshot(room.state);
+        _lastGuestTs = room.state.gts || 0; _tpKey = _tpNow();
+        hostRoom(se.code, se.slot);
+        showToast('👑 Back in room ' + se.code + ' as host.', 'info', 3500);
+      } else if (se.role === 'watch') { joinRoom(se.code, null); showToast('👀 Back in room ' + se.code + ' as a spectator.', 'info', 3500); }
+      else _seatTake(se.code, true);
+    }).catch(function(e) { console.warn('Rejoin failed:', e); showToast('⚠️ Couldn\'t rejoin room ' + se.code + '. Check your internet and refresh.', 'warning', 7000); });
+  }
+
+  /** Join a hosted room: pick duelist or spectator. */
+  function joinAsk(code) {
+    if (window._fbState === 'loading') { _fbWhen(function () { joinAsk(code); }); return; }
+    code = String(code || (document.getElementById('joinCodeInput') || {}).value || '').trim();
+    if (!/^\d{6}$/.test(code)) { showToast('Enter the 6-digit room code.', 'warning'); return; }
+    if (!_fbInit()) { _chStopped('No connection', 'Couldn\'t reach the server. Check your internet and try again.'); return; }
+    _fbDb.ref('rooms/' + code).once('value').then(function(v) {
+      var room = v.val();
+      if (room && room.challenge) { openChallenge(code); return; }
+      if (!room || !room.state || !room.state.players) { _chStopped('Room not found', 'Room ' + code + ' isn\'t open. Ask the host for a new link.'); return; }
+      var ps = room.state.players, ppl = room.people || {}, seat = room.seat, taken = seat && seat.pid !== _pid && ppl[seat.pid];
+      var n1 = escHtml(ps[0] ? ps[0].name : 'Player 1'), n2 = escHtml(ps[1] ? ps[1].name : 'Player 2');
+      closeModeModal();
+      _chOverlay('<div style="font-size:34px;margin-bottom:6px;">📡</div><div style="font-size:12px;letter-spacing:2px;opacity:.7;margin-bottom:4px;">ROOM ' + code + '</div>'
+        + '<div style="font-size:19px;font-weight:800;margin-bottom:16px;">' + n1 + ' <span style="color:#f5d76e;">vs</span> ' + n2 + '</div>'
+        + '<div style="font-size:14px;opacity:.85;margin-bottom:8px;">How are you joining?</div>'
+        + '<button class="summary-btn gold" id="joinDuel" style="display:block;width:100%;margin:8px 0;padding:12px;font-size:15px;' + (taken ? 'opacity:.4;' : '') + '" ' + (taken ? 'disabled' : 'onclick="_seatTake(\'' + code + '\')"') + '>⚔️ Duelist: ' + n2 + (taken ? ' (seat taken)' : '') + '</button>'
+        + '<button class="summary-btn dim" id="joinWatch" style="display:block;width:100%;margin:8px 0;padding:12px;font-size:15px;" onclick="_joinWatch(\'' + code + '\')">👀 Spectator: just watching</button>'
+        + '<button class="summary-btn dim" style="display:block;width:100%;margin-top:12px;opacity:.7;" onclick="_chCloseOverlay()">Cancel</button>');
+    }).catch(function(e) { console.warn('Join failed:', e); _chStopped('Couldn\'t open the room', 'Check your internet and try again.'); });
+  }
+  function _joinWatch(code) { _chCloseOverlay(); if (_fbRoom) _syncExit(); _challenge = null; joinRoom(code, null); showToast('👀 You\'re watching. Only the duelists can change the board.', 'info', 4000); }
+  function _seatTake(code, back) {
+    _chCloseOverlay();
+    var R = _fbDb.ref('rooms/' + code);
+    R.child('people').once('value').then(function(v) {
+      var ppl = v.val() || {};
+      return R.child('seat').transaction(function(cur) { return cur && cur.pid !== _pid && ppl[cur.pid] ? undefined : { pid: _pid, ts: Date.now() }; });
+    }).then(function(r) {
+      if (!r.committed) { showToast('Someone else took the duelist seat.', 'warning', 4000); joinAsk(code); return; }
+      if (_fbRoom) _syncExit();
+      _challenge = null; _seatMine = true;
+      joinRoom(code, 1);
+      showToast(back ? '⚔️ Back in room ' + code + ' as a duelist.' : '⚔️ You\'re in as a duelist. Life points, turns and phases sync both ways.', 'info', 4000);
+    }).catch(function(e) { console.warn('Seat failed:', e); _chStopped('Couldn\'t join', 'Check your internet and try again.'); });
+  }
+
+  /* ── Role bar under the timer, and a tag on each duelist's card ── */
+  function _slotState(i) {   // 'on' | 'off' | 'empty'
+    var k = Object.keys(_people), was = _seen[_fbRoom + ':' + i];
+    if (k.some(function(x) { return _people[x].role !== 'watch' && _people[x].slot === i; })) { _seen[_fbRoom + ':' + i] = 1; return 'on'; }
+    return was ? 'off' : 'empty';
+  }
+  var _seen = {}, _barH = '';
+  function _syncBar() {
+    var bar = document.getElementById('syncBar'); if (!bar) return;
+    var role = _myRole(), h = '';
+    if (role || _challenge) {
+      var ch = _challenge, wg = ch ? 'Wager #' + ch.wagerId + ' · ' + ch.stake + ' pts' + (ch.sent ? ' · sent ✓' : '') : '';
+      var nm = function(i) {
+        var st = role ? _slotState(i) : 'off', p = players[i];
+        return '<span class="sb-p ' + st + '"><i></i>' + escHtml(p ? p.name : 'Player ' + (i + 1)) + (st === 'off' && role ? ' <em>offline</em>' : st === 'empty' ? ' <em>not here yet</em>' : '') + '</span>';
+      };
+      var w = Object.keys(_people).filter(function(k) { return _people[k].role === 'watch'; }).length;
+      h = '<b class="sb-role ' + (role || 'none') + '">' + (role ? _ROLE_T[role] : 'Not synced') + '</b>'
+        + (role && !_online ? '<span class="sb-off">⚠️ Reconnecting…</span>' : players.length >= 2 ? '<span class="sb-ps">' + nm(0) + '<small>vs</small>' + nm(1) + '</span>' : '')
+        + '<span class="sb-rt">' + (role ? '<span title="Spectators">👀 ' + w + '</span>' : '') + (wg ? '<span>' + escHtml(wg) + '</span>' : role ? '<span>#' + _fbRoom + '</span>' : '') + '</span>';
+    }
+    if (h !== _barH) { _barH = h; bar.innerHTML = h; bar.style.display = h ? 'flex' : 'none'; }
+    var hs = null; Object.keys(_people).forEach(function(k) { if (_people[k].role === 'host') hs = _people[k].slot; });
+    if (_fbIsHost) hs = _fbMySlot;
+    for (var i = 0; i < players.length; i++) {
+      var card = document.getElementById('card-' + i); if (!card) continue;
+      var t = [], el = card.querySelector('.sync-chip');
+      if (role && players.length === 2 || role && i < 2) { if (role !== 'watch' && i === _fbMySlot) t.push('YOU'); if (i === hs) t.push('HOST'); else t.push('DUELIST'); }
+      if (!t.length) { if (el) el.remove(); continue; }
+      if (!el) { el = document.createElement('span'); card.appendChild(el); }
+      el.className = 'sync-chip' + (t[0] === 'YOU' ? ' me' : '') + ' ' + _slotState(i); el.textContent = t.join(' · ');
+    }
+  }
+  /* Spectators can't change the board: these do nothing but say so. */
+  var _watchT = 0;
+  function _watchOnly() {
+    if (!_fbRoom || !_fbSpectator) return false;
+    if (Date.now() - _watchT > 2500) { _watchT = Date.now(); showToast('👀 You\'re a spectator: only the duelists can change the board.', 'info', 3000); }
+    return true;
+  }
+  window.addEventListener('load', function() {
+    ['adjustLP', 'nextTurn', 'prevTurn', 'setPhase', 'advancePhase', 'toggleElim', 'surrenderPlayer', 'undoLP', 'secondChance', 'resetAllLP', 'confirmNewGame', 'resetGame', 'timerToggle', 'applyHalfLP',
+     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch'].forEach(function(n) {
+      var f = window[n]; if (typeof f !== 'function') { console.warn('watch guard: no', n); return; }
+      window[n] = function() { if (_watchOnly()) return; return f.apply(this, arguments); };
+    });
+  });
 
   function _updateSyncDot() {
     var tab = document.getElementById('mtab-sync');
@@ -11997,16 +12231,8 @@
     }
   }
 
-  // Auto-join from URL param on load
-  (function() {
-    try {
-      var params = new URLSearchParams(window.location.search);
-      var roomCode = params.get('room');
-      if (roomCode && roomCode.length === 6) {
-        setTimeout(function() { joinRoom(roomCode.toUpperCase()); }, 800);
-      }
-    } catch(e) {}
-  })();
+  // Join from a ?room= link, or go back to the room this device was in
+  window.addEventListener('load', function() { setTimeout(function() { _fbWhen(function() { try { _syncBoot(); } catch (e) { console.warn(e); } }); }, 900); });
 
   /* ━━ CHALLENGE LINKS (from Omega) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
      Omega makes a room for each accepted wager: rooms/<code>/challenge = { wagerId, stake, status, players:[a,b] }.
@@ -12034,18 +12260,7 @@
   }
   function _chCloseOverlay() { var o = document.getElementById('challengeOverlay'); if (o) o.style.display = 'none'; }
 
-  function _chBadge() {
-    var b = document.getElementById('challengeBadge');
-    if (!_challenge) { if (b) b.remove(); return; }
-    if (!b) {
-      b = document.createElement('div');
-      b.id = 'challengeBadge';
-      b.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.5px;color:#f5d76e;background:rgba(20,16,4,0.85);border:1px solid rgba(212,175,55,0.6);pointer-events:none;white-space:nowrap;';
-      document.body.appendChild(b);
-    }
-    var me = _challenge.slot === null ? 'Watching' : 'You: ' + _challenge.players[_challenge.slot];
-    b.textContent = '⚔️ Wager #' + _challenge.wagerId + ' · ' + _challenge.stake + ' pts · ' + me + (_challenge.sent ? ' · result sent ✓' : '');
-  }
+  function _chBadge() { _syncBar(); }   // (v92) wager info lives in the role bar
 
   function _chStopped(title, body) {
     _chOverlay('<div style="font-size:34px;margin-bottom:8px;">⚔️</div><div style="font-size:18px;font-weight:800;margin-bottom:10px;color:#f5d76e;">' + escHtml(title) + '</div>'
@@ -12053,11 +12268,12 @@
       + '<button class="summary-btn gold" onclick="_chCloseOverlay()">OK</button>');
   }
 
-  function openChallenge(code) {
-    if (window._fbState === 'loading') { _fbWhen(function () { openChallenge(code); }); return; }
+  function openChallenge(code, back) {   // back: rejoining after a refresh, so an ended wager is no news
+    if (window._fbState === 'loading') { _fbWhen(function () { openChallenge(code, back); }); return; }
     if (!_fbInit()) { _chStopped('No connection', 'Couldn\'t reach the server. Check your internet and open the link again.'); return; }
     _fbDb.ref('rooms/' + code + '/challenge').once('value').then(function (snap) {
       var ch = snap.val();
+      if (back && (!ch || !ch.players || ch.status === 'played')) { _sessClear(); return; }
       if (!ch || !ch.players || ch.players.length !== 2) {
         _chStopped('Challenge link not active', 'This wager was already settled, voided or cancelled. Check <b>/wager list</b> in Discord for your current wagers.');
         return;
@@ -12099,7 +12315,7 @@
     _challenge = ch;
     _chSave(ch.code, { wagerId: ch.wagerId, slot: ch.slot, sent: ch.sent });
     _chCloseOverlay();
-    if (_fbRoom) leaveRoom();
+    if (_fbRoom) _syncExit();
     var room = _fbDb.ref('rooms/' + ch.code);
     if (ch.slot === null) {           // watching: listen only
       joinRoom(ch.code, null);
@@ -12107,10 +12323,8 @@
       return;
     }
     // First device in hosts. onDisconnect frees the claim so the other duelist can take over if this tab closes.
-    room.child('host').transaction(function (cur) {
-      return cur ? undefined : { slot: ch.slot, ts: Date.now() };
-    }).then(function (res) {
-      if (res.committed) {
+    _chClaim(room, ch.slot).then(function (mine) {
+      if (mine) {
         room.child('host').onDisconnect().remove();
         return room.child('state').once('value').then(function (st) { _chHost(ch, st.val()); });
       }
@@ -12128,6 +12342,7 @@
     if (existing && existing.players && existing.players.length === 2) {
       // Taking over a duel already in progress: carry on from the saved board.
       _applySnapshot(existing);
+      _lastGuestTs = existing.gts || 0; _tpKey = _tpNow();
       hostRoom(ch.code, ch.slot);
       showToast('⚔️ Back in wager #' + ch.wagerId + ': the board is where you left it.', 'info', 3500);
       _chBadge();
@@ -12148,6 +12363,7 @@
     dueling = true;
     render();
     timerStart();
+    _fbDb.ref('rooms/' + ch.code + '/duelist').remove().catch(function () {});   // a replay after a dispute starts clean
     hostRoom(ch.code, ch.slot);
     try { playSound('duelStart'); } catch (e) {}
     showToast('🪙 ' + players[activeTurn].name + ' goes first! Wager #' + ch.wagerId + ' is on.', 'info', 4000);
@@ -18660,7 +18876,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 91;
+  var APP_VERSION = 92;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -19940,11 +20156,11 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="92"><span class="tut-ver">v92</span>&#x1F4E1; <strong>Synced rooms fixed</strong> — refreshing keeps you in the room, your opponent's changes reach the host, and a bar shows who is hosting, dueling or watching</div>
           <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search and 🎲 coin &amp; dice sit in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
           <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
           <div class="tut-new" data-since="88"><span class="tut-ver">v88</span>&#x2728; <strong>Smoother and flashier</strong> — new star background, rolling life points, hit sparks, a draining damage bar, turn banners and Extra Deck light pillars. Faster start, bigger damage buttons, and Reduce Motion is respected. Card scanning was removed</div>
           <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
-          <div class="tut-new" data-since="85"><span class="tut-ver">v85</span>&#x1F4CD; <strong>Hand Lab zones &amp; drag and drop</strong> — after a Summon, pick the zone (Fusion / Synchro / Xyz can use any Main Monster Zone, Link Monsters follow Link Arrows), and drag cards onto zones and piles (hold, then drag on touch screens)</div>
         </div>
         <div class="tut-note">Shows changes from the last 30 versions.</div>
       </div>
@@ -20113,8 +20329,9 @@
       <div class="tutorial-slide-icon">📡</div>
       <div class="tutorial-slide-title">MULTIPLAYER SYNC</div>
       <div class="tutorial-slide-body">
-        Open <strong>Mode</strong> and choose the <strong>Sync</strong> tab to create or join a room. LP changes sync in real time across devices via Firebase.<br><br>
-        Share the room code with your opponent.
+        Open <strong>Mode</strong> and choose the <strong>Sync</strong> tab to host or join a room. Life points, turns and phases sync live.<br><br>
+        A bar under the timer shows your role: <strong>👑 Hosting</strong>, <strong>⚔️ Duelist</strong> or <strong>👀 Spectator</strong> (spectators can't change the board), who is connected, and how many are watching. Tap it for the full list.<br><br>
+        Refreshing the page puts you back in the room with the same role. <strong>Leave Room</strong> ends it.
       </div>
     </div>
 
