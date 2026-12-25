@@ -1155,11 +1155,12 @@
   .lp-delta-float.big { font-size:clamp(36px, 6.5vw, 68px); }
   .fx-box { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:49; border-radius:9px; }
   .fx-box i { position:absolute; border-radius:50%; }
-  #turnBanner { position:fixed; left:0; right:0; top:50%; z-index:240; pointer-events:none; display:none; margin-top:-46px; height:92px; align-items:center; justify-content:center; text-align:center;
+  #turnBanner { position:fixed; left:0; right:0; top:50%; z-index:240; pointer-events:none; display:none; margin-top:-56px; height:112px; flex-direction:column; gap:2px; align-items:center; justify-content:center; text-align:center;
     background:linear-gradient(90deg, transparent, rgba(6,6,18,.94) 18%, rgba(6,6,18,.94) 82%, transparent); }
   #turnBanner::before, #turnBanner::after { content:''; position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--tc, var(--gold)), #fff, var(--tc, var(--gold)), transparent); }
   #turnBanner::before { top:0; } #turnBanner::after { bottom:0; }
   #turnBanner b { font-family:'Cinzel Decorative','Cinzel',serif; font-size:clamp(22px, 5vw, 46px); letter-spacing:3px; color:#fff; text-shadow:0 0 26px var(--tc, var(--gold)), 0 2px 6px #000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:84vw; padding:4px 10px; }
+  #turnBanner small { font-family:'Cinzel',serif; font-size:clamp(11px, 1.8vw, 16px); letter-spacing:4px; text-transform:uppercase; color:#e6e2ff; text-shadow:0 1px 4px #000; } #turnBanner small:empty { display:none; }
   #koFlash { position:fixed; inset:0; z-index:239; pointer-events:none; opacity:0; background:radial-gradient(ellipse at 50% 50%, rgba(255,60,20,.25), rgba(200,0,0,.75)); }
   .sim-slot { background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.012)); box-shadow:inset 0 0 14px rgba(120,120,255,.07); }
   #simFx .sim-beam { position:absolute; width:74px; margin-left:-37px; transform-origin:50% 100%; mix-blend-mode:screen; }
@@ -1819,6 +1820,35 @@
   .cd-btn.dice:hover { background:rgba(100,100,220,0.15); }
   .cd-btn.close { color:var(--dim); border-color:rgba(96,96,160,0.3); }
   .cd-btn.close:hover { color:var(--text); }
+
+  /* (v91) coin, dice and who-goes-first */
+  .cd-wrap { width:min(420px, 94vw); min-width:0; max-height:92vh; overflow-y:auto; }
+  #coinDiceModal .cd-btn, .wz-again { min-height:44px; font-size:12px; border-radius:8px; }
+  .wz-again { display:block; margin:12px auto 0; }
+  .cd-result { gap:14px; } .cd-shake { display:inline-flex; gap:14px; animation:cdShake .18s linear infinite; }
+  @keyframes cdShake { 25% { transform:translate(-3px,2px) rotate(-7deg); } 75% { transform:translate(3px,-2px) rotate(7deg); } }
+  .coin3 { position:relative; width:84px; height:84px; margin:6px auto; transform-style:preserve-3d; transform:rotateX(var(--end)); flex:none; }
+  .cd-result .coin3 { margin:6px 0; }
+  .coin3 i { position:absolute; inset:0; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:44px; line-height:1; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:inset 0 0 0 5px rgba(255,255,255,.28), inset 0 -8px 16px rgba(0,0,0,.35); }
+  .coin3 .h { background:radial-gradient(circle at 35% 28%, #fff3b8, #e0b030 48%, #8c6410); color:#6d4a05; }
+  .coin3 .t { background:radial-gradient(circle at 35% 28%, #eef2ff, #9aa4c8 48%, #4a5276); color:#2c3355; transform:rotateX(180deg); }
+  .coin3.spin { animation:coinSpin 1.45s cubic-bezier(.25,.6,.35,1); }
+  @keyframes coinSpin { 0% { transform:translateY(0) rotateX(0); } 45% { transform:translateY(-46px) rotateX(calc(var(--end) * .62)); } 100% { transform:translateY(0) rotateX(var(--end)); } }
+  .die6 { font-size:1.9em; line-height:1; color:#fff; } .die20 { display:inline-flex; min-width:1.7em; justify-content:center; } .cd-result .die6 { font-size:96px; }
+  .wz-methods { display:grid; grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); gap:8px; }
+  .wz-methods .cd-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 6px; font-size:26px; border-radius:10px; letter-spacing:0; } .wz-methods .cd-btn span { font-size:11px; letter-spacing:.3px; white-space:nowrap; }
+  .wz-call { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; font-size:13px; color:var(--dim); flex-wrap:wrap; } .wz-call b { color:var(--text); } .wz-call:empty { display:none; }
+  .wz-call button { min-width:44px; min-height:44px; background:none; border:1px solid rgba(255,255,255,.18); border-radius:8px; color:var(--gold); font-size:18px; cursor:pointer; }
+  .wz-opts { margin-top:8px; font-size:12px; color:var(--dim); text-align:center; } .wz-opts summary { cursor:pointer; padding:10px; } .wz-opts > div { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; } .wz-opts select { width:auto; min-height:40px; }
+  .wz-loser { display:block; width:100%; min-height:48px; margin:0 0 10px; padding:8px 12px; border-radius:10px; border:1px solid rgba(201,162,39,.6); background:rgba(201,162,39,.14); color:var(--text); font-size:14px; cursor:pointer; } .wz-loser b { color:var(--gold); }
+  .wz-big { text-align:center; font-family:'Cinzel',serif; font-size:17px; letter-spacing:1px; color:var(--gold); margin:8px 0; }
+  .wz-sub { text-align:center; font-size:12px; color:var(--dim); margin:8px 0; }
+  #wizRollResults { margin-top:10px; } #wizRollResults .wiz-val { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; } #wizRollResults small { font-size:11px; color:var(--dim); font-weight:400; }
+  .wz-two { display:flex; gap:12px; justify-content:center; } .wz-two .mode-start-btn { flex:1; min-height:56px; font-size:15px; } .wz-two .alt { background:rgba(120,160,255,.2); border-color:rgba(120,160,255,.4); color:#aaccff; }
+  .wz-ord { display:flex; align-items:center; gap:8px; margin:6px 0; padding:6px 10px; min-height:56px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); } .wz-ord.first { border-color:rgba(201,162,39,.6); background:rgba(201,162,39,.12); }
+  .wz-ord .n { width:36px; font-family:'Cinzel',serif; font-weight:700; color:var(--gold); } .wz-ord .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font-size:15px; } .wz-ord .tag { color:var(--gold); font-size:13px; }
+  .wz-ord button { min-width:44px; min-height:44px; padding:0 10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.18); border-radius:8px; color:var(--text); cursor:pointer; } .wz-ord button:disabled { opacity:.25; }
+  .tb-ico { font-size:15px !important; min-width:36px; padding:2px 8px !important; }
 
   /* ── Fullscreen btn ── */
   .timer-btn.fs { color: var(--dim); border-color: rgba(96,96,160,0.3); }
@@ -4539,6 +4569,8 @@
   <button class="timer-btn start" id="timerToggleBtn" onclick="timerToggle()">▶ Start</button>
   <button class="timer-btn" onclick="confirmNewGame()" style="border-color:rgba(255,80,80,0.35);color:#ff8888;display:none;">✕ New Game</button>
   <button class="timer-btn tourn-active-btn" id="tournActiveBtn" onclick="openActiveTourn()" title="Active tournament: find your match and get your duel room link" aria-label="Active tournament">&#x1F3DF;&#xFE0F;<span class="ta-dot"></span></button>
+  <button class="timer-btn tb-ico" id="quickSearchBtn" onclick="openCardSearch()" title="Card search" aria-label="Card search">🔍</button>
+  <button class="timer-btn tb-ico" id="quickDiceBtn" onclick="openCoinDice()" title="Coin flip and dice" aria-label="Coin flip and dice">🎲</button>
   <div class="timer-sep"></div>
   <div style="position:relative;display:inline-block;" id="soundMenuWrap">
     <button class="timer-btn" id="soundToggleBtn" onclick="toggleSoundMenu()" title="Sound options" style="font-size:16px;min-width:32px;padding:2px 6px;">🔊</button>
@@ -4546,6 +4578,8 @@
       <button onclick="toggleMasterSound();closeSoundMenu()" id="soundMuteOption" style="display:block;width:100%;padding:12px 16px;background:none;border:none;color:#eeeeee;font-size:14px;cursor:pointer;text-align:left;">🔇 Mute</button>
       <div style="border-top:1px solid rgba(255,255,255,0.1);"></div>
       <button onclick="openSoundSettingsModal();closeSoundMenu()" style="display:block;width:100%;padding:12px 16px;background:none;border:none;color:#eeeeee;font-size:14px;cursor:pointer;text-align:left;">⚙️ Sound Settings</button>
+      <div style="border-top:1px solid rgba(255,255,255,0.1);"></div>
+      <button onclick="toggleKeepAwake();closeSoundMenu()" id="keepAwakeOption" style="display:block;width:100%;padding:12px 16px;background:none;border:none;color:#eeeeee;font-size:14px;cursor:pointer;text-align:left;white-space:nowrap;">☀️ Keep screen on</button>
     </div>
   </div>
   <button class="timer-btn menu-toggle" id="menuToggleBtn" onclick="toggleGameMenu()" title="Menu">☰ Menu</button>
@@ -4627,7 +4661,6 @@
     <div class="players-tabs">
       <button class="players-tab active" id="ptab-assign" onclick="switchPlayersTab('assign',this)">&#x1F4CB; Assign</button>
       <button class="players-tab" id="ptab-order" onclick="switchPlayersTab('order',this);populateOrderList()">⚄ Turn Order</button>
-      <button class="players-tab" id="ptab-coindice" onclick="switchPlayersTab('coindice',this)">🎲 Coin / Dice</button>
     </div>
 
     <!-- Assign Tab -->
@@ -4662,23 +4695,6 @@
       </div>
     </div>
 
-    <!-- Coin / Dice Tab -->
-    <div class="players-tab-panel" id="ppanel-coindice">
-      <div style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;">
-        <div class="cd-result" id="cdResult2" style="font-size:64px;min-height:80px;display:flex;align-items:center;justify-content:center;">🎲</div>
-        <div class="cd-label" id="cdLabel2" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);">Choose below</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button class="cd-btn coin" onclick="flipCoin()">🪙 Flip Coin</button>
-          <button class="cd-btn dice" onclick="rollDice(6)">⚄ d6</button>
-          <button class="cd-btn dice" onclick="rollDice(20)">🎲 d20</button>
-          <button class="cd-btn dice" onclick="closePlayersModal();openRandomizer();openPlayersModal()" title="Randomize turn order">🔀 Randomize</button>
-        </div>
-        <div id="cdFirstPick2" style="display:none;margin-top:10px;border-top:1px solid rgba(255,255,255,0.08);padding-top:14px;width:100%;">
-          <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--dim);text-align:center;margin-bottom:10px;">WHO GOES FIRST?</div>
-          <div id="cdFirstPickBtns2" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -4720,59 +4736,39 @@
       </div>
     </div>
 
-    <!-- Step 2: Decide Who Goes First -->
+    <!-- Step 2: who goes first (v91) -->
     <div class="wizard-panel" id="wstep-2">
-      <div class="wizard-section-title">Decide Who Goes First</div>
-      <div style="display:flex;gap:8px;justify-content:center;margin:10px 0;">
-        <button class="cd-btn coin" onclick="wizFlipCoin()" id="wizCoinBtn">🪙 Coin Toss</button>
-        <button class="cd-btn dice" onclick="wizShowDiceOpts()" id="wizDiceBtn" style="position:relative;">🎲 Dice Roll</button>
+      <div class="wizard-section-title">Who goes first?</div>
+      <div id="wizLoser"></div>
+      <div class="wz-methods" id="wizMethods">
+        <button class="cd-btn coin" id="wizCoinBtn" onclick="wizFlipCoin()">🪙<span>Coin flip</span></button>
+        <button class="cd-btn dice" id="wizDiceBtn" onclick="wizRollDice()">🎲<span>Dice roll</span></button>
+        <button class="cd-btn dice" onclick="wizRandom()">🔀<span>Random</span></button>
+        <button class="cd-btn coin" onclick="wizManual()">✋<span>Choose</span></button>
       </div>
-      <!-- Dice options (hidden until dice selected) -->
-      <div id="wizDiceOpts" style="display:none;padding:10px 0;border-top:1px solid rgba(255,255,255,0.06);margin-top:8px;">
-        <div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;color:var(--dim);">Dice:</span>
-            <select class="assign-select" id="wizDiceCount" style="width:60px;">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-            </select>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;color:var(--dim);">Type:</span>
-            <select class="assign-select" id="wizDiceSides" style="width:70px;">
-              <option value="6">d6</option>
-              <option value="20">d20</option>
-            </select>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;color:var(--dim);">Wins:</span>
-            <select class="assign-select" id="wizDiceHiLo" style="width:90px;">
-              <option value="high">High Roll</option>
-              <option value="low">Low Roll</option>
-            </select>
-          </div>
+      <div id="wizCoinCall" class="wz-call"></div>
+      <details class="wz-opts">
+        <summary>Dice options</summary>
+        <div>
+          <label>Dice <select class="assign-select" id="wizDiceCount"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label>Type <select class="assign-select" id="wizDiceSides"><option value="6">d6</option><option value="20">d20</option></select></label>
+          <label>Wins <select class="assign-select" id="wizDiceHiLo"><option value="high">High roll</option><option value="low">Low roll</option></select></label>
         </div>
-        <button class="mode-start-btn" onclick="wizRollDice()" style="margin:12px auto 0;display:block;">🎲 Roll!</button>
-      </div>
-      <!-- Results area -->
-      <div id="wizRollResults" style="display:none;margin-top:12px;"></div>
+      </details>
+      <div id="wizRollResults" aria-live="polite"></div>
       <div class="wizard-nav">
-        <button class="btn btn-dim" onclick="wizBack(1)">◀ Back</button>
+        <button class="btn btn-dim" id="wizBack1" onclick="wizBack(1)">◀ Back</button>
         <button class="btn btn-dim" onclick="wizSkipToStart()">Skip &amp; Start</button>
       </div>
     </div>
 
-    <!-- Step 3: First or Second -->
+    <!-- Step 3: turn order -->
     <div class="wizard-panel" id="wstep-3">
-      <div class="wizard-section-title" id="wizWinnerTitle">Winner Chooses</div>
-      <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--dim);text-align:center;margin:8px 0 16px;">GO FIRST OR SECOND?</div>
-      <div style="display:flex;gap:12px;justify-content:center;">
-        <button class="mode-start-btn" onclick="wizChoose('first')" style="min-width:120px;font-size:14px;">🥇 First</button>
-        <button class="mode-start-btn" onclick="wizChoose('second')" style="min-width:120px;font-size:14px;background:rgba(120,160,255,0.2);border-color:rgba(120,160,255,0.4);color:#aaccff;">🥈 Second</button>
-      </div>
-      <div class="wizard-nav" style="margin-top:20px;">
+      <div class="wizard-section-title" id="wizWinnerTitle"></div>
+      <div id="wizOrderBox"></div>
+      <div class="wizard-nav" style="margin-top:16px;">
         <button class="btn btn-dim" onclick="wizBack(2)">◀ Back</button>
+        <button class="btn btn-gold" id="wizStartBtn" onclick="wizStartDuel()">⚔️ Start Duel</button>
       </div>
     </div>
   </div>
@@ -4879,21 +4875,19 @@
 <!-- Coin / Dice Modal -->
 <div id="coinDiceModal">
   <div class="cd-wrap">
-    <div class="cd-title">⬡ Coin &amp; Dice</div>
+    <div class="cd-title">Coin &amp; Dice</div>
     <div class="cd-result" id="cdResult">🎲</div>
-    <div class="cd-label" id="cdLabel">Choose below</div>
+    <div class="cd-label" id="cdLabel" aria-live="polite">Choose below</div>
     <div class="cd-buttons">
-      <button class="cd-btn coin" onclick="flipCoin()">🪙 Flip Coin</button>
-      <button class="cd-btn dice" onclick="rollDice(6)">⚄ d6</button>
+      <button class="cd-btn coin" onclick="flipCoin()">🪙 Coin</button>
+      <button class="cd-btn coin" onclick="flipCoin(3)">🪙 3 coins</button>
+      <button class="cd-btn dice" onclick="rollDice(6)">🎲 d6</button>
+      <button class="cd-btn dice" onclick="rollDice(6,2)">🎲 2d6</button>
       <button class="cd-btn dice" onclick="rollDice(20)">🎲 d20</button>
-      <button class="cd-btn dice" onclick="closeCoinDice();openRandomizer()" title="Randomize turn order">🔀 Randomize Order</button>
-      <button class="cd-btn close" onclick="closeCoinDice()">✕ Close</button>
     </div>
-    <!-- Who goes first? — shown after a flip/roll -->
-    <div id="cdFirstPick" style="display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,0.08);padding-top:14px;">
-      <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--dim);text-align:center;margin-bottom:10px;">WHO GOES FIRST?</div>
-      <div id="cdFirstPickBtns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
-    </div>
+    <div class="wz-sub" id="cdHist"></div>
+    <button class="cd-btn coin wz-again" id="cdFirstPick" onclick="closeCoinDice();openDuelWizard()">⚔️ Start a duel: pick who goes first</button>
+    <button class="cd-btn close wz-again" onclick="closeCoinDice()">✕ Close</button>
   </div>
 </div>
 
@@ -6262,7 +6256,7 @@
   }
   (function () {
     var pending = false;
-    function later() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; try { _bgSync(); _syncDuelBtn(); } catch (e) {} }); }
+    function later() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; try { _bgSync(); _syncDuelBtn(); _firstTry(); } catch (e) {} }); }
     function start() {
       var mo = new MutationObserver(later);
       mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'], childList: true });
@@ -6615,17 +6609,22 @@
     }
     setTimeout(function () { box.remove(); }, 950);
   }
-  function _turnBanner(i) {
-    var p = players[i]; if (!p || !document.body.animate || document.hidden || _simReduced()) return;
+  /* Sweep banner for turn and phase changes (v91: phases too, and 1.5x as long). A new one replaces the one on screen. */
+  var _BANNER_MS = 1600, _PHASE_FULL = ['Draw Phase', 'Standby Phase', 'Main Phase 1', 'Battle Phase', 'Main Phase 2', 'End Phase'], _PHASE_COL = ['#4aa8ff', '#a884ff', '#48d68a', '#ff4a3a', '#3fc8c0', '#e0b050'];
+  function _turnColor(i) { return (playerColors && playerColors[i]) || PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]; }
+  function _banner(text, sub, col) {
+    if (!document.body.animate || document.hidden || _simReduced()) return;
     var el = document.getElementById('turnBanner');
-    if (!el) { el = document.createElement('div'); el.id = 'turnBanner'; el.setAttribute('aria-hidden', 'true'); el.appendChild(document.createElement('b')); document.body.appendChild(el); }
-    el.firstChild.textContent = p.name + '\u2019s turn';
-    el.style.setProperty('--tc', (playerColors && playerColors[i]) || PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]);
-    el.getAnimations().forEach(function (a) { a.cancel(); });
+    if (!el) { el = document.createElement('div'); el.id = 'turnBanner'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<b></b><small></small>'; document.body.appendChild(el); }
+    el.firstChild.textContent = text; el.lastChild.textContent = sub || '';
+    el.style.setProperty('--tc', col);
+    el.getAnimations().forEach(function (a) { a.onfinish = null; a.cancel(); });
     el.style.display = 'flex';
-    el.animate([{ transform: 'translateX(-60%) skewX(-12deg)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .72 }, { transform: 'translateX(60%) skewX(-12deg)', opacity: 0 }],
-      { duration: 1050, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { el.style.display = 'none'; };
+    el.animate([{ transform: 'translateX(-60%) skewX(-12deg)', opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .24 }, { transform: 'none', opacity: 1, offset: .7, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: 'translateX(60%) skewX(-12deg)', opacity: 0 }],
+      { duration: _BANNER_MS }).onfinish = function () { el.style.display = 'none'; };
   }
+  function _turnBanner(i) { if (players[i]) _banner(players[i].name + '\u2019s turn', _PHASE_FULL[currentPhase], _turnColor(i)); }
+  function _phaseBanner() { if (players[activeTurn]) _banner(_PHASE_FULL[currentPhase], players[activeTurn].name, _PHASE_COL[currentPhase]); }
   function _koFlash() {
     if (!document.body.animate || document.hidden || _simReduced()) return;
     var el = document.getElementById('koFlash');
@@ -6688,7 +6687,7 @@
       if (alive.length === 0) return;
       let n = (activeTurn - 1 + players.length) % players.length, t = 0;
       while (players[n].eliminated && t++ < players.length) n = (n-1+players.length) % players.length;
-      activeTurn = n; currentPhase = 0; render();
+      activeTurn = n; currentPhase = 0; render(); _turnBanner(n);
     });
   }
   function updateTurnLabel() {
@@ -6702,8 +6701,10 @@
   }
 
   function setPhase(idx) {
+    var was = currentPhase;
     currentPhase = idx;
     render();
+    if (was !== idx) _phaseBanner();
   }
 
   function updatePhaseBadge() {
@@ -6724,7 +6725,7 @@
       // Auto-start timer: first time we leave Standby on turn 1 (game has truly begun)
       if (globalTurnNum === 1 && currentPhase === 1 && !timerRunning) timerStart();
       currentPhase++;
-      render();
+      render(); _phaseBanner();
     }
   }
 
@@ -6995,6 +6996,7 @@
 
   function openDuelWizard() {
     var wiz = document.getElementById('duelWizard');
+    _wizFirstOnly = false; _wizTok++; _firstPend = null;
     // Reset to step 1
     _wizGoToStep(1);
     _wizWinnerIdx = -1;
@@ -7011,7 +7013,9 @@
 
   function closeWizard(startingGame) {
     document.getElementById('duelWizard').classList.remove('open');
-    if (!startingGame) _duelBtnVisible = true;
+    _wizTok++;
+    if (!startingGame && !_wizFirstOnly) _duelBtnVisible = true;
+    _wizFirstOnly = false;
   }
 
   function _wizGoToStep(n) {
@@ -7164,169 +7168,181 @@
       }
     });
     render();
-    // Reset step 2 state
-    document.getElementById('wizDiceOpts').style.display = 'none';
-    document.getElementById('wizRollResults').style.display = 'none';
+    _wizShowStep2(null);
+  }
+
+  /* ── Who goes first (v91) ──
+     Used by the New Duel wizard (steps 2-3) and, on its own, at the start of every other duel: `askFirst()` is called by
+     Best of X, Tournament, Team, King of the Hill, duel rooms and Rematch, and waits (`_firstPend`) until nothing covers the board.
+     2 players: the winner picks first or second, only `activeTurn` changes (seats and scores are tied to the index).
+     3+ in a free duel: the order list can be rearranged and the seats are re-ordered. Team modes: seats are fixed (teams are
+     stored by index), so only the starting player changes and play goes round from there. */
+  var _wizFirstOnly = false, _wizTok = 0, _wizOrder = [], _wizSwap = false, _firstPend = null;
+  function _wizAlive() { return players.map(function(p, i) { return i; }).filter(function(i) { return !players[i].eliminated; }); }
+  function _wizFixed() { return gameMode === 'team'; }
+  function _wizNm(i) { return escHtml((players[i] && players[i].name) || ('Player ' + (i + 1))); }
+  /** The loser of the duel on the board right now (call it before the board is reset). */
+  function _lastLoser() {
+    if (players.length !== 2) return null;
+    var out = players.filter(function(p) { return p.eliminated; });
+    return out.length === 1 ? out[0].name : null;
+  }
+  function askFirst(loser) { _firstPend = { loser: loser || null }; setTimeout(_firstTry, 60); }
+  function _firstTry() {
+    if (!_firstPend) return;
+    if (globalTurnNum > 1 || dueling || timerRunning) { _firstPend = null; return; }   // they already started playing
+    if (_radialOpen || _duelRadialOpen || _duelBtnCovered()) return;                    // e.g. the bracket: asked again when it closes
+    var o = _firstPend; _firstPend = null;
+    _wizFirstOnly = true; _wizTok++; _wizWinnerIdx = -1;
+    _wizShowStep2(o.loser);
+    document.getElementById('duelWizard').classList.add('open');
+  }
+  function _wizShowStep2(loser) {
+    var two = players.length === 2, li = loser ? players.findIndex(function(p) { return p.name === loser; }) : -1;
+    _wizSwap = false;
+    document.querySelector('#duelWizard .wizard-title').textContent = _wizFirstOnly ? '⚔️ New Duel' : '⚔️ New Duel';
+    document.querySelector('#duelWizard .wizard-progress').style.display = _wizFirstOnly ? 'none' : '';
+    document.getElementById('wizBack1').style.display = _wizFirstOnly ? 'none' : '';
+    document.getElementById('wizCoinBtn').style.display = two ? '' : 'none';
+    document.getElementById('wizLoser').innerHTML = li < 0 ? '' : '<button class="wz-loser" onclick="wizLoserPick(' + li + ')">⚖️ <b>' + _wizNm(li) + '</b> lost the last duel and chooses</button>';
+    document.getElementById('wizRollResults').innerHTML = '';
+    _wizCall();
     _wizGoToStep(2);
   }
+  function _wizCall() {
+    var el = document.getElementById('wizCoinCall');
+    if (players.length !== 2) { el.innerHTML = ''; return; }
+    el.innerHTML = '<span>Heads: <b>' + _wizNm(_wizSwap ? 1 : 0) + '</b></span><button onclick="_wizSwap=!_wizSwap;_wizCall()" aria-label="Swap heads and tails">⇄</button><span>Tails: <b>' + _wizNm(_wizSwap ? 0 : 1) + '</b></span>';
+  }
+  function _coinHTML(heads, spin) {
+    return '<div class="coin3' + (spin ? ' spin' : '') + '" style="--end:' + (heads ? 1800 : 1980) + 'deg"><i class="h">★</i><i class="t">☾</i></div>';
+  }
+  var _D6 = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  function _dieHTML(v, sides) { return sides === 6 ? '<span class="die6">' + _D6[v - 1] + '</span>' : '<span class="die20">' + v + '</span>'; }
+  function _roll(n) { return Math.floor(Math.random() * n) + 1; }
+  /** Runs `done` after the flip/roll animation, unless the wizard moved on meanwhile. */
+  function _wizAfter(ms, done) { var t = ++_wizTok; setTimeout(function() { if (t === _wizTok) done(); }, _simReduced() ? 0 : ms); }
 
   function wizFlipCoin() {
+    if (players.length !== 2) return;
     playSound('coin');
-    var pList = players.filter(function(p) { return !p.eliminated; });
-    if (pList.length < 2) return;
-    var heads = Math.random() < 0.5;
-    var winnerP = heads ? pList[0] : pList[1];
-    _wizWinnerIdx = players.indexOf(winnerP);
-    var html = '<div style="text-align:center;font-size:48px;margin:8px 0;">' + (heads ? '&#x1FA99;' : '&#x26AB;') + '</div>'
-      + '<div style="text-align:center;font-family:\'Cinzel\',serif;font-size:12px;letter-spacing:2px;color:var(--dim);margin-bottom:10px;">' + (heads ? 'HEADS' : 'TAILS') + '</div>';
-    pList.forEach(function(p, i) {
-      var isWin = (heads && i === 0) || (!heads && i === 1);
-      html += '<div class="wiz-roll-row' + (isWin ? ' winner' : '') + '">'
-        + '<span class="wiz-name">' + escHtml(p.name) + '</span>'
-        + '<span>' + (isWin ? '👑 Winner!' : '') + '</span>'
-        + '</div>';
+    var heads = Math.random() < 0.5, w = heads === !_wizSwap ? 0 : 1, res = document.getElementById('wizRollResults');
+    res.innerHTML = _coinHTML(heads, !_simReduced()) + '<div class="wz-big">&nbsp;</div>';
+    _wizAfter(1500, function() {
+      res.querySelector('.wz-big').innerHTML = (heads ? 'HEADS' : 'TAILS') + ' · 👑 ' + _wizNm(w);
+      _wizAfter(1100, function() { _wizWon(w, 'won the coin flip'); });
     });
-    var res = document.getElementById('wizRollResults');
-    res.innerHTML = html;
-    res.style.display = 'block';
-    document.getElementById('wizDiceOpts').style.display = 'none';
-    // Auto-advance to step 3 after a beat
-    setTimeout(function() {
-      document.getElementById('wizWinnerTitle').textContent = escHtml(winnerP.name) + ' Chooses';
-      _wizGoToStep(3);
-    }, 1200);
   }
-
-  function wizShowDiceOpts() {
-    document.getElementById('wizDiceOpts').style.display = 'block';
-    document.getElementById('wizRollResults').style.display = 'none';
-  }
-
   function wizRollDice() {
+    var alive = _wizAlive(); if (alive.length < 2) return;
     playSound('dice');
-    var numDice = parseInt(document.getElementById('wizDiceCount').value) || 1;
-    var sides   = parseInt(document.getElementById('wizDiceSides').value) || 6;
-    var hiWins  = document.getElementById('wizDiceHiLo').value === 'high';
-    var pList   = players.filter(function(p) { return !p.eliminated; });
-    if (pList.length < 2) return;
-
-    // Roll for each player
-    var rolls = pList.map(function(p) {
-      var total = 0;
-      var dice = [];
-      for (var d = 0; d < numDice; d++) {
-        var v = Math.floor(Math.random() * sides) + 1;
-        dice.push(v);
-        total += v;
-      }
-      return { player: p, dice: dice, total: total };
-    });
-
-    // Sort by total to find winner
-    rolls.sort(function(a, b) { return hiWins ? b.total - a.total : a.total - b.total; });
-    // Handle ties — re-roll if top two are tied
-    if (rolls[0].total === rolls[1].total) {
-      showToast('🎲 Tie! Roll again!', 'info');
-      return; // let them click Roll again
+    var n = parseInt(document.getElementById('wizDiceCount').value) || 1, sides = parseInt(document.getElementById('wizDiceSides').value) || 6;
+    var high = document.getElementById('wizDiceHiLo').value === 'high';
+    var rolls = alive.map(function(i) { var d = [], t = 0; for (var k = 0; k < n; k++) { var v = _roll(sides); d.push(v); t += v; } return { i: i, d: d, key: [t] }; });
+    var cmp = function(a, b) { for (var k = 0; k < Math.max(a.key.length, b.key.length); k++) { var x = (a.key[k] || 0) - (b.key[k] || 0); if (x) return high ? -x : x; } return 0; };
+    for (var g = 0; g < 200; g++) {   // tied players roll again until every place is settled
+      var tied = rolls.filter(function(r) { return rolls.some(function(q) { return q !== r && cmp(q, r) === 0; }); });
+      if (!tied.length) break;
+      tied.forEach(function(r) { r.key.push(_roll(sides)); });
     }
-    var winner = rolls[0].player;
-    _wizWinnerIdx = players.indexOf(winner);
-
-    var d6face = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-    var html = '<div style="text-align:center;font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;">'
-      + numDice + 'd' + sides + ' — ' + (hiWins ? 'HIGH' : 'LOW') + ' ROLL WINS</div>';
-    rolls.forEach(function(r, i) {
-      var isWin = i === 0;
-      var diceStr = r.dice.map(function(v) {
-        return sides === 6 ? d6face[v - 1] : v;
-      }).join(' + ');
-      if (numDice > 1) diceStr += ' = ' + r.total;
-      else diceStr = (sides === 6 ? d6face[r.total - 1] + ' ' : '') + r.total;
-      html += '<div class="wiz-roll-row' + (isWin ? ' winner' : '') + '">'
-        + '<span class="wiz-name">' + escHtml(r.player.name) + '</span>'
-        + '<span class="wiz-val">' + diceStr + '</span>'
-        + (isWin ? '<span class="wiz-crown">👑</span>' : '')
-        + '</div>';
-    });
     var res = document.getElementById('wizRollResults');
-    res.innerHTML = html;
-    res.style.display = 'block';
-    // Auto-advance to step 3 after a beat
-    setTimeout(function() {
-      document.getElementById('wizWinnerTitle').textContent = escHtml(winner.name) + ' Chooses';
-      _wizGoToStep(3);
-    }, 1500);
+    var draw = function(final) {
+      var list = final ? rolls.slice().sort(cmp) : rolls;
+      res.innerHTML = '<div class="wz-sub">' + n + 'd' + sides + ' · ' + (high ? 'high' : 'low') + ' roll wins</div>' + list.map(function(r, k) {
+        var dd = final ? r.d : r.d.map(function() { return _roll(sides); });
+        return '<div class="wiz-roll-row' + (final && !k ? ' winner' : '') + '"><span class="wiz-name">' + _wizNm(r.i) + '</span><span class="wiz-val">' + dd.map(function(v) { return _dieHTML(v, sides); }).join(' ')
+          + (final ? ' <b>' + r.key[0] + '</b>' + (r.key.length > 1 ? '<small> tie, re-rolled ' + r.key.slice(1).join(', ') + '</small>' : '') + (k ? '' : ' 👑') : '') + '</span></div>';
+      }).join('');
+    };
+    var finish = function() {
+      draw(true); var o = rolls.slice().sort(cmp).map(function(r) { return r.i; });
+      _wizAfter(1700, function() { if (o.length === 2) _wizWon(o[0], 'won the dice roll'); else _wizList(o, '👑 ' + _wizNm(o[0]) + ' won the roll'); });
+    };
+    if (_simReduced()) { finish(); return; }
+    var t = ++_wizTok, k = 0, iv = setInterval(function() { if (t !== _wizTok) { clearInterval(iv); return; } if (++k > 11) { clearInterval(iv); finish(); } else draw(false); }, 85);
+    draw(false);
   }
+  function wizRandom() {
+    playSound('dice'); _wizTok++;
+    var o = _wizAlive(), i, j, x; for (i = o.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = o[i]; o[i] = o[j]; o[j] = x; }
+    _wizList(o, '🔀 ' + _wizNm(o[0]) + ' goes first', 'random');
+  }
+  function wizManual() { _wizTok++; _wizList(_wizAlive(), players.length === 2 ? 'Who goes first?' : 'Set the turn order', 'manual'); }
+  function wizLoserPick(i) { _wizTok++; _wizWon(i, 'chooses'); }
 
+  /** 2 players: the winner chooses. */
+  function _wizWon(i, how) {
+    if (players.length !== 2) { var a = _wizAlive(); _wizList(a.slice(a.indexOf(i)).concat(a.slice(0, a.indexOf(i))), '👑 ' + _wizNm(i)); return; }
+    _wizWinnerIdx = i;
+    document.getElementById('wizWinnerTitle').innerHTML = '👑 ' + _wizNm(i) + ' ' + how;
+    document.getElementById('wizOrderBox').innerHTML = '<div class="wz-sub">Go first or second?</div><div class="wz-two"><button class="mode-start-btn" onclick="wizChoose(\'first\')">🥇 First</button><button class="mode-start-btn alt" onclick="wizChoose(\'second\')">🥈 Second</button></div>';
+    document.getElementById('wizStartBtn').style.display = 'none';
+    _wizGoToStep(3);
+  }
   function wizChoose(choice) {
-    if (_wizWinnerIdx < 0) _wizWinnerIdx = 0;
-    if (choice === 'first') {
-      // Winner goes first
-      activeTurn = _wizWinnerIdx;
-    } else {
-      // Winner goes second — find the next player
-      var nextIdx = (_wizWinnerIdx + 1) % players.length;
-      activeTurn = nextIdx;
-    }
-    currentPhase = 1; // Skip Draw Phase on turn 1
-    // Reset duel state
-    players.forEach(function(p) {
-      p.lp = MAX_LP; p.prevLP = MAX_LP; p.eliminated = false; p.forfeited = false;
-    });
-    dueling = false;
-    gameLog = []; logEventId = 0;
-    globalTurnNum = 1;
-    timerStop();
-    lpOverTime = Array(players.length).fill(null).map(function() { return [MAX_LP]; });
-    biggestHit = Array(players.length).fill(0);
-    firstBlood = null;
-    duels = [];
-    dmgTypeState = {};
-    _lastBattleTarget = {};
-    _battleDouble = {};
-    matchRecord = players.map(function(p) {
-      var k = p.name.trim().toLowerCase();
-      return roster[k] ? {w:roster[k].w, l:roster[k].l, f:roster[k].f||0} : {w:0, l:0, f:0};
-    });
-    dueling = true;
-    closeWizard(true);
-    render();
-    timerStart();
-    playSound('duelStart');
-    var goingFirst = players[activeTurn].name;
-    showToast('⚔️ ' + goingFirst + ' goes first! It\'s time to Duel!', 'info', 3000);
+    var w = Math.max(0, _wizWinnerIdx), f = choice === 'first' ? w : 1 - w;
+    _wizOrder = [f, 1 - f]; wizStartDuel();
   }
+  var _wizKind = '';
+  function _wizList(o, title, kind) {
+    if (_wizFixed()) { var all = _wizAlive(), at = all.indexOf(o[0]); o = all.slice(at).concat(all.slice(0, at)); }   // teams: the round goes on from the starter
+    _wizOrder = o; _wizKind = kind || '';
+    document.getElementById('wizWinnerTitle').innerHTML = title;
+    document.getElementById('wizStartBtn').style.display = '';
+    _wizDrawOrder(); _wizGoToStep(3);
+  }
+  function _wizDrawOrder() {
+    var o = _wizOrder, fx = _wizFixed(), nth = ['1st', '2nd', '3rd'];
+    document.getElementById('wizOrderBox').innerHTML = o.map(function(i, k) {
+      return '<div class="wz-ord' + (k ? '' : ' first') + '"><span class="n">' + (nth[k] || (k + 1) + 'th') + '</span><span class="nm">' + _wizNm(i) + '</span>'
+        + (fx || o.length === 2 ? (k ? '<button onclick="_wizFirstTo(' + k + ')">Goes first</button>' : '<span class="tag">▶ Starts</span>')
+          : '<button onclick="_wizMove(' + k + ',-1)"' + (k ? '' : ' disabled') + ' aria-label="Move up">▲</button><button onclick="_wizMove(' + k + ',1)"' + (k < o.length - 1 ? '' : ' disabled') + ' aria-label="Move down">▼</button>') + '</div>';
+    }).join('') + (fx ? '<div class="wz-sub">Teams take turns in this order, starting from the first player.</div>' : '')
+      + (_wizKind === 'random' ? '<button class="cd-btn dice wz-again" onclick="wizRandom()">🔀 Shuffle again</button>' : '');
+  }
+  function _wizFirstTo(k) { var o = _wizOrder; _wizOrder = o.slice(k).concat(o.slice(0, k)); if (_wizKind !== 'manual' || o.length > 2) document.getElementById('wizWinnerTitle').innerHTML = _wizNm(_wizOrder[0]) + ' goes first'; _wizDrawOrder(); }
+  function _wizMove(k, by) { var o = _wizOrder, x = o[k]; o[k] = o[k + by]; o[k + by] = x; if (_wizKind !== 'manual') document.getElementById('wizWinnerTitle').innerHTML = _wizNm(o[0]) + ' goes first'; _wizDrawOrder(); }
 
-  function wizSkipToStart() {
-    // Skip the roll — just start with current order
-    activeTurn = 0; currentPhase = 1;
-    players.forEach(function(p) {
-      p.lp = MAX_LP; p.prevLP = MAX_LP; p.eliminated = false; p.forfeited = false;
-    });
-    dueling = false;
-    gameLog = []; logEventId = 0;
-    globalTurnNum = 1;
-    timerStop();
-    lpOverTime = Array(players.length).fill(null).map(function() { return [MAX_LP]; });
-    biggestHit = Array(players.length).fill(0);
-    firstBlood = null;
-    duels = [];
-    dmgTypeState = {};
-    _lastBattleTarget = {};
-    _battleDouble = {};
+  function wizSkipToStart() { _wizTok++; _wizOrder = _wizAlive(); wizStartDuel(true); }
+  function wizStartDuel(skipped) {
+    var o = _wizOrder, only = _wizFirstOnly;
+    if (!only) {
+      dueling = false;
+      players.forEach(function(p) { p.lp = MAX_LP; p.prevLP = MAX_LP; p.eliminated = false; p.forfeited = false; });
+      gameLog = []; logEventId = 0;
+      timerStop();
+    }
+    if (o.length > 2 && o.length === players.length && !_wizFixed()) {   // nothing has happened yet, so only the per-player data set at the start has to move
+      players = o.map(function(i) { return players[i]; });
+      playerColors = o.map(function(i) { return playerColors[i]; });
+      counterTokens = o.map(function(i) { return counterTokens[i] || []; });
+      panelState = Array(o.length).fill(null);
+      players.forEach(function(p, k) { p.turnOrder = k + 1; });
+      activeTurn = 0;
+    } else activeTurn = o.length ? o[0] : 0;
+    currentPhase = 1; globalTurnNum = 1;   // turn 1 skips the Draw Phase
+    if (!only) {
+      lpOverTime = Array(players.length).fill(null).map(function() { return [MAX_LP]; });
+      biggestHit = Array(players.length).fill(0);
+      firstBlood = null; duels = [];
+      dmgTypeState = {}; _lastBattleTarget = {}; _battleDouble = {};
+    }
     matchRecord = players.map(function(p) {
       var k = p.name.trim().toLowerCase();
       return roster[k] ? {w:roster[k].w, l:roster[k].l, f:roster[k].f||0} : {w:0, l:0, f:0};
     });
-    dueling = true;
+    if (!only) dueling = true;
     closeWizard(true);
     render();
     timerStart();
     playSound('duelStart');
-    showToast('⚔️ It\'s time to Duel!', 'info', 2500);
+    if (skipped) showToast('⚔️ It\'s time to Duel!', 'info', 2500);
+    else _banner(players[activeTurn].name + ' goes first', 'It\u2019s time to duel!', _turnColor(activeTurn));
   }
 
   function wizBack(toStep) {
+    _wizTok++;
+    if (toStep === 2) document.getElementById('wizRollResults').innerHTML = '';
     _wizGoToStep(toStep);
   }
 
@@ -7957,6 +7973,7 @@
     // ── Game mode ──
     const tag = document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.querySelector('#duelWizard.open, #coinDiceModal.open')) return;   // keys belong to the panel
     if (e.code === 'Space') {
       e.preventDefault();
       e.stopPropagation();
@@ -8489,91 +8506,65 @@
   }
 
   /* ━━ COIN / DICE ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  /* Coin and dice for card effects, any time (v91: 🎲 in the top bar). Never touches the turn, the timer or the seats. */
+  var _cdHist = [], _cdTok = 0;
   function openCoinDice() {
-    // Open Players modal on Coin/Dice tab
-    document.getElementById('playersModal').classList.add('open');
-    switchPlayersTab('coindice', document.getElementById('ptab-coindice'));
+    document.getElementById('cdFirstPick').style.display = (!dueling && globalTurnNum === 1 && !timerRunning) ? '' : 'none';
+    document.getElementById('coinDiceModal').classList.add('open');
   }
-  function closeCoinDice() {
-    document.getElementById('coinDiceModal').classList.remove('open');
+  function closeCoinDice() { _cdTok++; document.getElementById('coinDiceModal').classList.remove('open'); }
+  function _cdShow(html, label, ms, final) {
+    var r = document.getElementById('cdResult'), l = document.getElementById('cdLabel'), t = ++_cdTok;
+    r.innerHTML = html; l.innerHTML = '&nbsp;';
+    setTimeout(function() {
+      if (t !== _cdTok) return;
+      if (final) r.innerHTML = final;
+      l.textContent = label;
+      _cdHist.unshift(label); _cdHist = _cdHist.slice(0, 5);
+      document.getElementById('cdHist').textContent = _cdHist.length > 1 ? 'Before: ' + _cdHist.slice(1).join('  ·  ') : '';
+    }, _simReduced() ? 0 : ms);
   }
-  function _cdAnimate() {
-    ['cdResult','cdResult2'].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-    });
+  function flipCoin(n) {
+    playSound('coin'); n = n || 1;
+    var f = [], i; for (i = 0; i < n; i++) f.push(Math.random() < 0.5);
+    var h = f.filter(Boolean).length;
+    _cdShow(f.map(function(x) { return _coinHTML(x, !_simReduced()); }).join(''), n === 1 ? (h ? 'HEADS' : 'TAILS') : h + ' HEADS, ' + (n - h) + ' TAILS', 1500);
   }
-  function _showFirstPick() {
-    ['cdFirstPick','cdFirstPick2'].forEach(function(fpId) {
-      var fp = document.getElementById(fpId);
-      var btnsId = fpId === 'cdFirstPick' ? 'cdFirstPickBtns' : 'cdFirstPickBtns2';
-      var btns = document.getElementById(btnsId);
-      if (!fp || !btns) return;
-      btns.innerHTML = players.filter(function(p){ return !p.eliminated; }).map(function(p, i) {
-        var idx = players.indexOf(p);
-        return '<button class="cd-btn coin" style="min-width:90px;" onclick="_setFirstPlayer(' + idx + ')">'
-          + '▶ ' + (escHtml(p.name) || ('Player ' + (idx+1)))
-          + '</button>';
-      }).join('');
-      fp.style.display = 'block';
-    });
+  function rollDice(sides, n) {
+    playSound('dice'); sides = sides || 6; n = n || 1;
+    var v = [], i; for (i = 0; i < n; i++) v.push(_roll(sides));
+    var html = v.map(function(x) { return _dieHTML(x, sides); }).join(' '), sum = v.reduce(function(a, b) { return a + b; }, 0);
+    _cdShow('<span class="cd-shake">' + html.replace(/>[^<]+</g, '>?<') + '</span>', 'ROLLED ' + (n > 1 ? v.join(' + ') + ' = ' : '') + sum + (sides !== 6 ? ' (d' + sides + ')' : ''), 700, html);
   }
-  function _setFirstPlayer(idx) {
-    // Reorder players array so the winner is in slot 0
-    if (idx > 0 && idx < players.length) {
-      var winner = players.splice(idx, 1)[0];
-      players.unshift(winner);
-      // Fix turn order badges
-      players.forEach(function(p, i) { p.turnOrder = i + 1; });
-      // Reindex dependent arrays — keep them aligned with new player order
-      var oldPanelState = panelState.splice(idx, 1)[0];
-      panelState.unshift(oldPanelState);
-      var oldCollapsed = cardCollapsed.splice(idx, 1)[0];
-      cardCollapsed.unshift(oldCollapsed);
-      var oldRotation = cardRotations.splice(idx, 1)[0];
-      cardRotations.unshift(oldRotation);
-      var oldBigHit = biggestHit.splice(idx, 1)[0];
-      biggestHit.unshift(oldBigHit);
-      // Update sparkline histories
-      if (sparkHistory.length > idx) {
-        var oldSpark = sparkHistory.splice(idx, 1)[0];
-        sparkHistory.unshift(oldSpark);
-      }
-      // Fix game log target indices
-      gameLog.forEach(function(entry) {
-        if (entry.target === idx) entry.target = 0;
-        else if (entry.target < idx) entry.target = entry.target + 1;
-      });
-    }
-    activeTurn = 0; // winner is always slot 0 now
-    currentPhase = 1;
-    render();
-    closeCoinDice();
-    closePlayersModal();
+
+  /* ━━ KEEP THE SCREEN ON (v91) ━━ Screen Wake Lock API. Home Screen apps on iPhone/iPad need iOS/iPadOS 18.4 (Apple's Safari 18.4
+     release notes); Safari itself has it since 16.4. The system drops the lock whenever the app is hidden, and iOS can refuse to give it
+     back until the next tap (WebKit bug 255363), so it is asked for again on return AND on every tap while it isn't held. */
+  var _awakeOn = true, _awake = null, _awakeBusy = false;
+  try { _awakeOn = localStorage.getItem('ygo_keep_awake') !== '0'; } catch (e) {}
+  function _awakeAsk() {
+    if (!_awakeOn || _awake || _awakeBusy || document.hidden || !('wakeLock' in navigator)) return Promise.resolve(!!_awake);
+    _awakeBusy = true;
+    return navigator.wakeLock.request('screen').then(function (w) {
+      _awakeBusy = false;
+      if (!_awakeOn) { w.release(); return false; }
+      _awake = w; w.addEventListener('release', function () { if (_awake === w) _awake = null; _awakeUI(); }); _awakeUI(); return true;
+    }, function () { _awakeBusy = false; _awakeUI(); return false; });
   }
-  function flipCoin() {
-    playSound('coin');
-    var heads = Math.random() < 0.5;
-    var html = heads ? '&#x1FA99;' : '&#x26AB;';
-    var text = heads ? 'HEADS' : 'TAILS';
-    ['cdResult','cdResult2'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = html; });
-    ['cdLabel','cdLabel2'].forEach(function(id) { var el = document.getElementById(id); if (el) el.textContent = text; });
-    _cdAnimate();
-    _showFirstPick();
-    if (!timerRunning) timerStart();
+  function _awakeUI() {
+    var b = document.getElementById('keepAwakeOption');
+    if (b) b.textContent = !('wakeLock' in navigator) ? '☀️ Keep screen on: not supported' : '☀️ Keep screen on: ' + (_awakeOn ? (_awake ? 'ON' : 'waiting for a tap') : 'OFF');
   }
-  function rollDice(sides) {
-    playSound('dice');
-    var val    = Math.floor(Math.random() * sides) + 1;
-    var d6face = ['&#x2680;','&#x2681;','&#x2682;','&#x2683;','&#x2684;','&#x2685;'];
-    var html = sides === 6 ? d6face[val - 1] : String(val);
-    var text = 'ROLLED ' + val + (sides !== 6 ? ' (d' + sides + ')' : '');
-    ['cdResult','cdResult2'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = html; });
-    ['cdLabel','cdLabel2'].forEach(function(id) { var el = document.getElementById(id); if (el) el.textContent = text; });
-    _cdAnimate();
-    _showFirstPick();
-    if (!timerRunning) timerStart();
+  function toggleKeepAwake() {
+    if (!('wakeLock' in navigator)) { showToast('This browser can\'t keep the screen on. On iPad: update to iPadOS 18.4 or later, or set Settings › Display & Brightness › Auto-Lock to Never.', 'warning', 9000); return; }
+    _awakeOn = !_awakeOn;
+    try { localStorage.setItem('ygo_keep_awake', _awakeOn ? '1' : '0'); } catch (e) {}
+    if (!_awakeOn) { var w = _awake; _awake = null; if (w) w.release(); _awakeUI(); showToast('Screen can sleep again.', 'info'); return; }
+    _awakeAsk().then(function (ok) { showToast(ok ? '☀️ The screen stays on while the tracker is open.' : 'The device refused to keep the screen on. Low Power Mode can cause this.', ok ? 'info' : 'warning', 5000); });
   }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) _awakeAsk(); });
+  document.addEventListener('click', function () { if (!_awake) _awakeAsk(); }, true);
+  window.addEventListener('load', function () { _awakeUI(); _awakeAsk(); });
 
   /* ━━ FULLSCREEN ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
   function toggleGameMenu() {
@@ -9757,6 +9748,7 @@
     currentPhase = 1;
     render();
     updateMatchBanner();
+    askFirst();
   }
 
   function handleBestOfDuelEnd(winner) {
@@ -9794,13 +9786,14 @@
 
   function bestOfNextDuel() {
     document.getElementById('summaryOverlay').classList.remove('show');
-    var p1 = matchCtx.names[0], p2 = matchCtx.names[1];
+    var p1 = matchCtx.names[0], p2 = matchCtx.names[1], lost = _lastLoser();
     initPlayers(2);
     players[0].name = p1;
     players[1].name = p2;
     currentPhase = 1;
     render();
     updateMatchBanner();
+    askFirst(lost);
   }
 
   /* ━━ TOURNAMENT SYNC WITH DISCORD (Omega) ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -10165,7 +10158,7 @@
     _duelBtnVisible = false;
     initPlayers(2); players[0].name = m.p1; players[1].name = m.p2; currentPhase = 1;
     _troomSave();
-    render(); updateMatchBanner();
+    render(); updateMatchBanner(); askFirst();
     showToast('🏟️ Duel room: ' + r.tname + ' · ' + r.round + ' · ' + m.p1 + ' vs ' + m.p2 + (r.bo3 ? ' (best of 3)' : '') + '. When the match ends the result goes to Omega.', 'info', 9000);
     setTimeout(function () { showToast('⚠️ Play this match on this one device only, and don\'t reload mid-game: the score of games already won is kept, the current game\'s LP is not.' + (r.token ? '' : ''), 'info', 9000); }, 1500);
   }
@@ -10594,6 +10587,7 @@
     render();
     renderBracket();
     updateMatchBanner();
+    askFirst();
   }
 
   function handleTournamentDuelEnd(winner) {
@@ -10680,7 +10674,7 @@
     var ri = matchCtx.currentRound;
     var mi = matchCtx.currentMatch;
     var match = matchCtx.rounds[ri][mi];
-    var gameNum = (match.scores.p1 + match.scores.p2) + 1;
+    var gameNum = (match.scores.p1 + match.scores.p2) + 1, lost = _lastLoser();
     initPlayers(2);
     players[0].name = match.p1;
     players[1].name = match.p2;
@@ -10689,6 +10683,7 @@
     updateMatchBanner();
     // Side deck reminder between games
     showToast('🃏 Side Deck access — Game ' + gameNum, 'info', 4000);
+    askFirst(lost);
   }
 
   function tournamentNextMatch() {
@@ -10823,6 +10818,7 @@
     teamLP = separateLP ? [] : [MAX_LP, MAX_LP];
     render();
     updateMatchBanner();
+    askFirst();
   }
 
 
@@ -10886,6 +10882,7 @@
     render();
     updateMatchBanner();
     showToast(fmt + ' — ' + teamNames.join(', ') + ' vs ' + soloName, 'info', 3500);
+    askFirst();
   }
 
   function checkTeamWinCondition() {
@@ -11868,6 +11865,7 @@
   function _applySnapshot(snap) {
     if (!snap) return;
     _fbApplying = true;
+    var wasT = _fbGotHost ? activeTurn : -1, wasP = currentPhase, wasN = globalTurnNum;   // (v91) show the other device's turn / phase changes too
     _fbGotHost = true;
     // Merge per player (newer change wins; host wins ties) instead of trusting either side blindly
     players       = snap.players ? _fbMerge(snap.players, snap.gameId, _fbIsHost) : players;
@@ -11887,6 +11885,7 @@
     updateMatchBanner();
     renderTurnLabel();
     _fbApplying = false;
+    if (wasT >= 0) { if (wasT !== activeTurn || wasN !== globalTurnNum) _turnBanner(activeTurn); else if (wasP !== currentPhase) _phaseBanner(); }
     _chCheckEnd();
   }
 
@@ -12622,10 +12621,8 @@
     if (toggle) toggle.style.borderColor = 'rgba(0,200,120,0.3)';
     collUpdateCount(); // refresh badge
     document.getElementById('cardSearchModal').classList.add('open');
-    setTimeout(function() {
-      var inp = document.getElementById('cardSearchInput');
-      if (inp) { inp.focus(); inp.select(); _updateClearBtn(); }
-    }, 80);
+    var inp = document.getElementById('cardSearchInput');
+    if (inp) { inp.focus(); inp.select(); _updateClearBtn(); }   // in the tap itself: iOS only opens the keyboard then
   }
 
   function closeCardSearch() {
@@ -18663,7 +18660,7 @@
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 90;
+  var APP_VERSION = 91;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -18936,7 +18933,7 @@
   function rematch() {
     // Capture names and count BEFORE anything clears them
     var names = players.map(function(p) { return p.name; });
-    var count = players.length;
+    var count = players.length, lost = _lastLoser();
     closeSummary(false);
     initPlayers(count);
     // Restore player names after fresh init
@@ -18948,6 +18945,7 @@
       if (card) { var inp = card.querySelector('.player-name'); if (inp) inp.value = p.name; }
     });
     showToast('Rematch! 🎴 Good luck', 'info');
+    askFirst(lost);
   }
 
 
@@ -19208,7 +19206,7 @@
       }
       if (/^(roll dice|roll die|roll a dice|roll the dice|roll)$/.test(t)) {
         openCoinDice();
-        setTimeout(function(){ rollDice(); }, 200);
+        setTimeout(function(){ rollDice(6); }, 200);
         setResult('Rolling dice… ✓','ok'); return;
       }
       if (/^(coin and dice|coin dice|open dice|open coin)/.test(t)) {
@@ -19805,6 +19803,7 @@
     currentPhase = 1;
     render();
     updateMatchBanner();
+    askFirst();
   }
 
   function handleKothDuelEnd(winner) {
@@ -19941,11 +19940,11 @@
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search and 🎲 coin &amp; dice sit in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
           <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
           <div class="tut-new" data-since="88"><span class="tut-ver">v88</span>&#x2728; <strong>Smoother and flashier</strong> — new star background, rolling life points, hit sparks, a draining damage bar, turn banners and Extra Deck light pillars. Faster start, bigger damage buttons, and Reduce Motion is respected. Card scanning was removed</div>
           <div class="tut-new" data-since="86"><span class="tut-ver">v86</span>&#x26D3; <strong>Hand Lab chains</strong> — Use builds a chain when something can respond: see each Chain Link, which effects can be the next link and why (and which can't), then resolve from the last link down</div>
           <div class="tut-new" data-since="85"><span class="tut-ver">v85</span>&#x1F4CD; <strong>Hand Lab zones &amp; drag and drop</strong> — after a Summon, pick the zone (Fusion / Synchro / Xyz can use any Main Monster Zone, Link Monsters follow Link Arrows), and drag cards onto zones and piles (hold, then drag on touch screens)</div>
-          <div class="tut-new" data-since="82"><span class="tut-ver">v82</span>&#x1F0A0; <strong>Hand Lab duel mat &amp; Set</strong> — the field is laid out like a real mat (Extra Monster, Monster, Spell &amp; Trap, Field and Pendulum Zones), Set cards go face-down with their name showing, and "you can also… at activation" costs are optional</div>
         </div>
         <div class="tut-note">Shows changes from the last 30 versions.</div>
       </div>
@@ -19977,6 +19976,7 @@
       <div class="tutorial-slide-icon">🔄</div>
       <div class="tutorial-slide-title">TURNS &amp; PHASES</div>
       <div class="tutorial-slide-body">
+        <strong>Starting a duel</strong>: every duel asks who goes first: 🪙 coin flip, 🎲 dice (ties re-roll), 🔀 random, or ✋ your own pick. With 3 or more players you can rearrange the whole order. In later games of a match, the last game's loser gets a button to choose.<br><br>
         Press <kbd>Space</kbd> to advance the phase. Press <kbd>→</kbd> for next turn. Click any phase button at the bottom to jump directly.<br><br>
         Press <kbd>↑</kbd> to call a Chain pause.
       </div>
@@ -19990,7 +19990,8 @@
         <span class="tut-list">🔄 <strong>New Game</strong> · 🏆 <strong>Mode</strong> · 🧮 <strong>Calc</strong> · 📜 <strong>Log</strong><br>
           👥 <strong>Roster</strong> · 🃏 <strong>Cards</strong> · ⚒️ <strong>Forge</strong> · 🔨 <strong>Hand Lab</strong> · 🎤 <strong>Voice</strong><br>
           📖 <strong>Tutorial</strong> · 🤝 <strong>Join Us</strong> · 🖥️ <strong>View</strong> · 🏆 <strong>Ladder</strong></span><br><br>
-        The menu button and <strong>⚔️ Duel</strong> sit in the bottom bar. <strong>View</strong> cycles the layout between PC, Touch and Auto (Auto is the default: Touch on phones and tablets).
+        The menu button and <strong>⚔️ Duel</strong> sit in the bottom bar. <strong>View</strong> cycles the layout between PC, Touch and Auto (Auto is the default: Touch on phones and tablets).<br><br>
+        In the top bar: 🔍 opens card search, 🎲 flips coins and rolls dice for card effects, and 🔊 holds sound options and <strong>☀️ Keep screen on</strong>.
       </div>
     </div>
 
