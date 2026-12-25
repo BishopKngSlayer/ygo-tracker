@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T20:14:17.780Z",
+  "updated": "2026-12-25T20:21:38.874Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -80,6 +80,17 @@
     },
     {
       "rank": 5,
+      "name": "wolfmaster",
+      "rating": 1524,
+      "points": 140,
+      "wins": 5,
+      "losses": 2,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 6,
       "name": "MikeEst95",
       "rating": 1517,
       "points": 130,
@@ -90,7 +101,7 @@
       "linked": true
     },
     {
-      "rank": 6,
+      "rank": 7,
       "name": "Quann",
       "rating": 1514,
       "points": 150,
@@ -101,7 +112,7 @@
       "linked": false
     },
     {
-      "rank": 7,
+      "rank": 8,
       "name": "KamesCardShop",
       "rating": 1514,
       "points": 140,
@@ -112,23 +123,12 @@
       "linked": true
     },
     {
-      "rank": 8,
+      "rank": 9,
       "name": "Hydrakura",
       "rating": 1511,
       "points": 140,
       "wins": 4,
       "losses": 3,
-      "tier": "Silver",
-      "ranked": true,
-      "linked": true
-    },
-    {
-      "rank": 9,
-      "name": "wolfmaster",
-      "rating": 1510,
-      "points": 130,
-      "wins": 4,
-      "losses": 2,
       "tier": "Silver",
       "ranked": true,
       "linked": true
@@ -147,11 +147,11 @@
     {
       "rank": 11,
       "name": "BishopKngSlayer",
-      "rating": 1460,
+      "rating": 1447,
       "points": 290,
       "wins": 28,
-      "losses": 36,
-      "tier": "Bronze",
+      "losses": 37,
+      "tier": "Rookie",
       "ranked": true,
       "linked": true
     },
@@ -423,6 +423,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "wolfmaster defeated BishopKngSlayer. wolfmaster +10 pts, rating ±14. wolfmaster has earned from BishopKngSlayer 1/3 times this month.",
+      "at": "2026-12-25 20:15:38Z"
+    },
+    {
+      "kind": "rated",
       "summary": "BishopKngSlayer defeated MacMetaslayerUDC. BishopKngSlayer +0 pts (monthly cap), rating ±11. BishopKngSlayer has earned from MacMetaslayerUDC 3/3 times this month.",
       "at": "2026-12-25 20:08:17Z"
     },
@@ -465,11 +470,6 @@
       "kind": "rated",
       "summary": "KamesCardShop defeated BishopKngSlayer. KamesCardShop +10 pts, rating ±14. KamesCardShop has earned from BishopKngSlayer 2/3 times this month.",
       "at": "2026-12-22 15:39:39Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "KamesCardShop defeated BishopKngSlayer. KamesCardShop +10 pts, rating ±15. KamesCardShop has earned from BishopKngSlayer 1/3 times this month.",
-      "at": "2026-12-22 05:02:17Z"
     }
   ]
 }
