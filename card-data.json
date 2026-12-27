@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T08:27:55.266Z",
+  "updated": "2026-12-27T08:25:54.908Z",
   "banlist": {
     "current": "2026-10-19",
     "upcoming": null,
@@ -6995,6 +6995,40 @@
           ]
         ]
       },
+      "Trirealm Rift": {
+        "using": 3,
+        "with": [
+          [
+            "Greed",
+            3
+          ],
+          [
+            "Mulcharmy",
+            3
+          ],
+          [
+            "Raise Moon",
+            2
+          ]
+        ],
+        "e": [
+          [
+            "Trirealm Rift",
+            "Preston WCQ Regional",
+            "Top 8"
+          ],
+          [
+            "Trirealm Rift",
+            "Belfast WCQ Regional",
+            "Top 4"
+          ],
+          [
+            "Trirealm Rift",
+            "Peterborough WCQ Regional",
+            "Top 8"
+          ]
+        ]
+      },
       "Power Patron": {
         "using": 1,
         "with": [
@@ -7269,40 +7303,6 @@
             "Primite Blue-Eyes",
             "Moonee Ponds WCQ Regional",
             "Top 4"
-          ]
-        ]
-      },
-      "Trirealm Rift": {
-        "using": 3,
-        "with": [
-          [
-            "Greed",
-            3
-          ],
-          [
-            "Mulcharmy",
-            3
-          ],
-          [
-            "Raise Moon",
-            2
-          ]
-        ],
-        "e": [
-          [
-            "Trirealm Rift",
-            "Preston WCQ Regional",
-            "Top 8"
-          ],
-          [
-            "Trirealm Rift",
-            "Belfast WCQ Regional",
-            "Top 4"
-          ],
-          [
-            "Trirealm Rift",
-            "Peterborough WCQ Regional",
-            "Top 8"
           ]
         ]
       },
