@@ -827,16 +827,53 @@
   }
 
   /* ── Chain Overlay ── */
-  #chainOverlay {   /* (v94) a panel, not a full screen: on wide screens the life points stay visible */
-    display:none; position:fixed; left:50%; bottom:76px; transform:translateX(-50%); z-index:500; width:min(560px,calc(100vw - 20px)); box-sizing:border-box;
-    flex-direction:column; gap:10px; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,150,40,.65); background:rgba(18,12,8,.97); box-shadow:0 10px 40px rgba(0,0,0,.7);
+  #chainOverlay {
+    display:none; position:fixed; inset:0; z-index:500;
+    cursor:pointer; -webkit-tap-highlight-color:transparent; align-items:center; justify-content:center;
+    flex-direction:column; gap:16px;
   }
   #chainOverlay.active { display:flex; }
-  .chn-head { display:flex; align-items:center; gap:8px; font-size:20px; } .chn-head b { font-family:'Cinzel Decorative',serif; letter-spacing:4px; color:#ffb347; } .chn-time { margin-left:auto; font-size:14px; color:#d8c4ae; font-variant-numeric:tabular-nums; } .chn-time.low { color:#ff7b6b; font-weight:700; }
-  #chnLinks { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:34px; } #chnLinks i { color:#a58a6c; font-style:normal; } .chn-hint { font-size:14px; color:#cbb69d; }
-  .chn-l { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 5px; border-radius:99px; border:1px solid var(--pc); font-size:14px; } .chn-l b { width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:rgba(255,255,255,.14); font-size:13px; } .chn-l.top { background:rgba(255,170,60,.22); }
-  #chnBtns, #chnEnd { display:flex; flex-wrap:wrap; gap:8px; } #chnBtns:empty, #chnEnd:empty { display:none; }
-  #chnBtns button, #chnEnd button { flex:1 1 120px; min-height:46px; padding:4px 10px; border-radius:9px; border:1px solid var(--pc, rgba(255,255,255,.22)); background:rgba(255,255,255,.05); color:#f2e8dc; font-size:15px; cursor:pointer; overflow-wrap:anywhere; } #chnEnd .go { background:rgba(255,150,40,.24); border-color:#ff9a3c; font-weight:700; }
+  .chain-backdrop {
+    position:absolute; inset:0;
+    background:rgba(0,0,0,0.62);
+  }
+  .chain-word {
+    position:relative; z-index:1;
+    font-family:'Cinzel Decorative',serif;
+    font-size:clamp(44px,14vw,160px); line-height:1.15; white-space:nowrap;
+    font-weight:900;
+    letter-spacing:.06em; margin-right:-.06em;
+    color:transparent;
+    background:linear-gradient(135deg,#ff8800,#ffcc44,#ff6600,#ffaa00);
+    -webkit-background-clip:text; background-clip:text;
+    text-shadow:none;
+    filter:drop-shadow(0 0 40px rgba(255,150,0,0.7)) drop-shadow(0 0 80px rgba(255,100,0,0.4));
+    animation:chainPulse 0.9s ease-in-out infinite;
+    user-select:none;
+  }
+  @keyframes chainPulse { 0%,100% { transform:scale(1); opacity:.9; } 50% { transform:scale(1.06); opacity:1; } }
+  .chain-sub {
+    position:relative; z-index:1;
+    font-family:'Cinzel',serif; font-size:clamp(13px,1.8vw,16px);
+    letter-spacing:.25em; color:rgba(255,196,110,0.92); text-align:center; padding:0 12px;
+    text-transform:uppercase; animation:chainFadeIn 0.4s ease both;
+  }
+  @keyframes chainFadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .chain-icon {
+    position:relative; z-index:1;
+    font-size:clamp(32px,5vw,56px);
+    animation:chainSpin 2s linear infinite;
+    filter:drop-shadow(0 0 16px rgba(255,160,0,0.8));
+  }
+  @keyframes chainSpin {
+    0%   { transform:rotate(0deg)   scale(1); }
+    25%  { transform:rotate(15deg)  scale(1.1); }
+    75%  { transform:rotate(-15deg) scale(1.1); }
+    100% { transform:rotate(0deg)   scale(1); }
+  }
+  /* only with the turn time limit on: whose clock the chain uses */
+  #chnBtns { position:relative; z-index:1; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:0 12px; } #chnBtns:empty { display:none; }
+  #chnBtns button { min-height:44px; padding:4px 16px; border-radius:99px; border:1px solid var(--pc); background:rgba(0,0,0,.45); color:#f2e8dc; font-size:15px; cursor:pointer; } #chnBtns button.on { background:rgba(255,150,40,.3); font-weight:700; }
   .lp-turn-timer {
     display: flex; align-items: center; justify-content: center;
     gap: 6px; margin-top: 8px;
@@ -10553,8 +10590,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     _askOmega({ tid: _activeTourn && _activeTourn.id || 'none', ri: 0, mi: 0, who: 'check' }, function(r) { _checkL = mine.concat(r.lines || ['❌ ' + (r.msg || 'Omega didn\'t answer.')]); _dmSync(); });
   }
 
-  /* ── Chain tracker (v94) ── who added each link, last one resolves first. With the turn limit on, the player who is chaining runs on
-     what was left of their last turn minus one second per chain they've made, and the time they use comes off their next turn. */
+  /* ── Chain screen ── the big CHAIN screen pauses the timer; a tap or ↑ resumes (v96: no link list, it asks nothing). With the turn limit on,
+     a player's name can be tapped to run the chain on their clock: what was left of their last turn minus one second per chain they've made,
+     and the time they use comes off their next turn. _chn.links is unused, kept so v94/v95 devices in the same room can read the snapshot. */
   function _xReset() { _chn = { on: false, links: [], cur: null, at: 0, run: false, rem: [], cnt: [], debt: [], ts: 0 }; _fx = { list: [], ts: 0 }; _goneU = []; _chainActive = false; var o = document.getElementById('chainOverlay'); if (o) o.classList.remove('active'); clearInterval(_chnT); }
   function _xPush() { _boardSave(); if (_fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); } }
   function _chnTouch() { _chn.ts = Date.now(); _chnDraw(); _xPush(); }
@@ -10568,33 +10606,32 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
   function toggleChainOverlay() {
     if (_chn.on) {
-      _chnSettle(); _chn.on = false; _chn.links = []; _chn.cur = null;
+      _chnSettle(); _chn.on = false; _chn.cur = null;
       if (_chn.run) timerStart();
-    } else { _chn.on = true; _chn.links = []; _chn.cur = null; _chn.at = 0; _chn.run = timerRunning; playSound('chain'); if (timerRunning) timerPause(); }
+    } else { _chn.on = true; _chn.cur = null; _chn.at = 0; _chn.run = timerRunning; _chnAt = Date.now(); playSound('chain'); if (timerRunning) timerPause(); }
     _chnTouch();
   }
-  function chnAdd(i) {
-    _chnSettle(); _chn.links.push(i); _chn.cnt[i] = (_chn.cnt[i] || 0) + 1; _chn.cur = i; _chn.at = Date.now(); playSound('chain'); _chnTouch();
+  /** Tap anywhere to close. Taps right after it opens are ignored, so a double tap on the menu button can't close it again. */
+  function _chnTap(e) {
+    if ((_fbRoom && _fbSpectator) || Date.now() - _chnAt < 400) return;
+    toggleChainOverlay();
   }
-  function chnResolve() {
-    _chnSettle(); _chn.links.pop(); _chn.cur = null;
-    if (!_chn.links.length) { toggleChainOverlay(); showToast('⛓️ Chain resolved', 'info', 2000); return; }
-    _chnTouch();
+  /** Turn time limit only: the chain runs on this player's clock. Never required. */
+  function chnPick(i) {
+    if (_chn.cur === i) return;
+    _chnSettle(); _chn.cnt[i] = (_chn.cnt[i] || 0) + 1; _chn.cur = i; _chn.at = Date.now(); _chnTouch();
   }
-  var _chnT = null;
+  var _chnT = null, _chnAt = 0;
   function _chnDraw() {
     var o = document.getElementById('chainOverlay'); if (!o) return;
     _chainActive = _chn.on; o.classList.toggle('active', _chn.on); clearInterval(_chnT);
     if (!_chn.on) return;
-    var n = _chn.links.length, watch = _fbRoom && _fbSpectator, lim = gameRules.turnTimeLimit;
-    document.getElementById('chnLinks').innerHTML = n ? _chn.links.map(function(p, k) { return '<span class="chn-l' + (k === n - 1 ? ' top' : '') + '" style="--pc:' + (playerColors[p] || '#c9a227') + '"><b>' + (k + 1) + '</b>' + escHtml(players[p] ? players[p].name : '?') + '</span>'; }).join('<i>›</i>') : '<span class="chn-hint">Who starts the chain?</span>';
-    document.getElementById('chnBtns').innerHTML = watch ? '' : players.map(function(p, i) { return p.eliminated ? '' : '<button style="--pc:' + (playerColors[i] || '#c9a227') + '" onclick="chnAdd(' + i + ')">+ ' + escHtml(p.name) + '</button>'; }).join('');
-    document.getElementById('chnEnd').innerHTML = watch ? '' : (n ? '<button class="go" onclick="chnResolve()">Resolve link ' + n + '</button>' : '') + '<button onclick="toggleChainOverlay()">' + (n ? 'Resolve all' : 'Close') + '</button>';
+    var watch = _fbRoom && _fbSpectator, lim = gameRules.turnTimeLimit;
+    document.getElementById('chnBtns').innerHTML = watch || !lim ? '' : players.map(function(p, i) { return p.eliminated ? '' : '<button class="' + (_chn.cur === i ? 'on' : '') + '" style="--pc:' + (playerColors[i] || '#c9a227') + '" onclick="chnPick(' + i + ')">⏱ ' + escHtml(p.name) + '</button>'; }).join('');
     var tick = function() {
       var el = document.getElementById('chnTime'), i = _chn.cur; if (!el) return;
-      if (!lim || i == null || !_chn.at) { el.textContent = 'Turn timer paused'; el.className = 'chn-time'; return; }
-      var left = Math.max(0, _chnBudget(i) - Math.floor((Date.now() - _chn.at) / 1000));
-      el.textContent = (players[i] ? players[i].name : '') + ': ' + fmt(left) + (left ? ' left' : ' · time is up'); el.className = 'chn-time' + (left <= 15 ? ' low' : '');
+      if (lim && i != null && _chn.at) { var left = Math.max(0, _chnBudget(i) - Math.floor((Date.now() - _chn.at) / 1000)); el.textContent = left ? fmt(left) + ' left' : 'Time is up'; return; }
+      el.textContent = (_chn.run ? 'Timer paused' : 'Chain open') + (watch ? '' : ' · Tap to ' + (_chn.run ? 'resume' : 'close'));
     };
     tick(); if (lim) _chnT = setInterval(tick, 500);
   }
@@ -12734,7 +12771,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
   window.addEventListener('load', function() {
     ['adjustLP', 'nextTurn', 'prevTurn', 'setPhase', 'advancePhase', 'toggleElim', 'surrenderPlayer', 'undoLP', 'secondChance', 'resetAllLP', 'confirmNewGame', 'resetGame', 'timerToggle', 'applyHalfLP',
-     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch', 'teamRematch', 'bestOfNextDuel', 'bo3NextGame', 'tournamentNextMatch', 'kothNextMatch', 'kothReplay', 'kothEditQueue', 'undoResult', 'toggleChainOverlay', 'chnAdd', 'chnResolve', 'openFx', 'fxAdd', 'fxRemove'].forEach(function(n) {
+     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch', 'teamRematch', 'bestOfNextDuel', 'bo3NextGame', 'tournamentNextMatch', 'kothNextMatch', 'kothReplay', 'kothEditQueue', 'undoResult', 'toggleChainOverlay', 'chnPick', 'openFx', 'fxAdd', 'fxRemove'].forEach(function(n) {
       var f = window[n]; if (typeof f !== 'function') { console.warn('watch guard: no', n); return; }
       window[n] = function() { if (_watchOnly()) return; return f.apply(this, arguments); };
     });
@@ -19396,7 +19433,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 95;
+  var APP_VERSION = 96;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -20687,7 +20724,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
-          <div class="tut-new" data-since="94"><span class="tut-ver">v94</span>&#x1F3B4; <strong>My duel menu</strong> — one button for your room, sent results and whether Omega is online, plus the chain tracker, timed effects, coin and dice. Tournament matches can be played on two phones, with match times and a judge call</div>
+          <div class="tut-new" data-since="94"><span class="tut-ver">v94</span>&#x1F3B4; <strong>My duel menu</strong> — one button for your room, sent results and whether Omega is online, plus timed effects, coin and dice. Tournament matches can be played on two phones, with match times and a judge call</div>
           <div class="tut-new" data-since="93"><span class="tut-ver">v93</span>&#x1F4BE; <strong>Duels survive a refresh</strong> — every mode picks up where it was. Undoing a knockout takes the result back, both players at 0 is a draw, and results show on both synced devices</div>
           <div class="tut-new" data-since="92"><span class="tut-ver">v92</span>&#x1F4E1; <strong>Synced rooms fixed</strong> — refreshing keeps you in the room, your opponent's changes reach the host, and a bar shows who is hosting, dueling or watching</div>
           <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search sits in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
@@ -20871,7 +20908,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       <div class="tutorial-slide-title">ACTIVE DUEL</div>
       <div class="tutorial-slide-body">
         <strong>🎴 My duel</strong> in the top bar keeps everything about the duel you're playing in one place:<br>
-        <span class="tut-list">⛓️ <strong>Chain</strong> — who added each link, resolved last to first<br>
+        <span class="tut-list">⛓️ <strong>Chain</strong> — the big CHAIN screen; pauses the timer until you tap (or press ↑)<br>
           ⏱️ <strong>Timed effect</strong> — counts down Swords of Revealing Light and the like by turn or phase<br>
           🎲 <strong>Coin and dice</strong> · 📡 <strong>Play on two devices</strong><br>
           📨 <strong>Results sent</strong> — waiting, held as a rematch, counted or disputed</span><br><br>
@@ -20909,11 +20946,12 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 </div>
 
 <!-- Chain Overlay -->
-<div id="chainOverlay" role="dialog" aria-label="Chain tracker">
-  <div class="chn-head">⛓️ <b>CHAIN</b><span id="chnTime" class="chn-time"></span></div>
-  <div id="chnLinks"></div>
-  <div id="chnBtns"></div>
-  <div id="chnEnd"></div>
+<div id="chainOverlay" role="dialog" aria-label="Chain" onclick="_chnTap(event)">
+  <div class="chain-backdrop"></div>
+  <div class="chain-icon">⛓</div>
+  <div class="chain-word">CHAIN</div>
+  <div class="chain-sub" id="chnTime"></div>
+  <div id="chnBtns" onclick="event.stopPropagation()"></div>
 </div>
 
 <!-- Toast Container -->
