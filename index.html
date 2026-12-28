@@ -10221,6 +10221,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       _activeTourn = v; _atBadge(); _atRender();
       var localHas = !!(matchCtx && matchCtx.tid && v && matchCtx.tid === v.id);
       if (localHas && gameMode === 'tournament') { try { _tournMergeRemote(v); } catch (e) {} }
+      _troomSettled(v);
       var resumable = !!(v && v.source === 'omega' && v.status === 'live' && v.rounds && !v.champion && !localHas);
       _discordTourn = (v && v.source === 'omega' && (v.status === 'ready' || resumable) && v.rounds) ? v : null;
       renderDiscordTournCard();
@@ -10528,16 +10529,21 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   function _askOmega(o, cb) {
     var ref = _tournRef(); if (!ref) { cb({ ok: false, msg: 'Could not reach the server. Check the connection and try again.' }); return null; }
     var req = ref.parent.child('requests').push(), done = false, timer = null;
-    var fin = function(r) { if (done) return; done = true; clearTimeout(timer); try { req.child('reply').off(); } catch (e) {} cb(r); };
-    timer = setTimeout(function() { fin({ ok: false, msg: 'Omega didn\'t answer. It may be offline right now; ask a mod in Discord.' }); }, 25000);
+    var fin = function(r, late) {
+      if (done) return; done = true; clearTimeout(timer); try { req.child('reply').off(); } catch (e) {}
+      // Answered: tidy it away. Not answered: a link request may still be served when Omega is back (10 minutes); a judge call or check that late helps nobody.
+      if (!late || o.who === 'judge' || o.who === 'check') setTimeout(function() { req.remove().catch(function() {}); }, late ? 0 : 3000);
+      cb(r);
+    };
+    timer = setTimeout(function() { fin({ ok: false, msg: 'Omega didn\'t answer. It may be offline right now; ask a mod in Discord.' }, true); }, 25000);
     o.ts = Date.now();
     req.set(o).then(function() { req.child('reply').on('value', function(s) { var r = s.val(); if (r) fin(_netClean(r)); }); }, function() { fin({ ok: false, msg: 'Could not reach the tournament server. Check the connection and try again.' }); });
     return req.key;
   }
   function _callJudge() {
     var m = _myTournMatch(); if (!m) return;
-    if (!confirm('Call a judge? This pings the mods in Discord.')) return;
-    _askMsg = 'Calling the mods…'; _dmRender();
+    if (!confirm('Call a judge? This pings the judges in Discord.')) return;
+    _askMsg = 'Calling the judges…'; _dmRender();
     _askOmega({ tid: m.tid, ri: m.ri, mi: m.mi, who: 'judge' }, function(r) { _askMsg = (r.ok ? '⚖️ ' : '⚠️ ') + (r.msg || ''); showToast(_askMsg, r.ok ? 'heal' : 'warning', 6000); _dmSync(); });
   }
   function _eventCheck() {
@@ -10713,6 +10719,15 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (!m || !m.p1 || !m.p2 || m.winner || !_atIsLive(v)) { _sessClear(); return; }
       _troomEnter(s, v, n, m, s.slot === undefined ? 'both' : s.slot);
     }, function() { _problem('sync', 'Couldn\'t get back into the duel room. Check the connection and refresh.'); });
+  }
+  /** The match in this duel room was recorded somewhere else (a mod after a no-show, or the bracket device): say so instead of letting it be played for nothing. */
+  var _trTold = '';
+  function _troomSettled(v) {
+    var r = matchCtx && matchCtx.troom; if (!r || !v || v.id !== r.tid || !v.rounds) return;
+    var n = _tournNormalize(v), m = n.rounds[r.ri] && n.rounds[r.ri][r.mi], k = r.tid + r.ri + '_' + r.mi, s = matchCtx.scores || [0, 0];
+    if (v.status === 'cancelled') { if (_trTold !== k + 'c') { _trTold = k + 'c'; showToast('🏟️ This tournament was cancelled in Discord, so this match no longer counts.', 'warning', 9000); } return; }
+    if (!m || !m.winner || _trTold === k || Math.max(s[0], s[1]) >= matchCtx.winsNeeded) return;
+    _trTold = k; _askMsg = '🏟️ Already recorded in the bracket: ' + m.winner + ' won.'; showToast(_askMsg + ' This duel won\'t count.', 'warning', 9000); _dmSync();
   }
   function _troomLeave() { if (_troomTok && _fbRoom) { _syncExit(); _sessClear(); } _troomTok = null; try { localStorage.removeItem('ygo_troom_seat'); } catch (e) {} }
   var _atRooms = {};
@@ -12648,7 +12663,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var room = v.val();
       if (room && room.challenge) { openChallenge(code); return; }
       if (room && room.state && room.state.matchCtx && room.state.matchCtx.troom) { _joinWatch(code); return; }   // seats in a duel room come from Omega's link
-      if (!room || !room.state || !room.state.players) { _chStopped('Room not found', 'Room ' + code + ' isn\'t open. Ask the host for a new link.'); return; }
+      if (!room || !room.state || !room.state.players) { _chStopped('Room not found', 'Room ' + code + ' isn\'t open. Ask the host for a new link. If a judge call sent you here, the match isn\'t in a duel room, so go to the players.'); return; }
       var ps = room.state.players, ppl = room.people || {}, seat = room.seat, taken = seat && seat.pid !== _pid && ppl[seat.pid];
       var n1 = escHtml(ps[0] ? ps[0].name : 'Player 1'), n2 = escHtml(ps[1] ? ps[1].name : 'Player 2');
       closeModeModal();
@@ -19381,7 +19396,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 94;
+  var APP_VERSION = 95;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.

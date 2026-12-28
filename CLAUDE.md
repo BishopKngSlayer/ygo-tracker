@@ -163,3 +163,7 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
   - **Duel rooms on two phones:** `_troomPick` (who is on this device) → `_troomEnter` → `rooms/<_troomCode>`. `_troomTok` holds the report token; `_getGameSnapshot` strips it, because rooms are readable by anyone. Never put the token in a snapshot.
   - Not restored: Team Battle Royale / team tournament.
   - Tests: t95 (73).
+- (v95) **Checked against Omega's Dec 27 updates** (judge calls and "Recording as a mod" now go to #judge-requests and ping the judge roles).
+  - `_askOmega` deletes its own request 3 s after the answer. An unanswered judge call or check is deleted at once (a late one helps nobody); an unanswered link request stays, since Omega serves it for 10 minutes.
+  - `_troomSettled(v)`: a duel room says so when its match was recorded somewhere else or the tournament was cancelled.
+  - Test t96 runs Omega's REAL ledger / tournament / match-times / duel-room / tracker-link code against the page (only Discord and the database are fakes). Rerun it whenever either side changes. Fake push ids must be 4+ characters or Omega ignores them.
