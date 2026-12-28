@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T02:09:09.384Z",
+  "updated": "2026-12-28T02:20:04.009Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -403,17 +403,6 @@
       "rating": 1516,
       "points": 110,
       "wins": 1,
-      "losses": 0,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Angron UDC",
-      "rating": 1500,
-      "points": 100,
-      "wins": 0,
       "losses": 0,
       "tier": null,
       "ranked": false,
