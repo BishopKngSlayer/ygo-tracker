@@ -539,12 +539,30 @@
   body.touch-ui.fab-docked .turn-controls .btn { letter-spacing:1px; padding-left:8px; padding-right:8px; }
 
   /* (v70) Active tournament button (top bar) and its sheet */
-  .tourn-active-btn { font-size:15px !important; min-width:36px; padding:2px 8px !important; border-color:rgba(204,136,255,.45) !important; color:#cc88ff !important; }
-  .tourn-active-btn .ta-dot { display:none; position:absolute; top:3px; right:3px; width:8px; height:8px; border-radius:50%; background:#66dd88; box-shadow:0 0 6px #66dd88; animation:taPulse 1.6s ease-in-out infinite; }
-  .tourn-active-btn.live { box-shadow:0 0 12px rgba(102,221,136,.35); }
-  .tourn-active-btn.live .ta-dot { display:block; }
-  @keyframes taPulse { 50% { opacity:.35; } }
-  body.touch-ui .tourn-active-btn { min-height:34px; min-width:44px; }
+  .dm-btn { position:relative; display:inline-flex !important; align-items:center; gap:5px; min-height:34px; padding:2px 10px !important; border-color:rgba(201,162,39,.5) !important; color:var(--gold-light) !important; }
+  .dm-btn i { width:9px; height:9px; border-radius:50%; background:#777; } .dm-btn i.on { background:#66dd88; } .dm-btn i.off { background:#8a8a99; } .dm-btn i.bad { background:#ffb84d; }
+  .dm-btn.live { border-color:#66dd88 !important; } .dm-btn.warn { border-color:#ffb84d !important; }
+  .dm-btn.duelist { color:#8fc4ff !important; } .dm-btn.watch { color:#cfa8ff !important; }
+  body.touch-ui .dm-btn { min-width:44px; }
+  #duelMenuModal, #fxModal { display:none; position:fixed; inset:0; z-index:590; background:rgba(0,0,0,.45); align-items:flex-start; justify-content:center; padding:64px 12px 12px; } #fxModal { z-index:595; }
+  #duelMenuModal.open, #fxModal.open { display:flex; }
+  .dm-wrap { width:min(400px,100%); max-height:calc(100dvh - 80px); overflow:auto; background:#0d0d1a; border:1px solid rgba(201,162,39,.4); border-radius:14px; padding:12px 14px 16px; color:var(--text); font-family:'Segoe UI',sans-serif; }
+  .dm-head { display:flex; align-items:center; gap:10px; } .dm-head b { flex:1; font-family:'Cinzel',serif; font-size:16px; letter-spacing:2px; color:var(--gold-light); }
+  .dm-om { font-size:12px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.08); color:#b9b9c9; } .dm-om.on { background:rgba(60,200,120,.16); color:#7ee6a4; } .dm-om.off { background:rgba(255,120,90,.16); color:#ffb09a; }
+  .dm-l { font-size:12px; color:#a9a9bd; margin:12px 0 6px; } .dm-now { font-size:15px; } .dm-now small { color:var(--dim); font-weight:400; } .dm-now div { font-size:13px; color:#cfcfe0; margin-top:2px; }
+  .dm-res { display:flex; gap:8px; padding:7px 10px; border:1px solid rgba(255,255,255,.1); border-radius:9px; margin-bottom:5px; font-size:14px; overflow-wrap:anywhere; } .dm-res small { display:block; font-size:12.5px; color:#b6b6c8; } .dm-res.counted { border-color:rgba(100,220,140,.4); } .dm-res.disputed, .dm-res.rejected { border-color:rgba(255,110,90,.45); }
+  .dm-g { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .dm-g:empty { display:none; }
+  .dm-t { display:flex; align-items:center; gap:8px; min-height:46px; padding:4px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.04); color:var(--text); font-size:14px; text-align:left; cursor:pointer; } .dm-t span { font-size:17px; } .dm-t.on { border-color:rgba(201,162,39,.7); background:rgba(201,162,39,.12); }
+  .dm-prob { margin-top:10px; padding:8px 10px; border-radius:9px; border:1px solid rgba(255,184,77,.5); background:rgba(255,184,77,.1); font-size:13.5px; color:#ffdca3; } .dm-prob button { min-height:32px; margin-left:6px; padding:2px 10px; border-radius:7px; border:1px solid rgba(255,184,77,.6); background:none; color:inherit; cursor:pointer; }
+  .dm-note, .dm-check { margin-top:8px; font-size:13.5px; line-height:1.55; color:#d6d6e4; } .dm-err { margin-top:12px; font-size:12px; color:#9a9aae; } .dm-err summary { cursor:pointer; min-height:24px; }
+  #dmRoom #syncBar { margin-top:8px; border:1px solid rgba(120,150,255,.25); border-radius:9px; flex-wrap:wrap; }
+  .fx-in { width:100%; min-height:44px; box-sizing:border-box; padding:6px 12px; border-radius:9px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.3); color:var(--text); font-size:16px; }
+  .fx-cs { display:flex; flex-wrap:wrap; gap:6px; } .fx-c { min-height:40px; padding:4px 12px; border-radius:99px; border:1px solid rgba(255,255,255,.18); background:none; color:#cfcfe0; font-size:14px; cursor:pointer; } .fx-c.on { border-color:var(--gold); background:rgba(201,162,39,.2); color:#fff; }
+  .fx-n { display:flex; align-items:center; gap:10px; } .fx-n button { width:44px; height:44px; border-radius:9px; border:1px solid rgba(255,255,255,.2); background:none; color:var(--text); font-size:20px; cursor:pointer; } .fx-n b { min-width:74px; text-align:center; }
+  .fx-row { display:flex; align-items:center; gap:8px; margin-top:6px; padding:6px 10px; border:1px solid rgba(255,255,255,.1); border-radius:9px; font-size:14px; } .fx-row span { flex:1; } .fx-row small { display:block; color:#b0b0c4; } .fx-row button { width:40px; height:40px; border:none; background:none; color:#ff9d92; font-size:16px; cursor:pointer; }
+  .fx-go { width:100%; min-height:46px; margin-top:14px; border-radius:9px; border:1px solid var(--gold); background:rgba(201,162,39,.22); color:var(--gold-light); font-size:15px; font-weight:700; cursor:pointer; }
+  .fx-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:4px 0; } .fx-chips button { max-width:100%; min-height:30px; padding:2px 10px; border-radius:99px; border:1px solid rgba(255,110,90,.6); background:rgba(255,80,60,.14); color:#ffc3b8; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .phase-step.fx { border-color:rgba(255,110,90,.85) !important; color:#ffb3a6 !important; }
   #activeTournModal { display:none; position:fixed; inset:0; z-index:9990; background:rgba(0,0,0,.78); align-items:center; justify-content:center; padding:16px; }
   #activeTournModal.open { display:flex; }
   .at-wrap { width:min(560px,100%); max-height:90vh; overflow:auto; background:#0d0d1a; border:1px solid rgba(204,136,255,.4); border-radius:12px; padding:16px 18px 22px; color:var(--text); font-family:'Segoe UI',sans-serif; }
@@ -809,50 +827,16 @@
   }
 
   /* ── Chain Overlay ── */
-  #chainOverlay {
-    display:none; position:fixed; inset:0; z-index:500;
-    pointer-events:none; align-items:center; justify-content:center;
-    flex-direction:column; gap:16px;
+  #chainOverlay {   /* (v94) a panel, not a full screen: on wide screens the life points stay visible */
+    display:none; position:fixed; left:50%; bottom:76px; transform:translateX(-50%); z-index:500; width:min(560px,calc(100vw - 20px)); box-sizing:border-box;
+    flex-direction:column; gap:10px; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,150,40,.65); background:rgba(18,12,8,.97); box-shadow:0 10px 40px rgba(0,0,0,.7);
   }
   #chainOverlay.active { display:flex; }
-  .chain-backdrop {
-    position:absolute; inset:0;
-    background:rgba(0,0,0,0.55); backdrop-filter:blur(3px);
-  }
-  .chain-word {
-    position:relative; z-index:1;
-    font-family:'Cinzel Decorative',serif;
-    font-size:clamp(72px,16vw,160px);
-    font-weight:900;
-    letter-spacing:12px;
-    color:transparent;
-    background:linear-gradient(135deg,#ff8800,#ffcc44,#ff6600,#ffaa00);
-    -webkit-background-clip:text; background-clip:text;
-    text-shadow:none;
-    filter:drop-shadow(0 0 40px rgba(255,150,0,0.7)) drop-shadow(0 0 80px rgba(255,100,0,0.4));
-    animation:chainPulse 0.9s ease-in-out infinite;
-    user-select:none;
-  }
-  @keyframes chainPulse { 0%,100% { transform:scale(1); opacity:.9; } 50% { transform:scale(1.06); opacity:1; } }
-  .chain-sub {
-    position:relative; z-index:1;
-    font-family:'Cinzel',serif; font-size:clamp(10px,1.8vw,16px);
-    letter-spacing:6px; color:rgba(255,180,80,0.7);
-    text-transform:uppercase; animation:chainFadeIn 0.4s ease both;
-  }
-  @keyframes chainFadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
-  .chain-icon {
-    position:relative; z-index:1;
-    font-size:clamp(32px,5vw,56px);
-    animation:chainSpin 2s linear infinite;
-    filter:drop-shadow(0 0 16px rgba(255,160,0,0.8));
-  }
-  @keyframes chainSpin {
-    0%   { transform:rotate(0deg)   scale(1); }
-    25%  { transform:rotate(15deg)  scale(1.1); }
-    75%  { transform:rotate(-15deg) scale(1.1); }
-    100% { transform:rotate(0deg)   scale(1); }
-  }
+  .chn-head { display:flex; align-items:center; gap:8px; font-size:20px; } .chn-head b { font-family:'Cinzel Decorative',serif; letter-spacing:4px; color:#ffb347; } .chn-time { margin-left:auto; font-size:14px; color:#d8c4ae; font-variant-numeric:tabular-nums; } .chn-time.low { color:#ff7b6b; font-weight:700; }
+  #chnLinks { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:34px; } #chnLinks i { color:#a58a6c; font-style:normal; } .chn-hint { font-size:14px; color:#cbb69d; }
+  .chn-l { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 5px; border-radius:99px; border:1px solid var(--pc); font-size:14px; } .chn-l b { width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:rgba(255,255,255,.14); font-size:13px; } .chn-l.top { background:rgba(255,170,60,.22); }
+  #chnBtns, #chnEnd { display:flex; flex-wrap:wrap; gap:8px; } #chnBtns:empty, #chnEnd:empty { display:none; }
+  #chnBtns button, #chnEnd button { flex:1 1 120px; min-height:46px; padding:4px 10px; border-radius:9px; border:1px solid var(--pc, rgba(255,255,255,.22)); background:rgba(255,255,255,.05); color:#f2e8dc; font-size:15px; cursor:pointer; overflow-wrap:anywhere; } #chnEnd .go { background:rgba(255,150,40,.24); border-color:#ff9a3c; font-weight:700; }
   .lp-turn-timer {
     display: flex; align-items: center; justify-content: center;
     gap: 6px; margin-top: 8px;
@@ -4586,9 +4570,8 @@
   <div class="timer-sep"></div>
   <button class="timer-btn start" id="timerToggleBtn" onclick="timerToggle()">▶ Start</button>
   <button class="timer-btn" onclick="confirmNewGame()" style="border-color:rgba(255,80,80,0.35);color:#ff8888;display:none;">✕ New Game</button>
-  <button class="timer-btn tourn-active-btn" id="tournActiveBtn" onclick="openActiveTourn()" title="Active tournament: find your match and get your duel room link" aria-label="Active tournament">&#x1F3DF;&#xFE0F;<span class="ta-dot"></span></button>
+  <button class="timer-btn dm-btn" id="duelMenuBtn" onclick="openDuelMenu()" aria-label="Active duel menu">🎴 <span>My duel</span><i></i></button>
   <button class="timer-btn tb-ico" id="quickSearchBtn" onclick="openCardSearch()" title="Card search" aria-label="Card search">🔍</button>
-  <button class="timer-btn tb-ico" id="quickDiceBtn" onclick="openCoinDice()" title="Coin flip and dice" aria-label="Coin flip and dice">🎲</button>
   <div class="timer-sep"></div>
   <div style="position:relative;display:inline-block;" id="soundMenuWrap">
     <button class="timer-btn" id="soundToggleBtn" onclick="toggleSoundMenu()" title="Sound options" style="font-size:16px;min-width:32px;padding:2px 6px;">🔊</button>
@@ -4626,7 +4609,6 @@
   <div class="radial-item" data-accent="gold" onclick="openCalc();toggleRadialMenu()"><span class="ri-icon">🧮</span><span class="ri-label">Calc</span></div>
   <div class="radial-item" onclick="openLog();toggleRadialMenu()"><span class="ri-icon">📜</span><span class="ri-label">Log</span></div>
   <div class="radial-item" onclick="openRoster();toggleRadialMenu()"><span class="ri-icon">👥</span><span class="ri-label">Roster</span></div>
-  <div class="radial-item" onclick="openCardSearch();toggleRadialMenu()"><span class="ri-icon">🃏</span><span class="ri-label">Cards</span></div>
   <div class="radial-item" data-keep-forge="1" data-accent="gold" onclick="toggleRadialMenu();openForge()"><span class="ri-icon">⚒️</span><span class="ri-label">Forge</span></div>
   <div class="radial-item" data-keep-forge="1" data-accent="gold" id="radialLabBtn" onclick="toggleRadialMenu();openHandLab()"><span class="ri-icon">🔨</span><span class="ri-label">Hand Lab</span></div>
   <div class="radial-item" data-keep-forge="1" id="radialVoiceBtn" onclick="toggleVoice();toggleRadialMenu()"><span class="ri-icon">🎤</span><span class="ri-label">Voice</span></div>
@@ -4654,13 +4636,32 @@
 </div>
 
 <button id="endBar" style="display:none" onclick="_endReshow()"></button>
-<button id="syncBar" style="display:none" onclick="openSyncModal()" aria-label="Room and role"></button>
 <div class="grid" id="playerGrid"></div>
 
 <div class="turn-controls">
   <span id="turnLabel" style="font-family:'Cinzel',serif;font-size:11px;color:var(--dim);letter-spacing:3px;align-self:center;"></span>
   <button class="btn btn-dim"  onclick="advancePhase()">⟶ Next Phase <kbd style="font-family:monospace;font-size:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">Space</kbd></button>
   <button class="btn btn-gold" onclick="nextTurn()">Next Turn ▶ <kbd style="font-family:monospace;font-size:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">→</kbd></button>
+</div>
+
+<!-- Duel menu (v94) -->
+<div id="duelMenuModal" onclick="if(event.target===this)closeDuelMenu()">
+  <div class="dm-wrap" role="dialog" aria-label="Active duel">
+    <div class="dm-head"><b>🎴 Active duel</b><span id="dmOmega" class="dm-om"></span><button class="at-close" onclick="closeDuelMenu()" aria-label="Close">✕</button></div>
+    <div id="dmRoom"><button id="syncBar" style="display:none" onclick="_dmGo(openSyncModal)" aria-label="Room and role"></button></div>
+    <div id="dmBody"></div>
+  </div>
+</div>
+<div id="fxModal" onclick="if(event.target===this)closeFx()">
+  <div class="dm-wrap" role="dialog" aria-label="Timed effect">
+    <div class="dm-head"><b>⏱️ Timed effect</b><button class="at-close" onclick="closeFx()" aria-label="Close">✕</button></div>
+    <div id="fxList"></div>
+    <div class="dm-l">Card or effect</div><input class="fx-in" id="fxName" maxlength="40" placeholder="Swords of Revealing Light" onkeydown="if(event.key==='Enter')fxAdd()">
+    <div class="dm-l">Affects</div><div class="fx-cs" id="fxWho"></div>
+    <div class="dm-l">Phase</div><div class="fx-cs" id="fxPh"></div>
+    <div class="dm-l">Lasts</div><div class="fx-n"><button onclick="_fxTurns(-1)" aria-label="Fewer turns">−</button><b id="fxN"></b><button onclick="_fxTurns(1)" aria-label="More turns">+</button></div>
+    <button class="fx-go" onclick="fxAdd()">Add effect</button>
+  </div>
 </div>
 
 <!-- Active tournament (v70) -->
@@ -5936,12 +5937,12 @@
   ];
   let logEventId = 0;
   let dmgTypeState = {}; // key: "i" -> 'battle'|'effect', default 'effect'
-  let lpHistory    = {}; // key: i -> [{lp, teamLP}] for undo
 
   const PRESETS = [50, 100, 500, 1000];   // damage quick buttons (v72)
 
   let players     = [];
 var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap = null, _holds = [], _holdT = null, _holdEnd = 0, _sentGid = null, _lastOut = null;   // (v93) end of a duel; declared here because initPlayers() runs at start-up
+  var _chn = { on: false, links: [], cur: null, at: 0, run: false, rem: [], cnt: [], debt: [], ts: 0 }, _fx = { list: [], ts: 0 }, _goneU = [], _chainActive = false, _troomTok = null;   // (v94) chain, timed effects, shared log
   var _BOARD = 'ygo_board', _boardOn = false, _boardT = null;
   let activeTurn  = 0;
   let pendingOrder = null;
@@ -5965,7 +5966,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     playerTotalTurnTime   = Array(count).fill(0);
     globalTurnNum         = 1;
     timerStop();
-    gameLog = [];
+    gameLog = []; _xReset();
     logEventId = 0;
     dmgTypeState = {};
     _lastBattleTarget = {};
@@ -5986,7 +5987,6 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     cardCollapsed = Array(count).fill(false);
     counterTokens = Array(count).fill(null).map(() => []);
     playerColors  = Array(count).fill(null).map((_, i) => PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]);
-    lpHistory     = {};
     matchStartTime = Date.now();
     render();
   }
@@ -6213,6 +6213,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
         </div>
 
+        ${_fxChips(i)}
         <div class="counter-tokens" id="tokens-${i}" style="display:none;">
           ${(counterTokens[i]||[]).map((t,ti)=>`<span class="counter-token" title="${t.name}">${t.name} <strong>${t.count}</strong> <button class="token-adj" onclick="adjToken(${i},${ti},1)">+</button><button class="token-adj" onclick="adjToken(${i},${ti},-1)">−</button><button class="token-adj" onclick="removeToken(${i},${ti})">✕</button></span>`).join('')}
         </div>
@@ -6220,7 +6221,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         <div class="phase-indicator">
           <div class="phase-label-row">Phase</div>
           <div class="phase-steps">
-            ${PHASES.map((ph, pi) => `<button class="phase-step ${pi === currentPhase ? 'current' : ''}" onclick="setPhase(${pi})">${ph}</button>`).join('')}
+            ${PHASES.map((ph, pi) => `<button class="phase-step ${pi === currentPhase ? 'current' : ''}${_fxPhase(i, pi) ? ' fx' : ''}" onclick="setPhase(${pi})">${ph}</button>`).join('')}
           </div>
         </div>` : ''}
       `
@@ -6357,11 +6358,6 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   // type: 'battle' | 'effect' | 'heal' | 'calc-damage' | 'calc-heal'
   // sourceIdx: player index who dealt it, or null
   function adjustLP(i, delta, type, sourceIdx) {
-    // Save undo snapshot
-    if (!lpHistory[i]) lpHistory[i] = [];
-    if (lpHistory[i].length > 20) lpHistory[i].shift(); // cap at 20
-    var _h = { lp: players[i] ? players[i].lp : 0 }; lpHistory[i].push(_h);
-
     // In team mode, damage/heal the shared team pool instead of individual LP
     // vsOne: solo player (soloIdx) bypasses shared pool and uses standard LP path
     var _isSolo = matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx;
@@ -6370,8 +6366,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var oldPool = teamLP[teamIdx];
       teamLP[teamIdx] = Math.max(0, teamLP[teamIdx] + delta);
       var actualDelta = teamLP[teamIdx] - oldPool;
-      _h.d = actualDelta;
-      if (actualDelta === 0) { lpHistory[i].pop(); return; }
+      if (actualDelta === 0) return;
       var resolvedType = type || (delta < 0 ? (dmgTypeState[i] || 'effect') : 'heal');
       var validSrc = (sourceIdx != null && sourceIdx >= 0 && sourceIdx < players.length);
       gameLog.push({
@@ -6527,24 +6522,22 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     }
   }
 
-  function undoLP(i, quiet) {
-    if (!lpHistory[i] || lpHistory[i].length === 0) {
-      showToast('Nothing to undo', 'info');
-      return;
-    }
-    const snap = lpHistory[i].pop();
-    var solo = matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx, ids = [i];
+  function undoLP(i, quiet) {   // (v94) from the log, so a hit entered on the other device can be undone too and later hits stay
+    var k = gameLog.length - 1; while (k >= 0 && gameLog[k].target !== i) k--;
+    if (k < 0) { showToast('Nothing to undo', 'info'); return; }
+    _logStamp();
+    var ev = gameLog[k], d = ev.newLP - ev.oldLP, solo = matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx, ids = [i];
     if (gameMode === 'team' && matchCtx && matchCtx.teams && teamLP.length && !matchCtx.separateLP && !solo) {
       var ti = matchCtx.teams[0].indexOf(i) !== -1 ? 0 : 1, was = teamLP[ti]; ids = matchCtx.teams[ti];
-      teamLP[ti] = Math.max(0, was - (snap.d || 0));   // this hit only: the other team, and later hits on a teammate, stay
-      if (!was && teamLP[ti] > 0) ids.forEach(function(k) { if (players[k] && !players[k].forfeited) players[k].eliminated = false; });
+      teamLP[ti] = Math.max(0, was - d);   // this hit only: the other team, and later hits on a teammate, stay
+      if (!was && teamLP[ti] > 0) ids.forEach(function(x) { if (players[x] && !players[x].forfeited) players[x].eliminated = false; });
     } else if (players[i]) {
-      players[i].lp = snap.lp;
+      players[i].lp = Math.max(0, players[i].lp - d);
       if (players[i].lp > 0 && players[i].eliminated) { players[i].eliminated = false; players[i].forfeited = false; }
     }
-    for (var k = gameLog.length - 1; k >= 0; k--) if (gameLog[k].target === i) { gameLog.splice(k, 1); break; }
-    biggestHit[i] = gameLog.reduce(function(m, e) { return e.target === i && e.sign === 'damage' ? Math.max(m, e.amount) : m; }, 0);   // an undone hit isn't in the log or the stats
+    _goneU.push(ev.u); gameLog.splice(k, 1);
     var ot = lpOverTime[ids.length > 1 ? ti : i]; if (ot && ot.length > 1) ot.pop();
+    biggestHit[i] = gameLog.reduce(function(m, e) { return e.target === i && e.sign === 'damage' ? Math.max(m, e.amount) : m; }, 0);   // an undone hit isn't in the log or the stats
     render();
     if (!quiet) { showToast('↩ Undone', 'info'); _endRecheck(); }
   }
@@ -6720,6 +6713,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (alive.length === 0) return;
       let n = (activeTurn + 1) % players.length, t = 0;
       while (players[n].eliminated && t++ < players.length) n = (n+1) % players.length;
+      _fxLeave(activeTurn, currentPhase, PHASES.length); _chnTurnStart(n);
       if (!timerRunning) timerStart();
       activeTurn = n; currentPhase = 0; render(); _turnBanner(n);
     });
@@ -6747,6 +6741,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   function setPhase(idx) {
     var was = currentPhase;
+    if (idx > was) _fxLeave(activeTurn, was, idx);
     currentPhase = idx;
     render();
     if (was !== idx) _phaseBanner();
@@ -6769,6 +6764,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     } else {
       // Auto-start timer: first time we leave Standby on turn 1 (game has truly begun)
       if (globalTurnNum === 1 && currentPhase === 1 && !timerRunning) timerStart();
+      _fxLeave(activeTurn, currentPhase, currentPhase + 1);
       currentPhase++;
       render(); _phaseBanner();
     }
@@ -7352,11 +7348,11 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   function wizStartDuel(skipped) {
     var o = _wizOrder, only = _wizFirstOnly;
     if (!only) {
-      _flushHolds(); _doneGid = null; _endInfo = null; _lastOut = null; lpHistory = {};
+      _flushHolds(); _doneGid = null; _endInfo = null; _lastOut = null;
       _fbGameId = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); _fbSig = [];
       dueling = false;
       players.forEach(function(p) { p.lp = MAX_LP; p.prevLP = MAX_LP; p.eliminated = false; p.forfeited = false; });
-      gameLog = []; logEventId = 0;
+      gameLog = []; logEventId = 0; _xReset();
       timerStop();
     }
     if (o.length > 2 && o.length === players.length && !_wizFixed()) {   // nothing has happened yet, so only the per-player data set at the start has to move
@@ -7461,19 +7457,6 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (_fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); }   // pausing pauses both devices
   }
 
-  var _chainActive = false;
-  function toggleChainOverlay() {
-    var overlay = document.getElementById('chainOverlay');
-    if (!overlay) return;
-    _chainActive = !_chainActive;
-    overlay.classList.toggle('active', _chainActive);
-    if (_chainActive) {
-      playSound('chain');
-      if (timerRunning) timerPause();
-    } else {
-      timerStart();
-    }
-  }
   function _setMenuOpen(open) {
     var menu = document.getElementById('gameMenu');
     var btn  = document.getElementById('menuToggleBtn');
@@ -7518,13 +7501,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
 
   function recordTurnAndAdvance(newActiveFn) {
-    // Dismiss chain overlay if active
-    if (_chainActive) {
-      _chainActive = false;
-      var co = document.getElementById('chainOverlay');
-      if (co) co.classList.remove('active');
-    }
+    if (_chn.on) { _chnSettle(); _chn.on = false; _chn.links = []; _chn.cur = null; _chn.ts = Date.now(); _chnDraw(); }
     _clkSample();
+    if (activeTurn < players.length) _chnTurnEnd(activeTurn);
     // log this turn for the current player
     const dur = turnSeconds;
     // guard against activeTurn being out of bounds
@@ -7989,6 +7968,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         { id: 'ladderModal',      fn: function(){ closeLadder(); } },
         { id: 'rosterModal',      fn: function(){ closeRoster(); } },
         { id: 'cardSearchModal',  fn: function(){ if(_collViewActive){toggleCollectionView(false);}else{closeCardSearch();} } },
+        { id: 'fxModal',          fn: function(){ closeFx(); } },
+        { id: 'duelMenuModal',    fn: function(){ closeDuelMenu(); } },
+        { id: 'activeTournModal', fn: function(){ closeActiveTourn(); } },
         { id: 'coinDiceModal',    fn: function(){ closeCoinDice(); } },
         { id: 'modeModal',        fn: function(){ closeModeModal(); } },
         { id: 'shortcutModal',    fn: function(){ closeShortcutModal(); } },
@@ -8022,7 +8004,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     // ── Game mode ──
     const tag = document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (document.querySelector('#duelWizard.open, #coinDiceModal.open')) return;   // keys belong to the panel
+    if (document.querySelector('#duelWizard.open, #coinDiceModal.open, #duelMenuModal.open, #fxModal.open')) return;   // keys belong to the panel
     if (e.code === 'Space') {
       e.preventDefault();
       e.stopPropagation();
@@ -8512,10 +8494,12 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (gameMode === 'tournament' || !(dueling || globalTurnNum > 1 || gameMode !== 'standard')) { localStorage.removeItem(_BOARD); return; }
       if (timerRunning) _clkSample();
       var o = _getGameSnapshot();
-      o.x = { log: gameLog, logId: logEventId, tl: turnLogs, tt: playerTotalTurnTime, ot: lpOverTime, bh: biggestHit, fb: firstBlood, hist: lpHistory, tok: counterTokens, col: playerColors, rot: cardRotations, duels: _duelHistory, kq: _kothQueue, base: document.getElementById('startingLPInput') ? document.getElementById('startingLPInput').value : null,
+      if (o.matchCtx && o.matchCtx.troom && _troomTok) o.matchCtx.troom.token = _troomTok.token;
+      o.x = { chn: _chn, fx: _fx, gone: _goneU, log: gameLog, logId: logEventId, tl: turnLogs, tt: playerTotalTurnTime, ot: lpOverTime, bh: biggestHit, fb: firstBlood, tok: counterTokens, col: playerColors, rot: cardRotations, duels: _duelHistory, kq: _kothQueue, base: document.getElementById('startingLPInput') ? document.getElementById('startingLPInput').value : null,
               done: _doneGid, sent: _sentGid, snap: _endSnap };
       localStorage.setItem(_BOARD, JSON.stringify(o));
-    } catch (e) { console.warn('Autosave failed:', e); }
+      _problemOk('save');
+    } catch (e) { console.warn('Autosave failed:', e); _problem('save', 'Autosave isn\'t working on this device, so don\'t refresh mid-duel.'); }
   }
   function _boardRestore() {
     var o = null; try { o = JSON.parse(localStorage.getItem(_BOARD) || 'null'); } catch (e) {}
@@ -8530,8 +8514,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       gameMode = o.gameMode || 'standard'; matchCtx = o.matchCtx || null; teamLP = o.teamLP || []; dueling = !!o.dueling;
       gameLog = x.log || []; logEventId = x.logId || 0; turnLogs = arr(x.tl, function() { return []; }); playerTotalTurnTime = arr(x.tt, function() { return 0; });
       lpOverTime = arr(x.ot, function() { return [MAX_LP]; }); biggestHit = arr(x.bh, function() { return 0; }); firstBlood = x.fb != null ? x.fb : null;
-      lpHistory = x.hist || {}; counterTokens = arr(x.tok, function() { return []; }); playerColors = arr(x.col, function(i) { return PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]; }); cardRotations = arr(x.rot, function() { return 0; });
+      counterTokens = arr(x.tok, function() { return []; }); playerColors = arr(x.col, function(i) { return PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]; }); cardRotations = arr(x.rot, function() { return 0; });
       _duelHistory = x.duels || []; _kothQueue = x.kq || []; if (x.base && document.getElementById('startingLPInput')) document.getElementById('startingLPInput').value = x.base;
+      if (x.chn) { _chn = x.chn; _chn.on = false; _chn.links = []; _chn.cur = null; } if (x.fx) _fx = x.fx; _goneU = x.gone || [];
+      if (matchCtx && matchCtx.troom && matchCtx.troom.token) _troomTok = Object.assign({}, matchCtx.troom);
       _duelBtnVisible = false;
       if (o.wagerDuel && typeof setWagerDuel === 'function') setWagerDuel(true);
       render(); updateMatchBanner(); _syncClock(o);
@@ -8671,7 +8657,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
      device and retried the next time the tracker opens. */
   var _OUTBOX_KEY = 'ygo_result_outbox';
   function _outboxGet() { try { return JSON.parse(localStorage.getItem(_OUTBOX_KEY) || '[]'); } catch (e) { return []; } }
-  function _outboxSet(list) { try { localStorage.setItem(_OUTBOX_KEY, JSON.stringify(list.slice(-20))); } catch (e) {} }
+  function _outboxSet(list) { try { localStorage.setItem(_OUTBOX_KEY, JSON.stringify(list.slice(-20))); } catch (e) { _problem('save', 'This device has no room left to save on.'); } }
   function _resultsRef() {
     if (!window.firebase || !firebase.initializeApp) return null;
     try {
@@ -8685,6 +8671,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (!ref) { if (!quiet) showToast('📴 Saved on this device. It will be sent next time you are online.', 'info'); return; }
     ref.child(item.id).set(item.data).then(function () {
       _outboxSet(_outboxGet().filter(function (x) { return x.id !== item.id; }));
+      _sentAdd(item.id, item.data.winner, item.data.loser); _problemOk('send');
       if (!quiet) showToast('📨 Sent to Omega. ' + item.data.loser + ' (or a mod) confirms it in Discord.', 'heal');
     }).catch(function (err) {
       // (v93) Refused: either it is already there (a result can't be overwritten) or the server won't take it. It used to be dropped
@@ -8692,6 +8679,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (err && /permission/i.test(String(err.code || err.message))) {
         var n = (item.no || 0) + 1;
         _outboxSet(_outboxGet().map(function (x) { if (x.id === item.id) x.no = n; return x; }).filter(function (x) { return x.id !== item.id || n < 3; }));
+        _problem('send', 'The server refused ' + item.data.winner + ' vs ' + item.data.loser + '. If it isn\'t in Discord, use Record my duel there.');
         if (n === 1 || n >= 3) showToast('⚠️ The server refused ' + item.data.winner + ' vs ' + item.data.loser + (n >= 3 ? '. Check Discord; if it is not there, use Record my duel.' : '. It will be tried again next time the tracker opens.'), 'warning');
       }
       else if (!quiet) showToast('📴 Couldn\'t reach the server. Saved; it will retry next time the tracker opens.', 'info');
@@ -8717,7 +8705,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   function closeSummary(newGame) {
     if (newGame && _fbRoom && _fbSpectator) newGame = false;
-    if (newGame) _flushHolds();
+    if (newGame) { _flushHolds(); _troomLeave(); }
     document.getElementById('summaryOverlay').classList.remove('show'); _endBar();
     if (newGame) {
       // Restore base LP if we inflated it for team battle
@@ -9543,7 +9531,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         }
       });
       // also persist merged result back to localStorage
-      try { localStorage.setItem('yugioh_tracker_roster', JSON.stringify(roster)); } catch(e) {}
+      try { localStorage.setItem('yugioh_tracker_roster', JSON.stringify(roster)); } catch(e) { if (typeof _problem === 'function' && typeof _prob === 'object') _problem('roster', 'Win and loss records couldn\'t be saved on this device.'); }
       if (document.getElementById('rosterList')) renderRoster();
     } catch(e) {
       // file doesn't exist yet — that's fine, will be created on first save
@@ -9570,7 +9558,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   function rosterSave() {
     // 1. Always save to localStorage as instant fallback
-    try { localStorage.setItem('yugioh_tracker_roster', JSON.stringify(roster)); } catch(e) {}
+    try { localStorage.setItem('yugioh_tracker_roster', JSON.stringify(roster)); } catch(e) { if (typeof _problem === 'function' && typeof _prob === 'object') _problem('roster', 'Win and loss records couldn\'t be saved on this device.'); }
     // 1b. Also write to IndexedDB (works on iOS/iPad)
     _idbPut('roster', 'data', JSON.stringify(roster)).catch(function(){});
 
@@ -10161,10 +10149,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         if (sig) data.sig = sig;
         else if (!_tournHinted) { _tournHinted = true; showToast('🔑 No owner key on this device, so the owner approves this tournament in Discord before it posts.', 'info', 6500); }
         t.syncState = sig ? 'signed' : 'unsigned';
-        return ref.set(data).then(function () { _tournSyncRefresh(); });
+        return ref.set(data).then(function () { _problemOk('tourn'); _tournSyncRefresh(); });
       }).catch(function () {
         /* offline or no permission: the tournament still plays normally here, but say so instead of failing silently */
-        t.syncState = 'error';
+        t.syncState = 'error'; _problem('tourn', 'The bracket isn\'t reaching Omega. Results are not going to Discord or the ladder.');
         if (!_tournErrHinted) { _tournErrHinted = true; showToast('⚠️ Could not reach Omega. Results are NOT being sent to Discord or the ladder. Check the connection; the next match will try again.', 'info', 8000); }
         _tournSyncRefresh();
       });
@@ -10236,7 +10224,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var resumable = !!(v && v.source === 'omega' && v.status === 'live' && v.rounds && !v.champion && !localHas);
       _discordTourn = (v && v.source === 'omega' && (v.status === 'ready' || resumable) && v.rounds) ? v : null;
       renderDiscordTournCard();
-      if (_discordTourn && _discordTourn.id !== _tournToastId) {
+      if (_discordTourn && _discordTourn.id !== _tournToastId && !_fbRoom && !_troomTok && !_troomParse()) {
         _tournToastId = _discordTourn.id;
         showToast(resumable
           ? '🏆 A Discord tournament is still running: ' + (_discordTourn.name || '') + '. Open ☰ Modes → Tournament to resume it on this device.'
@@ -10257,9 +10245,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
      (_tournMergeRemote) before it publishes, so it never overwrites them. */
   var _activeTourn = null, _atReqs = {};
   function _atIsLive(v) { return !!(v && v.rounds && (v.status === 'ready' || v.status === 'live') && !v.champion); }
-  function _atBadge() { var b = document.getElementById('tournActiveBtn'); if (b) b.classList.toggle('live', _atIsLive(_activeTourn)); }
+  function _atBadge() { _dmSync(); }
   function openActiveTourn() {
-    document.getElementById('activeTournModal').classList.add('open');
+    document.getElementById('activeTournModal').classList.add('open'); _atRooms = {};
     try { tournListen(); } catch (e) {}
     var ref = _tournRef();
     if (ref) ref.once('value').then(function (s) { _activeTourn = s.val(); _atBadge(); _atRender(); }, function () { _atRender(); });
@@ -10271,22 +10259,24 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (!box || !modal || !modal.classList.contains('open')) return;
     var v = _activeTourn, esc = _escHtml;
     if (!_tournRef()) { box.innerHTML = '<div class="at-sub">This device can\'t reach the tournament server right now. Check the connection and try again.</div>'; return; }
-    if (!_atIsLive(v)) { box.innerHTML = '<div class="at-sub">No tournament is running right now. When a mod starts one in Discord (<b>/tournament start</b>) or on a tracker, it shows up here and this button glows green.</div>'; return; }
+    if (!_atIsLive(v)) { box.innerHTML = '<div class="at-sub">No tournament is running right now. When a mod starts one in Discord (<b>/tournament start</b>) or on a tracker, it shows up here and the 🎴 button turns green.</div>'; return; }
     var n = _tournNormalize(v), total = n.rounds.length, open = [], done = 0, all = 0;
     n.rounds.forEach(function (r, ri) { r.forEach(function (mt, mi) { if (mt.p1 && mt.p2) { all++; if (mt.winner) done++; else open.push({ ri: ri, mi: mi, m: mt }); } }); });
     var h = '<div class="at-sub"><b style="color:var(--text)">' + esc(v.name || 'Tournament') + '</b> &middot; ' + n.entrants.length + ' players &middot; ' + (v.bo3 ? 'Best of 3' : 'Single game') + '<br>'
       + 'Find your match and tap your name. Omega sends you a <b>duel room link</b> on Discord: play the match there and it counts when it ends. Not linked to Discord? Pick <b>Recording as a mod</b>.</div>';
     if (!open.length) h += '<div class="at-sub">No match is ready right now. The next round opens when the current matches finish.</div>';
+    _atLook(v.id, open);
     var lastRi = -1;
     open.forEach(function (o) {
       if (o.ri !== lastRi) { h += '<div class="at-round">' + esc(tournRoundLabel(o.ri, total)) + '</div>'; lastRi = o.ri; }
       var st = _atReqs[o.ri + '_' + o.mi], dis = st && st.busy ? ' disabled' : '';
       h += '<div class="at-match"><div class="at-vs">' + esc(o.m.p1) + ' <span style="color:var(--dim)">vs</span> ' + esc(o.m.p2)
-        + (v.bo3 && (o.m.scores.p1 || o.m.scores.p2) ? ' <span style="color:var(--dim);font-size:13px">(' + o.m.scores.p1 + '–' + o.m.scores.p2 + ')</span>' : '') + '</div>'
+        + (v.bo3 && (o.m.scores.p1 || o.m.scores.p2) ? ' <span style="color:var(--dim);font-size:13px">(' + o.m.scores.p1 + '–' + o.m.scores.p2 + ')</span>' : '') + (_matchTime(v.id, o.ri, o.mi) ? '<div style="font-size:13px;color:#ffd98a">🕗 ' + _when(_matchTime(v.id, o.ri, o.mi)) + '</div>' : '') + '</div>'
         + '<div class="at-btns">'
         + '<button class="at-btn"' + dis + ' onclick="_atAsk(' + o.ri + ',' + o.mi + ',\'p1\')">I\'m ' + esc(o.m.p1) + '</button>'
         + '<button class="at-btn"' + dis + ' onclick="_atAsk(' + o.ri + ',' + o.mi + ',\'p2\')">I\'m ' + esc(o.m.p2) + '</button>'
         + '<button class="at-btn mod"' + dis + ' onclick="_atAsk(' + o.ri + ',' + o.mi + ',\'mod\')">Recording as a mod</button>'
+        + (_atRooms[_troomCode(v.id, o.ri, o.mi)] ? '<button class="at-btn" onclick="closeActiveTourn();_joinWatch(\'' + _troomCode(v.id, o.ri, o.mi) + '\')">👀 Watch live</button>' : '')
         + '</div>' + (st ? '<div class="at-msg ' + st.cls + '">' + esc(st.msg) + '</div>' : '') + '</div>';
     });
     h += '<div class="at-done">' + done + ' of ' + all + ' matches played so far.</div>';
@@ -10300,30 +10290,23 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       try { _atLimitsFirst = localStorage.getItem('ygo_troom_limits_seen') !== '1'; localStorage.setItem('ygo_troom_limits_seen', '1'); } catch (e) { _atLimitsFirst = true; }
     }
     return '<details class="at-limits"' + (open && _atLimitsFirst ? ' open' : '') + '><summary>&#x26A0;&#xFE0F; Before you play: how duel rooms work</summary><ul>'
-      + '<li><b>One device per match.</b> The duel room is a single board. It does not sync both players\' phones; one person runs it for the match.</li>'
+      + '<li><b>One phone or two.</b> Both duelists can open their own link and the boards stay in sync, or use one device for both. Anyone can watch from this list.</li>'
       + '<li><b>Play each match in one place only.</b> If a mod is also running the bracket on another tracker, don\'t play the same match on both. The first result recorded wins; the other is refused.</li>'
       + '<li><b>Duelist links wait for approval.</b> A result from a duelist\'s link posts and counts after the tournament owner approves it in Discord. A mod\'s link counts straight away.</li>'
       + '<li><b>Needs a Discord link.</b> Omega can only DM names linked to Discord on the ladder (<b>/register</b>). Otherwise pick Recording as a mod.</li>'
       + '<li><b>Needs Omega online.</b> If Omega doesn\'t answer, ask a mod in Discord. A result played offline is kept on that device and sent the next time the tracker opens online.</li>'
-      + '<li><b>Refreshing is safe on the same device.</b> The game and score come back. Opening the link on another device keeps nothing from the first one.</li>'
+      + '<li><b>Refreshing is safe on the same device.</b> You come back to the same seat, game and score.</li>'
       + '</ul></details>';
   }
   function _atAsk(ri, mi, who) {
     var v = _activeTourn, ref = _tournRef();
     if (!v || !ref) return;
-    var k = ri + '_' + mi, req = ref.parent.child('requests').push();
-    _atReqs[k] = { busy: true, cls: 'wait', msg: 'Asking Omega…', id: req.key }; _atRender();
-    var timer = null;
-    var finish = function (ok, msg) {
-      if (!_atReqs[k] || _atReqs[k].id !== req.key) return;
-      clearTimeout(timer);
-      _atReqs[k] = { busy: false, cls: ok ? 'ok' : 'err', msg: msg }; _atRender();
-      try { req.child('reply').off(); } catch (e) {}
-    };
-    timer = setTimeout(function () { finish(false, 'Omega didn\'t answer. It may be offline right now; ask a mod in Discord.'); }, 25000);
-    req.set({ tid: v.id, ri: ri, mi: mi, who: who, ts: Date.now() }).then(function () {
-      req.child('reply').on('value', function (s) { var r = s.val(); if (r) finish(!!r.ok, r.msg || (r.ok ? 'Sent.' : 'Not sent.')); });
-    }, function () { finish(false, 'Could not reach the tournament server. Check the connection and try again.'); });
+    var k = ri + '_' + mi, tok = {};
+    _atReqs[k] = { busy: true, cls: 'wait', msg: 'Asking Omega…', id: tok }; _atRender();
+    _askOmega({ tid: v.id, ri: ri, mi: mi, who: who }, function(r) {
+      if (!_atReqs[k] || _atReqs[k].id !== tok) return;
+      _atReqs[k] = { busy: false, cls: r.ok ? 'ok' : 'err', msg: r.msg || (r.ok ? 'Sent.' : 'Not sent.') }; _atRender();
+    });
   }
 
   /* Results recorded from duel rooms, merged into the bracket this device is running. */
@@ -10376,9 +10359,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var n = _tournNormalize(v), m = n.rounds[r.ri] && n.rounds[r.ri][r.mi];
       if (!m || !m.p1 || !m.p2) { showToast('That match isn\'t ready yet: both duelists have to be known.', 'info', 6000); return; }
       if (m.winner) { showToast('That match is already recorded: ' + m.winner + ' won.', 'info', 7000); return; }
-      if (matchCtx && matchCtx.troom && matchCtx.troom.tid === r.tid && matchCtx.troom.ri === r.ri && matchCtx.troom.mi === r.mi) { showToast('🏟️ You\'re already in this duel room.', 'info', 4000); return; }
-      if ((gameMode !== 'standard' || matchCtx || dueling) && !confirm('Open the duel room for ' + m.p1 + ' vs ' + m.p2 + '? This replaces the game on this device.')) return;
-      _troomOpen(r, v, n, m);
+      var mine = matchCtx && _troomSame(matchCtx.troom, r);
+      if (mine && _fbRoom === _troomCode(r.tid, r.ri, r.mi)) { showToast('🏟️ You\'re already in this duel room.', 'info', 4000); return; }
+      if (!mine && (gameMode !== 'standard' || matchCtx || dueling) && !confirm('Open the duel room for ' + m.p1 + ' vs ' + m.p2 + '? This replaces the game on this device.')) return;
+      _troomPick(r, v, n, m);
     }, function () { showToast('⚠️ Could not reach the tournament server. Open the link again when you\'re online.', 'info', 7000); });
   }
   function _troomOpen(r, v, n, m) {
@@ -10394,13 +10378,13 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     _troomSave();
     render(); updateMatchBanner(); askFirst();
     showToast('🏟️ Duel room: ' + r.tname + ' · ' + r.round + ' · ' + m.p1 + ' vs ' + m.p2 + (r.bo3 ? ' (best of 3)' : '') + '. When the match ends the result goes to Omega.', 'info', 9000);
-    setTimeout(function () { showToast('⚠️ Play this match on this one device only. Refreshing here is fine: the game comes back.', 'info', 7000); }, 1500);
   }
   function _troomSave() {
     try { if (matchCtx && matchCtx.troom) localStorage.setItem(_TROOM_KEY, JSON.stringify({ r: matchCtx.troom, scores: matchCtx.scores, duelNum: matchCtx.duelNum, ts: Date.now() })); } catch (e) {}
   }
   function _troomReport(winnerName) {
-    var r = matchCtx.troom, s = matchCtx.scores;
+    _troomAttach();
+    var r = matchCtx.troom, s = matchCtx.scores; if (!r.token) return;
     var rep = { tid: r.tid, ri: r.ri, mi: r.mi, token: r.token, winner: winnerName, scores: { p1: s[0], p2: s[1] }, ts: Date.now() };
     try { localStorage.setItem(_TROOM_OUT, JSON.stringify(rep)); } catch (e) {}
     _troomSend(rep, true);
@@ -10432,6 +10416,310 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     else if (rep) { try { localStorage.removeItem(_TROOM_OUT); } catch (e) {} }
   }
   window.addEventListener('load', function () { setTimeout(function () { _fbWhen(_troomStart); }, 900); });
+
+  /* ━━ DUEL MENU (v94) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     One 🎴 My duel button in the top bar holds everything about the duel being played: the room and roles, Omega's status, what became of
+     sent results, problems that used to be silent, the chain tracker, timed effects, coin and dice, and (only during an event) the
+     tournament tools. New duel buttons go HERE, not on the top bar or the player cards.
+     Omega's half is ygo-wager-ledger src/trackerlink.js: rooms/TRNACTIVE/{omega, sent/<result id>, times}. */
+  var _om = { st: 'wait', v: 0, seen: 0 }, _times = null, _prob = {}, _errLast = '', _linkOn = false, _SENT = 'ygo_sent_results';
+  function _omState() { return !_om.seen ? _om.st : Date.now() - _om.seen < 150000 ? 'on' : 'off'; }
+  function _linkStart() {
+    var ref = _tournRef(); if (!ref || _linkOn) return; _linkOn = true;
+    var first = true, at = 0;
+    ref.parent.child('omega').on('value', function(s) {
+      var v = s.val();
+      if (!v || !v.at) { _om.st = 'none'; _dmSync(); return; }
+      if (first) { first = false; _om.seen = Math.min(Date.now(), v.at); } else if (v.at !== at) _om.seen = Date.now();   // later beats are timed by this device's clock
+      at = v.at; _om.v = v.v || 1; _dmSync();
+    }, function() { _om.st = 'none'; _linkOn = false; _dmSync(); });
+    ref.parent.child('times').on('value', function(s) { _times = s.val(); _atRender(); _dmSync(); }, function() {});
+    _sentGet().forEach(_sentWatch);
+    setInterval(_dmSync, 30000);
+  }
+  window.addEventListener('load', function() { setTimeout(function() { _fbWhen(_linkStart); }, 1500); });
+
+  /* ── Sent results ── the last 6, with Omega's answer. */
+  var _FINAL = { counted: 1, disputed: 1, rejected: 1 }, _ST_ICO = { sent: '📨', confirm: '⏳', held: '⏸️', mods: '🛡️', approve: '🛡️', counted: '✅', disputed: '❌', rejected: '❌', discord: '📨' };
+  function _sentGet() { try { return (JSON.parse(localStorage.getItem(_SENT) || '[]')).filter(function(x) { return Date.now() - x.ts < 3 * 86400000; }); } catch (e) { return []; } }
+  function _sentSet(l) { try { localStorage.setItem(_SENT, JSON.stringify(l.slice(-6))); } catch (e) { _problem('save', 'This device has no room left to save on.'); } }
+  function _sentAdd(id, w, l, st, msg) {
+    var list = _sentGet(); if (list.some(function(x) { return x.id === id; })) return;
+    var o = { id: id, w: w, l: l, ts: Date.now(), st: st || 'sent', msg: msg || 'Sent. Omega answers here.' };
+    list.push(o); _sentSet(list); if (!st) _sentWatch(o); _dmSync();
+  }
+  function _sentWatch(o) {
+    if (_FINAL[o.st] || o.st === 'discord') return;
+    var ref = _tournRef(); if (!ref) return;
+    var n = ref.parent.child('sent').child(o.id);
+    n.on('value', function(s) {
+      var v = s.val(); if (!v || !v.st) return;
+      v = _netClean(v);
+      var l = _sentGet(), x = l.find(function(y) { return y.id === o.id; }); if (!x) { n.off(); return; }
+      if (x.st === v.st && x.msg === v.msg) return;
+      x.st = v.st; x.msg = v.msg; _sentSet(l); _dmSync();
+      if (v.st === 'held' || _FINAL[v.st]) showToast((_ST_ICO[v.st] || '') + ' ' + x.w + ' vs ' + x.l + ': ' + v.msg, v.st === 'counted' ? 'heal' : 'info', 6000);
+      if (_FINAL[v.st]) n.off();
+    }, function() {});
+  }
+
+  /* ── Problems ── anything that failed to save, sync or send. Cleared when the same thing works again. */
+  function _problem(k, text) { if (_prob[k] === text) return; _prob[k] = text; _dmSync(); }
+  function _problemOk(k) { if (_prob[k]) { delete _prob[k]; _dmSync(); } }
+  function _errSeen(m) { m = String(m || ''); if (!m || /ResizeObserver|Script error/i.test(m)) return; _errLast = m.slice(0, 140); console.warn('Seen:', m); if (_dmOpen()) _dmRender(); }
+  window.addEventListener('error', function(e) { if (e.message) _errSeen(e.message); });
+  window.addEventListener('unhandledrejection', function(e) { _errSeen(e.reason && (e.reason.message || e.reason)); });
+
+  function _dmOpen() { var m = document.getElementById('duelMenuModal'); return !!m && m.classList.contains('open'); }
+  function openDuelMenu() { var m = document.getElementById('duelMenuModal'); m.classList.add('open'); _dmRender(); }
+  function closeDuelMenu() { document.getElementById('duelMenuModal').classList.remove('open'); }
+  /** Run a menu entry: the menu closes first, so its panel isn't stacked on top. */
+  function _dmGo(f) { closeDuelMenu(); f(); }
+  function _when(ms) {
+    var d = new Date(ms), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), n = new Date(), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+    return (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' ' + t;
+  }
+  function _matchTime(tid, ri, mi) { return _times && _times.tid === tid && _times.m && _times.m[ri + '_' + mi] || 0; }
+  /** The tournament match on this board: { tid, ri, mi } or null. */
+  function _myTournMatch() {
+    if (!matchCtx) return null;
+    if (matchCtx.troom) return { tid: matchCtx.troom.tid, ri: matchCtx.troom.ri, mi: matchCtx.troom.mi };
+    if (gameMode === 'tournament' && matchCtx.tid && !matchCtx.noSync && matchCtx.currentRound != null && matchCtx.currentMatch != null) return { tid: matchCtx.tid, ri: matchCtx.currentRound, mi: matchCtx.currentMatch };
+    return null;
+  }
+  function _dmSync() {
+    var b = document.getElementById('duelMenuBtn'); if (!b) return;
+    var role = _myRole(), oppOff = role && role !== 'watch' && players.length > 1 && _slotState(_fbMySlot === 0 ? 1 : 0) === 'off';
+    var warn = Object.keys(_prob).length || role && !_online || oppOff, lbl = role === 'host' ? 'Host' : role === 'duelist' ? 'Duelist' : role === 'watch' ? 'Watching' : 'My duel';
+    var cls = 'timer-btn dm-btn ' + (role || '') + (warn ? ' warn' : '') + (_atIsLive(_activeTourn) ? ' live' : ''), st = _omState();
+    if (b.className !== cls) b.className = cls;
+    var h = '🎴 <span>' + lbl + '</span><i class="' + (warn ? 'bad' : st) + '"></i>'; if (b._h !== h) { b._h = h; b.innerHTML = h; }
+    b.title = 'Duel menu: ' + (oppOff ? 'your opponent is offline' : warn ? 'something needs a look' : 'room, results, chain, effects, coin and dice');
+    if (_dmOpen()) _dmRender();
+  }
+  var _askMsg = null, _checkL = null;
+  function _dmRender() {
+    var st = _omState(), box = document.getElementById('dmBody'), h = '', live = _atIsLive(_activeTourn), watch = _fbRoom && _fbSpectator;
+    var pill = document.getElementById('dmOmega'); pill.className = 'dm-om ' + st; pill.textContent = st === 'on' ? 'Omega online' : st === 'off' ? 'Omega offline' : st === 'wait' ? 'Checking Omega…' : 'Omega: no signal';
+    Object.keys(_prob).forEach(function(k) { h += '<div class="dm-prob">⚠️ ' + escHtml(_prob[k]) + '</div>'; });
+    var out = _outboxGet().filter(function(x) { return !_holds.length || Date.now() - (x.data.ts || 0) > 20000; });
+    if (out.length) h += '<div class="dm-prob">📴 ' + out.length + (out.length === 1 ? ' result is' : ' results are') + ' waiting on this device. <button onclick="_outboxRetry()">Send now</button></div>';
+    var mt = _myTournMatch(), t = mt && _matchTime(mt.tid, mt.ri, mt.mi), sent = _sentGet().slice(-3).reverse();
+    h += '<div class="dm-l">This duel</div><div class="dm-now"><b>' + players.map(function(p) { return escHtml(p.name); }).join(' <small>vs</small> ') + '</b>' + (t ? '<div>🕗 ' + _when(t) + '</div>' : '') + '</div>';
+    if (sent.length) h += '<div class="dm-l">Results sent</div>' + sent.map(function(x) { return '<div class="dm-res ' + x.st + '"><span>' + (_ST_ICO[x.st] || '📨') + '</span><div><b>' + escHtml(x.w) + '</b> beat ' + escHtml(x.l) + '<small>' + escHtml(x.msg) + '</small></div></div>'; }).join('');
+    var row = function(ico, t, f, cls) { return '<button class="dm-t' + (cls ? ' ' + cls : '') + '" onclick="' + f + '"><span>' + ico + '</span>' + t + '</button>'; };
+    h += '<div class="dm-l">Tools</div><div class="dm-g">'
+      + (watch ? '' : row('⛓️', _chainActive ? 'Chain is open' : 'Chain', '_dmGo(function(){ if (!_chainActive) toggleChainOverlay(); })', _chainActive ? 'on' : '') + row('⏱️', 'Timed effect' + (_fx.list.length ? ' (' + _fx.list.length + ')' : ''), '_dmGo(openFx)', _fx.list.length ? 'on' : ''))
+      + row('🎲', 'Coin and dice', '_dmGo(openCoinDice)') + row('📡', _fbRoom ? 'Room #' + _fbRoom : 'Play on two devices', '_dmGo(openSyncModal)', _fbRoom ? 'on' : '') + '</div>';
+    var mod = !!_tournKeyGet() || gameMode === 'tournament' && matchCtx && matchCtx.tid;
+    if (live || mod) {
+      h += '<div class="dm-l">Tournament</div><div class="dm-g">' + (live ? row('🏟️', 'Find my match', '_dmGo(openActiveTourn)') : '')
+        + (live && mt && _om.v >= 2 && !watch ? row('⚖️', 'Call a judge', '_callJudge()') : '')
+        + (mod && _om.v >= 2 ? row('🩺', 'Event check', '_eventCheck()') : '') + '</div>';
+      if (_askMsg) h += '<div class="dm-note">' + escHtml(_askMsg) + '</div>';
+      if (_checkL) h += '<div class="dm-check">' + _checkL.map(function(x) { return '<div>' + escHtml(x) + '</div>'; }).join('') + '</div>';
+    }
+    if (_errLast) h += '<details class="dm-err"><summary>A hidden error happened on this page</summary>' + escHtml(_errLast) + '</details>';
+    if (box._h !== h) { box._h = h; box.innerHTML = h; }
+  }
+  function _outboxRetry() { _outboxGet().forEach(function(it) { _pushOutboxItem(it, false); }); }
+
+  /** Ask Omega something on the request channel; cb(reply) with { ok, msg, lines }. */
+  function _askOmega(o, cb) {
+    var ref = _tournRef(); if (!ref) { cb({ ok: false, msg: 'Could not reach the server. Check the connection and try again.' }); return null; }
+    var req = ref.parent.child('requests').push(), done = false, timer = null;
+    var fin = function(r) { if (done) return; done = true; clearTimeout(timer); try { req.child('reply').off(); } catch (e) {} cb(r); };
+    timer = setTimeout(function() { fin({ ok: false, msg: 'Omega didn\'t answer. It may be offline right now; ask a mod in Discord.' }); }, 25000);
+    o.ts = Date.now();
+    req.set(o).then(function() { req.child('reply').on('value', function(s) { var r = s.val(); if (r) fin(_netClean(r)); }); }, function() { fin({ ok: false, msg: 'Could not reach the tournament server. Check the connection and try again.' }); });
+    return req.key;
+  }
+  function _callJudge() {
+    var m = _myTournMatch(); if (!m) return;
+    if (!confirm('Call a judge? This pings the mods in Discord.')) return;
+    _askMsg = 'Calling the mods…'; _dmRender();
+    _askOmega({ tid: m.tid, ri: m.ri, mi: m.mi, who: 'judge' }, function(r) { _askMsg = (r.ok ? '⚖️ ' : '⚠️ ') + (r.msg || ''); showToast(_askMsg, r.ok ? 'heal' : 'warning', 6000); _dmSync(); });
+  }
+  function _eventCheck() {
+    _checkL = ['⏳ Checking…']; _dmRender();
+    var mine = [(_online ? '✅' : '❌') + ' This device reaches the database', _tournKeyGet() ? '✅ Owner key on this device: results post at once' : '⚠️ No owner key on this device: brackets wait for approval in Discord'];
+    if (gameMode === 'tournament' && matchCtx && matchCtx.rounds) mine.push(matchCtx.noSync ? '❌ This bracket plays on this device only: another tournament is running in Discord' : matchCtx.syncState === 'error' ? '❌ This bracket isn\'t reaching Omega' : '✅ This bracket is synced');
+    _askOmega({ tid: _activeTourn && _activeTourn.id || 'none', ri: 0, mi: 0, who: 'check' }, function(r) { _checkL = mine.concat(r.lines || ['❌ ' + (r.msg || 'Omega didn\'t answer.')]); _dmSync(); });
+  }
+
+  /* ── Chain tracker (v94) ── who added each link, last one resolves first. With the turn limit on, the player who is chaining runs on
+     what was left of their last turn minus one second per chain they've made, and the time they use comes off their next turn. */
+  function _xReset() { _chn = { on: false, links: [], cur: null, at: 0, run: false, rem: [], cnt: [], debt: [], ts: 0 }; _fx = { list: [], ts: 0 }; _goneU = []; _chainActive = false; var o = document.getElementById('chainOverlay'); if (o) o.classList.remove('active'); clearInterval(_chnT); }
+  function _xPush() { _boardSave(); if (_fbRoom) { if (_fbIsHost) fbPushState(); else fbPushGuestState(); } }
+  function _chnTouch() { _chn.ts = Date.now(); _chnDraw(); _xPush(); }
+  function _chnLimit() { return (gameRules.turnTimeMinutes || 10) * 60; }
+  function _chnBudget(i) { return Math.max(0, (_chn.rem[i] != null ? _chn.rem[i] : _chnLimit()) - (_chn.cnt[i] || 0)); }
+  function _chnSettle() {   // the time the current player just used
+    if (_chn.cur == null || !_chn.at) return;
+    var s = Math.max(0, Math.round((Date.now() - _chn.at) / 1000));
+    if (gameRules.turnTimeLimit) { _chn.debt[_chn.cur] = (_chn.debt[_chn.cur] || 0) + s; _chn.rem[_chn.cur] = Math.max(0, _chnBudget(_chn.cur) + (_chn.cnt[_chn.cur] || 0) - s); }
+    _chn.at = 0;
+  }
+  function toggleChainOverlay() {
+    if (_chn.on) {
+      _chnSettle(); _chn.on = false; _chn.links = []; _chn.cur = null;
+      if (_chn.run) timerStart();
+    } else { _chn.on = true; _chn.links = []; _chn.cur = null; _chn.at = 0; _chn.run = timerRunning; playSound('chain'); if (timerRunning) timerPause(); }
+    _chnTouch();
+  }
+  function chnAdd(i) {
+    _chnSettle(); _chn.links.push(i); _chn.cnt[i] = (_chn.cnt[i] || 0) + 1; _chn.cur = i; _chn.at = Date.now(); playSound('chain'); _chnTouch();
+  }
+  function chnResolve() {
+    _chnSettle(); _chn.links.pop(); _chn.cur = null;
+    if (!_chn.links.length) { toggleChainOverlay(); showToast('⛓️ Chain resolved', 'info', 2000); return; }
+    _chnTouch();
+  }
+  var _chnT = null;
+  function _chnDraw() {
+    var o = document.getElementById('chainOverlay'); if (!o) return;
+    _chainActive = _chn.on; o.classList.toggle('active', _chn.on); clearInterval(_chnT);
+    if (!_chn.on) return;
+    var n = _chn.links.length, watch = _fbRoom && _fbSpectator, lim = gameRules.turnTimeLimit;
+    document.getElementById('chnLinks').innerHTML = n ? _chn.links.map(function(p, k) { return '<span class="chn-l' + (k === n - 1 ? ' top' : '') + '" style="--pc:' + (playerColors[p] || '#c9a227') + '"><b>' + (k + 1) + '</b>' + escHtml(players[p] ? players[p].name : '?') + '</span>'; }).join('<i>›</i>') : '<span class="chn-hint">Who starts the chain?</span>';
+    document.getElementById('chnBtns').innerHTML = watch ? '' : players.map(function(p, i) { return p.eliminated ? '' : '<button style="--pc:' + (playerColors[i] || '#c9a227') + '" onclick="chnAdd(' + i + ')">+ ' + escHtml(p.name) + '</button>'; }).join('');
+    document.getElementById('chnEnd').innerHTML = watch ? '' : (n ? '<button class="go" onclick="chnResolve()">Resolve link ' + n + '</button>' : '') + '<button onclick="toggleChainOverlay()">' + (n ? 'Resolve all' : 'Close') + '</button>';
+    var tick = function() {
+      var el = document.getElementById('chnTime'), i = _chn.cur; if (!el) return;
+      if (!lim || i == null || !_chn.at) { el.textContent = 'Turn timer paused'; el.className = 'chn-time'; return; }
+      var left = Math.max(0, _chnBudget(i) - Math.floor((Date.now() - _chn.at) / 1000));
+      el.textContent = (players[i] ? players[i].name : '') + ': ' + fmt(left) + (left ? ' left' : ' · time is up'); el.className = 'chn-time' + (left <= 15 ? ' low' : '');
+    };
+    tick(); if (lim) _chnT = setInterval(tick, 500);
+  }
+  /** Called when a turn ends / begins (see recordTurnAndAdvance and nextTurn). */
+  function _chnTurnEnd(i) { if (gameRules.turnTimeLimit) { _chn.rem[i] = Math.max(0, _chnLimit() - turnSeconds); _chn.ts = Date.now(); } }
+  function _chnTurnStart(i) {
+    var d = _chn.debt[i] || 0; if (!gameRules.turnTimeLimit || !d) return;
+    turnSeconds = Math.min(d, _chnLimit()); _clkRebase(); _chn.debt[i] = 0; _chn.ts = Date.now();
+    showToast('⛓️ ' + players[i].name + ' starts with ' + fmt(d) + ' already used (chains last turn)', 'warning', 3500);
+  }
+
+  /* ── Timed effects (v94) ── { id, n: name, p: affected player, ph: phase index or -1 (whole turn), left, total }.
+     One is used up each time that player's turn passes the phase (whole turn = the End Phase). */
+  function _fxTouch() { _fx.ts = Date.now(); render(); if (document.getElementById('fxModal').classList.contains('open')) _fxDraw(); }
+  function openFx() { _fxSel = { who: players.map(function(p, i) { return i !== activeTurn && !p.eliminated; }), ph: -1, n: 3 }; document.getElementById('fxName').value = ''; document.getElementById('fxModal').classList.add('open'); _fxDraw(); }
+  function closeFx() { document.getElementById('fxModal').classList.remove('open'); }
+  var _fxSel = { who: [], ph: -1, n: 3 };
+  function _fxDraw() {
+    var c = function(on, t, f) { return '<button class="fx-c' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" onclick="' + f + '">' + t + '</button>'; };
+    document.getElementById('fxWho').innerHTML = players.map(function(p, i) { return p.eliminated ? '' : c(_fxSel.who[i], escHtml(p.name), '_fxSel.who[' + i + ']=!_fxSel.who[' + i + '];_fxDraw()'); }).join('');
+    document.getElementById('fxPh').innerHTML = c(_fxSel.ph < 0, 'Whole turn', '_fxSel.ph=-1;_fxDraw()') + PHASES.map(function(p, i) { return c(_fxSel.ph === i, p, '_fxSel.ph=' + i + ';_fxDraw()'); }).join('');
+    document.getElementById('fxN').textContent = _fxSel.n + (_fxSel.n === 1 ? ' turn' : ' turns');
+    document.getElementById('fxList').innerHTML = _fx.list.map(function(e) { return '<div class="fx-row"><span><b>' + escHtml(e.n) + '</b> on ' + escHtml(players[e.p] ? players[e.p].name : '?') + '<small>' + (e.ph < 0 ? 'Whole turn' : PHASES[e.ph]) + ' · ' + e.left + ' of ' + e.total + ' left</small></span><button onclick="fxRemove(\'' + e.id + '\')" aria-label="Remove">✕</button></div>'; }).join('');
+  }
+  function _fxTurns(d) { _fxSel.n = Math.max(1, Math.min(20, _fxSel.n + d)); _fxDraw(); }
+  function fxAdd() {
+    var name = document.getElementById('fxName').value.trim().replace(/[<>]/g, '').slice(0, 40) || 'Effect', any = false;
+    _fxSel.who.forEach(function(on, i) { if (!on || !players[i]) return; any = true; _fx.list.push({ id: 'e' + Date.now().toString(36) + i, n: name, p: i, ph: _fxSel.ph, left: _fxSel.n, total: _fxSel.n }); });
+    if (!any) { showToast('Pick who it affects.', 'warning', 2500); return; }
+    dueling = true; closeFx(); _fxTouch();
+  }
+  function fxRemove(id) { _fx.list = _fx.list.filter(function(e) { return e.id !== id; }); _fxTouch(); }
+  /** Player p's turn leaves phase `from` … up to (not including) `to`. */
+  function _fxLeave(p, from, to) {
+    if (!_fx.list.length) return;
+    var hit = false;
+    _fx.list.forEach(function(e) {
+      var ph = e.ph < 0 ? PHASES.length - 1 : e.ph; if (e.p !== p || ph < from || ph >= to) return;
+      hit = true; if (--e.left <= 0) showToast('⌛ ' + e.n + ' ended on ' + (players[p] ? players[p].name : ''), 'info', 3500);
+    });
+    if (hit) { _fx.list = _fx.list.filter(function(e) { return e.left > 0; }); _fx.ts = Date.now(); }
+  }
+  function _fxChips(i) {
+    var l = _fx.list.filter(function(e) { return e.p === i; });
+    return l.length ? '<div class="fx-chips">' + l.map(function(e) { return '<button onclick="openFx()" title="Timed effect">⏱️ ' + escHtml(e.n) + ' <b>' + e.left + '</b></button>'; }).join('') + '</div>' : '';
+  }
+  function _fxPhase(i, ph) { return _fx.list.some(function(e) { return e.p === i && (e.ph < 0 || e.ph === ph); }); }
+
+  /* ── Shared log, stats, chain and effects (v94) ── part of every synced board. Log entries carry `u` (unique over both devices) and are
+     merged as a set; `gone` = undone ones, so an undo on one device isn't brought back by the other. Chain and effects: newest wins. */
+  var _uN = 0;
+  function _logStamp() { gameLog.forEach(function(e) { if (!e.u) { e.u = _pid.slice(-5) + (++_uN).toString(36) + Date.now().toString(36); e.ts = Date.now(); } }); }
+  function _xSnap() { _logStamp(); return { log: gameLog.slice(-40), gone: _goneU.slice(-40), tl: turnLogs, tt: playerTotalTurnTime, chn: _chn, fx: _fx }; }
+  function _xMerge(x, at) {
+    if (!x) return;
+    _logStamp();
+    var arr = function(v) { return Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v).reduce(function(a, k) { a[k] = v[k]; return a; }, []) : []; };
+    arr(x.gone).forEach(function(u) { if (_goneU.indexOf(u) < 0) _goneU.push(u); });
+    var have = {}, n0 = gameLog.length;
+    gameLog.forEach(function(e) { have[e.u] = 1; });
+    arr(x.log).forEach(function(e) { if (e && e.u && !have[e.u]) { if (e.source === undefined) { e.source = null; e.sourceName = null; } gameLog.push(e); } });
+    gameLog = gameLog.filter(function(e) { return _goneU.indexOf(e.u) < 0; }).sort(function(a, b) { return a.ts - b.ts; });
+    gameLog.forEach(function(e, i) { e.id = i + 1; }); logEventId = gameLog.length;
+    _logStats();
+    arr(x.tl).forEach(function(l, i) { l = arr(l); if (turnLogs[i] && l.length > turnLogs[i].length) { turnLogs[i] = l; playerTotalTurnTime[i] = arr(x.tt)[i] || 0; } });
+    if (x.chn && (x.chn.ts || 0) > _chn.ts) { var c = x.chn; _chn = { on: !!c.on, links: arr(c.links), cur: c.cur == null ? null : c.cur, at: c.at ? Date.now() - Math.max(0, (at || c.ts) - c.at) : 0, run: !!c.run, rem: arr(c.rem), cnt: arr(c.cnt), debt: arr(c.debt), ts: c.ts }; _chnDraw(); }
+    if (x.fx && (x.fx.ts || 0) > _fx.ts) _fx = { list: arr(x.fx.list), ts: x.fx.ts };
+  }
+  function _logStats() {
+    biggestHit = players.map(function(p, i) { return gameLog.reduce(function(m, e) { return e.target === i && e.sign === 'damage' ? Math.max(m, e.amount) : m; }, 0); });
+    var fb = gameLog.find(function(e) { return e.sign === 'damage'; }); firstBlood = fb ? fb.target : null;
+    if (gameMode !== 'team') lpOverTime = players.map(function(p, i) { return [MAX_LP].concat(gameLog.filter(function(e) { return e.target === i; }).map(function(e) { return e.newLP; })); });
+  }
+
+  /* ── Two-phone duel rooms (v94) ── every tournament match has one shared room, rooms/<_troomCode>. The first duelist to open their link
+     hosts, the other joins, and anyone can watch from Find my match. The link's token is what lets a device report the result: it stays on
+     that device (`_troomTok`) and never goes into the synced board. */
+  function _troomCode(tid, ri, mi) { var h = 2166136261, s = tid + '_' + ri + '_' + mi; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return String(100000 + h % 900000); }   // same as Omega's roomCode()
+  function _troomSame(a, b) { return !!a && !!b && a.tid === b.tid && a.ri === b.ri && a.mi === b.mi; }
+  function _troomAttach() { if (matchCtx && matchCtx.troom && _troomSame(matchCtx.troom, _troomTok)) matchCtx.troom.token = _troomTok.token; }
+  function _troomPick(r, v, n, m) {
+    if (!_fbInit()) { _troomEnter(r, v, n, m, 'both', true); return; }
+    _fbDb.ref('rooms/' + _troomCode(r.tid, r.ri, r.mi) + '/people').once('value').then(function(s) { return s.val() || {}; }, function() { return {}; }).then(function(ppl) {
+      var here = function(i) { return Object.keys(ppl).some(function(k) { return k !== _pid && ppl[k].role !== 'watch' && ppl[k].slot === i; }); };
+      var b = function(t, a, off, dim) { return '<button class="summary-btn ' + (dim ? 'dim' : 'gold') + '" style="display:block;width:100%;margin:8px 0;padding:12px;font-size:15px;' + (dim ? 'color:#c9c9e6;border-color:rgba(200,200,240,.4);' : '') + (off ? 'opacity:.4;' : '') + '" ' + (off ? 'disabled' : 'onclick="_troomChosen(' + a + ')"') + '>' + t + '</button>'; };
+      window._trPend = { r: r, v: v, n: n, m: m };
+      _chOverlay('<div style="font-size:34px;margin-bottom:6px;">🏟️</div><div style="font-size:12px;letter-spacing:2px;opacity:.7;margin-bottom:4px;">' + escHtml((v.name || 'Tournament') + ' · ' + tournRoundLabel(r.ri, n.rounds.length)) + '</div>'
+        + '<div style="font-size:19px;font-weight:800;margin-bottom:16px;">' + escHtml(m.p1) + ' <span style="color:#f5d76e;">vs</span> ' + escHtml(m.p2) + '</div><div style="font-size:14px;opacity:.85;margin-bottom:8px;">Who is on this device?</div>'
+        + b(escHtml(m.p1) + (here(0) ? ' (already here)' : ''), 0, here(0)) + b(escHtml(m.p2) + (here(1) ? ' (already here)' : ''), 1, here(1))
+        + b('📱 Both: one device for the match', '\'both\'', here(0) || here(1), true) + b('👀 Just watching', 'null', false, true));
+    });
+  }
+  function _troomChosen(slot) { var p = window._trPend; window._trPend = null; _chCloseOverlay(); if (p) _troomEnter(p.r, p.v, p.n, p.m, slot); }
+  function _troomEnter(r, v, n, m, slot, offline) {
+    var code = _troomCode(r.tid, r.ri, r.mi);
+    if (offline) { _troomTok = r; _troomOpen(r, v, n, m); return; }
+    if (_fbRoom) _syncExit();
+    _challenge = null;
+    if (slot === null) { _troomTok = null; joinRoom(code, null); showToast('👀 You\'re watching ' + m.p1 + ' vs ' + m.p2 + '. The board shows up once a duelist opens the room.', 'info', 5000); return; }
+    _troomTok = { tid: r.tid, ri: r.ri, mi: r.mi, token: r.token, slot: slot };
+    var R = _fbDb.ref('rooms/' + code), s = slot === 'both' ? 0 : slot;
+    _chClaim(R, s).then(function(mine) {
+      if (!mine) {
+        if (slot === 'both') { _troomTok = null; _troomPick(r, v, n, m); showToast('This match is already open on another device.', 'warning', 5000); return; }
+        joinRoom(code, s); _troomSaveR(r); showToast('⚔️ You\'re in as ' + (s ? m.p2 : m.p1) + '. Both boards stay in sync.', 'info', 4000); return;
+      }
+      return R.child('state').once('value').then(function(st) {
+        var o = st.val(), has = o && o.players && o.players.length === 2 && o.matchCtx && _troomSame(o.matchCtx.troom, r), loc = matchCtx && _troomSame(matchCtx.troom, r) && players.length === 2;
+        if (has) { _applySnapshot(o); _lastGuestTs = o.gts || 0; _tpKey = _tpNow(); showToast('🏟️ Back in your duel room.', 'info', 3000); }
+        else { R.child('duelist').remove().catch(function() {}); if (!loc) _troomOpen(r, v, n, m); }
+        _troomAttach(); hostRoom(code, s); _troomSaveR(r);
+      });
+    }).catch(function(e) { console.warn('Duel room sync failed:', e); _problem('sync', 'This duel room couldn\'t sync, so it runs on this device only.'); _troomOpen(r, v, n, m); });
+  }
+  function _troomSaveR(r) { try { localStorage.setItem('ygo_troom_seat', JSON.stringify({ tid: r.tid, ri: r.ri, mi: r.mi, token: r.token, slot: _troomTok && _troomTok.slot, ts: Date.now() })); } catch (e) { _problem('save', 'This device has no room left to save on.'); } }
+  /** Refreshed in a duel room: same seat again. */
+  function _troomResume() {
+    var s = null; try { s = JSON.parse(localStorage.getItem('ygo_troom_seat') || 'null'); } catch (e) {}
+    var ref = _tournRef(); if (!s || !ref) { _sessClear(); return; }
+    ref.once('value').then(function(x) {
+      var v = x.val(), n = v && v.id === s.tid ? _tournNormalize(v) : null, m = n && n.rounds[s.ri] && n.rounds[s.ri][s.mi];
+      if (!m || !m.p1 || !m.p2 || m.winner || !_atIsLive(v)) { _sessClear(); return; }
+      _troomEnter(s, v, n, m, s.slot === undefined ? 'both' : s.slot);
+    }, function() { _problem('sync', 'Couldn\'t get back into the duel room. Check the connection and refresh.'); });
+  }
+  function _troomLeave() { if (_troomTok && _fbRoom) { _syncExit(); _sessClear(); } _troomTok = null; try { localStorage.removeItem('ygo_troom_seat'); } catch (e) {} }
+  var _atRooms = {};
+  function _atLook(tid, open) {   // which matches can be watched right now
+    if (!_fbInit()) return;
+    open.forEach(function(o) { var c = _troomCode(tid, o.ri, o.mi); if (_atRooms[c] !== undefined) return; _atRooms[c] = 0; _fbDb.ref('rooms/' + c + '/host').once('value').then(function(s) { if (s.val()) { _atRooms[c] = 1; _atRender(); } }, function() {}); });
+  }
 
   /* ━━ CARD DATA FROM OMEGA (card-data.json, v70) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
      Omega publishes next to leaderboard.json: the TCG ban list with the date each card got its status (and the
@@ -12041,6 +12329,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   function _getGameSnapshot() {
     _fbStamp();
+    var mc = matchCtx ? JSON.parse(JSON.stringify(matchCtx)) : null; if (mc && mc.troom) delete mc.troom.token;   // the token stays on this device
     return {
       gameId:       _fbGameId,
       players:      JSON.parse(JSON.stringify(players)),
@@ -12048,13 +12337,14 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       currentPhase: currentPhase,
       globalTurnNum:globalTurnNum,
       gameMode:     gameMode,
-      matchCtx:     matchCtx ? JSON.parse(JSON.stringify(matchCtx)) : null,
+      matchCtx:     mc,
       teamLP:       teamLP.slice(),
       MAX_LP:       MAX_LP,
       wagerDuel:    !!window._wagerDuel,
       dueling:      !!dueling,
       end:          _endInfo && _endInfo.gid === _fbGameId ? _endInfo : null,
       clock:        { g: gameSeconds || 0, t: turnSeconds || 0, run: !!timerRunning },
+      x2:           _xSnap(),
       ts:           Date.now()
     };
   }
@@ -12075,8 +12365,8 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (!_fbIsHost || !_fbRoom) return;
       var snap = _getGameSnapshot(); snap.gts = _lastGuestTs; if (_pushEcho) snap.echo = true;
       _pushEcho = true; _lastHostPushTs = snap.ts;
-      _fbDb.ref('rooms/' + _fbRoom + '/state').set(snap).catch(function(e) {
-        console.warn('Firebase push failed:', e);
+      _fbDb.ref('rooms/' + _fbRoom + '/state').set(snap).then(function() { _problemOk('sync'); }, function(e) {
+        console.warn('Firebase push failed:', e); _problem('sync', 'Your last change didn\'t reach the other device.');
       });
       _sessTouch();
     }, 120);
@@ -12087,7 +12377,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   function fbPushGuestState() {
     if (_fbIsHost || _fbSpectator || !_fbGotHost || !_fbDb || !_fbRoom || _fbApplying) return;
     var snap = _getGameSnapshot(); snap.base = _fbBase; _lastGuestPushTs = snap.ts;
-    _fbDb.ref('rooms/' + _fbRoom + '/duelist').set(snap).catch(function(e) { console.warn('Guest push failed:', e); showToast('⚠️ Your change didn\'t reach the other device.', 'warning', 4000); });
+    _fbDb.ref('rooms/' + _fbRoom + '/duelist').set(snap).then(function() { _problemOk('sync'); }, function(e) { console.warn('Guest push failed:', e); _problem('sync', 'Your last change didn\'t reach the other device.'); showToast('⚠️ Your change didn\'t reach the other device.', 'warning', 4000); });
     _sessTouch();
   }
   function _applyGuest(data) {
@@ -12113,6 +12403,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     updateMatchBanner();
     renderTurnLabel();
     if (wasG !== _fbGameId) _netNewGame();
+    _troomAttach(); _xMerge(data.x2, data.ts); render();
     if (data.clock && (wasG !== _fbGameId || !!data.clock.run !== timerRunning) && !data.end) _syncClock(data);
     _fbApplying = false;
     _tpKey = _tpNow();
@@ -12126,7 +12417,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   function _netClean(v) { return JSON.parse(JSON.stringify(v).replace(/[<>]/g, '')); }
   /** The other device started another duel: this one's results screen and undo history belong to the old one. */
   function _netNewGame() {
-    _flushHolds(); clearTimeout(_endT); _doneGid = null; _endInfo = null; _lastOut = null; lpHistory = {}; gameLog = []; logEventId = 0; firstBlood = null;
+    _flushHolds(); clearTimeout(_endT); _doneGid = null; _endInfo = null; _lastOut = null; gameLog = []; logEventId = 0; firstBlood = null; _xReset();
     var n = players.length; lpOverTime = players.map(function() { return [MAX_LP]; }); biggestHit = Array(n).fill(0); turnLogs = players.map(function() { return []; }); playerTotalTurnTime = Array(n).fill(0); panelState = Array(n).fill(null);
     counterTokens = players.map(function(p, i) { return counterTokens[i] || []; }); playerColors = players.map(function(p, i) { return playerColors[i] || PLAYER_COLOR_PRESETS[i % PLAYER_COLOR_PRESETS.length]; });
     document.getElementById('summaryOverlay').classList.remove('show'); render();
@@ -12154,6 +12445,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (snap.MAX_LP) MAX_LP = snap.MAX_LP;
     if (snap.dueling !== undefined) dueling = !!snap.dueling;
     if (wasG !== _fbGameId) _netNewGame();
+    _troomAttach(); _xMerge(snap.x2, snap.ts);
     if (first || _fbSpectator || wasG !== _fbGameId || snap.clock && !!snap.clock.run !== timerRunning && !snap.end) _syncClock(snap);   // a spectator's clock follows the duel
     render();
     updateMatchBanner();
@@ -12222,6 +12514,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
 
   function leaveRoom() {
+    _troomTok = null; try { localStorage.removeItem('ygo_troom_seat'); } catch (e) {}
     _syncExit();
     _sessClear();
     try { if (/[?&](room|challenge)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
@@ -12240,7 +12533,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (_conL) _fbDb.ref('.info/connected').off('value', _conL);
       R.child('people/' + _pid).remove().catch(function() {});
       if (_seatMine) R.child('seat').remove().catch(function() {});
-      if (_fbIsHost && _challenge) R.child('host').remove().catch(function() {});
+      if (_fbIsHost && (_challenge || _troomTok)) R.child('host').remove().catch(function() {});
     }
     _fbRoom = null; _fbIsHost = false; _fbListener = null; _fbGuestListener = null; _fbMySlot = 0; _fbGuestSlot = 1; _fbSpectator = false; _fbGotHost = false;
     _pplL = _hostL = _conL = null; _people = {}; _seatMine = false; _online = true; _lastGuestTs = _lastGuestPushTs = _lastActTs = _fbBase = 0; _tpKey = '';
@@ -12265,7 +12558,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var here = function() {
       me.onDisconnect().remove().catch(function() {});
       me.set({ role: _myRole(), slot: _fbMySlot, ts: Date.now() }).catch(function(e) { console.warn('Presence failed:', e); });
-      if (_fbIsHost && _challenge) R.child('host').onDisconnect().remove().catch(function() {});
+      if (_fbIsHost && (_challenge || _troomTok)) R.child('host').onDisconnect().remove().catch(function() {});
     };
     _conL = _fbDb.ref('.info/connected').on('value', function(v) { if (_fbRoom !== code) return; _online = !!v.val(); if (_online) here(); _syncBar(); });
     _pplL = R.child('people').on('value', function(v) { if (_fbRoom !== code) return; _people = v.val() || {}; _syncBar(); _renderSyncPanel(); });
@@ -12276,6 +12569,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         _chClaim(R, _fbMySlot).then(function(ok) { if (ok) R.child('host').onDisconnect().remove(); else if (_challenge) _chStart(_challenge); });
       });
     });
+    if (_fbIsHost && _troomTok && !_challenge) _hostL = R.child('host').on('value', function(v) {   // same for a duel room
+      if (v.val() || _fbRoom !== code || !_fbIsHost) return;
+      _chClaim(R, _fbMySlot).then(function(ok) { if (_fbRoom !== code) return; if (ok) R.child('host').onDisconnect().remove(); else _troomResume(); });
+    });
     _sessSave(); _syncBar();
   }
   function _chClaim(R, slot) {
@@ -12285,7 +12582,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   /* ── Rejoin after a refresh (v92) ── kept per tab, with a copy in localStorage for when iOS closes the Home Screen app. */
   var _SESS = 'ygo_sync_session', _sessT = 0;
   function _sessSave() {
-    var o = JSON.stringify({ code: _fbRoom, role: _myRole(), slot: _fbMySlot, wager: !!_challenge, pid: _pid, ts: Date.now() });
+    var o = JSON.stringify({ code: _fbRoom, role: _myRole(), slot: _fbMySlot, wager: !!_challenge, troom: !!_troomTok && !_fbSpectator, pid: _pid, ts: Date.now() });
     _sessT = Date.now();
     try { sessionStorage.setItem(_SESS, o); } catch (e) {} try { localStorage.setItem(_SESS, o); } catch (e) {}
   }
@@ -12316,6 +12613,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
   function _syncResume(se, sure) {
     if (!_fbInit()) return;
+    if (se.troom) { _troomResume(); return; }
     var R = _fbDb.ref('rooms/' + se.code);
     R.once('value').then(function(v) {
       var room = v.val(), ppl = room && room.people || {};
@@ -12349,6 +12647,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     _fbDb.ref('rooms/' + code).once('value').then(function(v) {
       var room = v.val();
       if (room && room.challenge) { openChallenge(code); return; }
+      if (room && room.state && room.state.matchCtx && room.state.matchCtx.troom) { _joinWatch(code); return; }   // seats in a duel room come from Omega's link
       if (!room || !room.state || !room.state.players) { _chStopped('Room not found', 'Room ' + code + ' isn\'t open. Ask the host for a new link.'); return; }
       var ps = room.state.players, ppl = room.people || {}, seat = room.seat, taken = seat && seat.pid !== _pid && ppl[seat.pid];
       var n1 = escHtml(ps[0] ? ps[0].name : 'Player 1'), n2 = escHtml(ps[1] ? ps[1].name : 'Player 2');
@@ -12384,7 +12683,8 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     return was ? 'off' : 'empty';
   }
   var _seen = {}, _barH = '';
-  function _syncBar() {
+  function _syncBar() {   // (v94) shown inside the Duel menu; the 🎴 button carries the role
+    _dmSync();
     var bar = document.getElementById('syncBar'); if (!bar) return;
     var role = _myRole(), h = '';
     if (role || _challenge) {
@@ -12419,7 +12719,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
   window.addEventListener('load', function() {
     ['adjustLP', 'nextTurn', 'prevTurn', 'setPhase', 'advancePhase', 'toggleElim', 'surrenderPlayer', 'undoLP', 'secondChance', 'resetAllLP', 'confirmNewGame', 'resetGame', 'timerToggle', 'applyHalfLP',
-     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch', 'teamRematch', 'bestOfNextDuel', 'bo3NextGame', 'tournamentNextMatch', 'kothNextMatch', 'kothReplay', 'kothEditQueue', 'undoResult'].forEach(function(n) {
+     'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch', 'teamRematch', 'bestOfNextDuel', 'bo3NextGame', 'tournamentNextMatch', 'kothNextMatch', 'kothReplay', 'kothEditQueue', 'undoResult', 'toggleChainOverlay', 'chnAdd', 'chnResolve', 'openFx', 'fxAdd', 'fxRemove'].forEach(function(n) {
       var f = window[n]; if (typeof f !== 'function') { console.warn('watch guard: no', n); return; }
       window[n] = function() { if (_watchOnly()) return; return f.apply(this, arguments); };
     });
@@ -12603,6 +12903,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var key = 'ch' + _challenge.code + 'w' + _challenge.wagerId;
     var ch = _challenge;
     _fbDb.ref('results/' + key).set(data).then(function () {
+      _sentAdd(key, data.winner, data.loser);
       ch.sent = true; _chSave(ch.code, { wagerId: ch.wagerId, slot: ch.slot, sent: true }); _chBadge();
       showToast('📨 Sent to Omega: ' + data.winner + ' won wager #' + ch.wagerId + '. You\'ll both get a DM to confirm.', 'heal', 5000);
     }).catch(function (err) {
@@ -19080,7 +19381,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 93;
+  var APP_VERSION = 94;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -20371,11 +20672,11 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
         <strong style="color:var(--gold);">🆕 What's New</strong><br>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="94"><span class="tut-ver">v94</span>&#x1F3B4; <strong>My duel menu</strong> — one button for your room, sent results and whether Omega is online, plus the chain tracker, timed effects, coin and dice. Tournament matches can be played on two phones, with match times and a judge call</div>
           <div class="tut-new" data-since="93"><span class="tut-ver">v93</span>&#x1F4BE; <strong>Duels survive a refresh</strong> — every mode picks up where it was. Undoing a knockout takes the result back, both players at 0 is a draw, and results show on both synced devices</div>
           <div class="tut-new" data-since="92"><span class="tut-ver">v92</span>&#x1F4E1; <strong>Synced rooms fixed</strong> — refreshing keeps you in the room, your opponent's changes reach the host, and a bar shows who is hosting, dueling or watching</div>
-          <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search and 🎲 coin &amp; dice sit in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
+          <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search sits in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
           <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
-          <div class="tut-new" data-since="88"><span class="tut-ver">v88</span>&#x2728; <strong>Smoother and flashier</strong> — new star background, rolling life points, hit sparks, a draining damage bar, turn banners and Extra Deck light pillars. Faster start, bigger damage buttons, and Reduce Motion is respected. Card scanning was removed</div>
         </div>
         <div class="tut-note">Shows changes from the last 30 versions.</div>
       </div>
@@ -20419,10 +20720,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       <div class="tutorial-slide-body">
         Tap the round <strong>menu button</strong> (bottom-right) to open the ring:<br>
         <span class="tut-list">🔄 <strong>New Game</strong> · 🏆 <strong>Mode</strong> · 🧮 <strong>Calc</strong> · 📜 <strong>Log</strong><br>
-          👥 <strong>Roster</strong> · 🃏 <strong>Cards</strong> · ⚒️ <strong>Forge</strong> · 🔨 <strong>Hand Lab</strong> · 🎤 <strong>Voice</strong><br>
+          👥 <strong>Roster</strong> · ⚒️ <strong>Forge</strong> · 🔨 <strong>Hand Lab</strong> · 🎤 <strong>Voice</strong><br>
           📖 <strong>Tutorial</strong> · 🤝 <strong>Join Us</strong> · 🖥️ <strong>View</strong> · 🏆 <strong>Ladder</strong></span><br><br>
         The menu button and <strong>⚔️ Duel</strong> sit in the bottom bar. <strong>View</strong> cycles the layout between PC, Touch and Auto (Auto is the default: Touch on phones and tablets).<br><br>
-        In the top bar: 🔍 opens card search, 🎲 flips coins and rolls dice for card effects, and 🔊 holds sound options and <strong>☀️ Keep screen on</strong>.
+        In the top bar: 🔍 opens card search, <strong>🎴 My duel</strong> opens the active duel menu, and 🔊 holds sound options and <strong>☀️ Keep screen on</strong>.
       </div>
     </div>
 
@@ -20545,12 +20846,25 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       <div class="tutorial-slide-title">MULTIPLAYER SYNC</div>
       <div class="tutorial-slide-body">
         Open <strong>Mode</strong> and choose the <strong>Sync</strong> tab to host or join a room. Life points, turns and phases sync live.<br><br>
-        A bar under the timer shows your role: <strong>👑 Hosting</strong>, <strong>⚔️ Duelist</strong> or <strong>👀 Spectator</strong> (spectators can't change the board), who is connected, and how many are watching. Tap it for the full list.<br><br>
+        The <strong>🎴 My duel</strong> button in the top bar shows your role: Host, Duelist or Watching (spectators can't change the board). It turns amber if your opponent drops. Open it to see who is connected and how many are watching.<br><br>
         Refreshing the page puts you back in the room with the same role. <strong>Leave Room</strong> ends it.
       </div>
     </div>
 
     <div class="tutorial-slide" data-slide="15">
+      <div class="tutorial-slide-icon">🎴</div>
+      <div class="tutorial-slide-title">ACTIVE DUEL</div>
+      <div class="tutorial-slide-body">
+        <strong>🎴 My duel</strong> in the top bar keeps everything about the duel you're playing in one place:<br>
+        <span class="tut-list">⛓️ <strong>Chain</strong> — who added each link, resolved last to first<br>
+          ⏱️ <strong>Timed effect</strong> — counts down Swords of Revealing Light and the like by turn or phase<br>
+          🎲 <strong>Coin and dice</strong> · 📡 <strong>Play on two devices</strong><br>
+          📨 <strong>Results sent</strong> — waiting, held as a rematch, counted or disputed</span><br><br>
+        The dot is green while <strong>Omega</strong>, our Discord bot, is online, and amber when something needs a look. During a tournament you also get <strong>Find my match</strong> and <strong>Call a judge</strong>.
+      </div>
+    </div>
+
+    <div class="tutorial-slide" data-slide="16">
       <div class="tutorial-slide-icon">🤝</div>
       <div class="tutorial-slide-title">LADDER &amp; JOIN US</div>
       <div class="tutorial-slide-body">
@@ -20580,11 +20894,11 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 </div>
 
 <!-- Chain Overlay -->
-<div id="chainOverlay">
-  <div class="chain-backdrop"></div>
-  <div class="chain-icon">⛓</div>
-  <div class="chain-word">CHAIN</div>
-  <div class="chain-sub">Timer Paused &nbsp;·&nbsp; Press ↑ to Resume</div>
+<div id="chainOverlay" role="dialog" aria-label="Chain tracker">
+  <div class="chn-head">⛓️ <b>CHAIN</b><span id="chnTime" class="chn-time"></span></div>
+  <div id="chnLinks"></div>
+  <div id="chnBtns"></div>
+  <div id="chnEnd"></div>
 </div>
 
 <!-- Toast Container -->
