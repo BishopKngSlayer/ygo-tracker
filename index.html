@@ -26,7 +26,7 @@
     --red: #cc2200;
     --green: #00aa44;
     --text: #d0cce0;
-    --dim: #5858a0;
+    --dim: #a5a5d2;   /* (v100) was #5858a0, about 3:1 on the cards: too dim to read */
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -118,7 +118,7 @@
   }
   @keyframes titleGlow { 0%,100% { opacity:.82; } 50% { opacity:1; } }
   .subtitle {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--dim);
     letter-spacing: 5px;
     text-transform: uppercase;
@@ -140,7 +140,7 @@
   .timer-block { display: flex; align-items: center; gap: 10px; }
   .timer-label {
     font-family: 'Cinzel', serif;
-    font-size: 9px; letter-spacing: 3px;
+    font-size: 11px; letter-spacing: 3px;
     color: var(--dim); text-transform: uppercase;
   }
   .timer-value {
@@ -164,7 +164,7 @@
   .timer-sep { width: 1px; height: 28px; background: rgba(255,255,255,0.07); }
   .timer-btn {
     font-family: 'Cinzel', serif;
-    font-size: 9px; letter-spacing: 2px;
+    font-size: 11px; letter-spacing: 2px;
     padding: 6px 14px; border-radius: 2px; border: 1px solid;
     cursor: pointer; background: transparent;
     transition: all 0.2s; position: relative; overflow: hidden;
@@ -387,7 +387,7 @@
   body.touch-ui .timer-bar { gap:8px; padding:6px 10px; flex-wrap:nowrap; justify-content:space-between; }
   body.touch-ui .timer-sep { display:none; }
   body.touch-ui .timer-block { gap:0; flex-direction:column; align-items:flex-start; min-width:0; }
-  body.touch-ui .timer-label { font-size:8px; letter-spacing:1.5px; }
+  body.touch-ui .timer-label { font-size:11px; letter-spacing:1.5px; }
   body.touch-ui .timer-value { font-size:18px !important; min-width:0 !important; }
   body.touch-ui .timer-btn { min-height:40px; padding:6px 12px; font-size:12px; white-space:nowrap; }
 
@@ -414,11 +414,11 @@
   body.touch-ui .btn-surrender, body.touch-ui .btn-collapse, body.touch-ui .btn-rotate, body.touch-ui .btn-elim { min-width:34px; min-height:34px; font-size:15px; }
   body.touch-ui .phase-badge { flex-direction:row; justify-content:center; gap:8px; margin:0; }
   body.touch-ui .phase-badge-icon { font-size:24px; animation:none; }
-  body.touch-ui .phase-badge-name { font-size:10px; }
+  body.touch-ui .phase-badge-name { font-size:12px; }
   /* The life point area is its own size reference: the number grows to fill whatever space the card has left */
   body.touch-ui .lp-display { container-type:size; min-height:56px; margin:2px 0; flex:1 1 0; overflow:hidden; justify-content:center; }
   body.touch-ui .lp-value { font-size:min(22cqw, 72cqh); overflow:visible; }
-  body.touch-ui .lp-label { font-size:8px; letter-spacing:4px; }
+  body.touch-ui .lp-label { font-size:11px; letter-spacing:4px; }
   body.touch-ui .lp-sparkline { display:none; }
   body.touch-ui .lp-bar-track { margin:4px 0 8px; }
   body.touch-ui .toggle-btn { min-height:52px; font-size:26px; }
@@ -466,7 +466,7 @@
     body.touch-ui .grid { grid-auto-flow:row; grid-template-columns:1fr !important; grid-template-rows:none; grid-auto-rows:minmax(0,1fr); overflow-y:auto; }
     body.touch-ui .grid:has(> .player-card:nth-child(3)) { grid-template-columns:1fr 1fr !important; }
     body.touch-ui .timer-bar .timer-block:nth-child(3) { display:none; }   /* turn time: game time is enough on a phone */
-    body.touch-ui .timer-btn { padding:6px 8px; font-size:10px; letter-spacing:1px; min-height:38px; }
+    body.touch-ui .timer-btn { padding:6px 8px; font-size:12px; letter-spacing:1px; min-height:38px; }
     body.touch-ui .timer-value { font-size:16px !important; }
     /* Half-height cards: drop the extras so the life points keep their room */
     body.touch-ui .phase-badge, body.touch-ui .lp-label, body.touch-ui .add-token-btn, body.touch-ui .biggest-hit-badge, body.touch-ui .battle-panel-title { display:none; }
@@ -607,7 +607,7 @@
     .radial-ring.open { bottom: calc(50vh - 26px); right: calc(50vw - 26px); }
     .radial-item { width: 75px; height: 75px; margin: -37.5px 0 0 -37.5px; }
     .radial-item .ri-icon { font-size: 30px; }
-    .radial-item .ri-label { font-size: 10px; letter-spacing: 0.3px; margin-top: 2px; }
+    .radial-item .ri-label { font-size: 12px; letter-spacing: 0.3px; margin-top: 2px; }
     .duel-start-btn { padding: 16px 36px; font-size: 18px; letter-spacing: 4px; }
   }
   .btn {
@@ -628,9 +628,9 @@
   .btn:hover::before { left: 100%; }
   .btn-gold { color: var(--gold); border-color: rgba(201,162,39,0.6); }
   .btn-gold:hover { background: rgba(201,162,39,0.12); box-shadow: 0 0 20px rgba(201,162,39,0.25); }
-  .btn-dim  { color: var(--dim); border-color: rgba(96,96,160,0.35); font-size: 10px; }
+  .btn-dim  { color: var(--dim); border-color: rgba(96,96,160,0.35); font-size: 12px; }
   .btn-dim:hover  { color: var(--text); border-color: var(--dim); background: rgba(96,96,160,0.08); }
-  .btn-red  { color: #ff5555; border-color: rgba(204,34,0,0.4); font-size: 10px; }
+  .btn-red  { color: #ff5555; border-color: rgba(204,34,0,0.4); font-size: 12px; }
   .btn-red:hover  { background: rgba(204,34,0,0.12); box-shadow: 0 0 12px rgba(204,34,0,0.2); }
   .all-dmg-presets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
   .all-dmg-custom  { display: flex; gap: 8px; margin-top: 8px; }
@@ -653,7 +653,7 @@
     font-size: 12px; color: var(--dim); letter-spacing: 2px;
   }
   .starting-lp-label {
-    font-family: 'Cinzel', serif; font-size: 10px;
+    font-family: 'Cinzel', serif; font-size: 12px;
     letter-spacing: 2px; color: var(--dim); white-space: nowrap;
   }
   .starting-lp-input {
@@ -715,7 +715,7 @@
   .player-card.active::before {
     content: '\25b6  TURN';   /* CSS escape is \25b6 (one space after it is eaten), not \u25b6 */
     position: absolute; top: -1px; right: 14px;
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
     color: #aaaaff; background: var(--active);
     padding: 0 8px 5px;
     border: 1px solid var(--active-glow); border-top: none;
@@ -753,7 +753,7 @@
     width: 24px; height: 24px; border-radius: 50%;
     background: rgba(201,162,39,0.1); border: 1px solid rgba(201,162,39,0.35);
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Cinzel', serif; font-size: 10px; color: var(--gold);
+    font-family: 'Cinzel', serif; font-size: 12px; color: var(--gold);
     flex-shrink: 0; transition: all 0.3s;
   }
   .active .turn-order-badge {
@@ -819,13 +819,13 @@
     animation: phaseBadgePulse 2s ease-in-out infinite;
   }
   .phase-badge-name {
-    font-family: 'Cinzel', serif; font-size: 9px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 3px; color: var(--gold); text-transform: uppercase;
     opacity: 0.8;
   }
   @keyframes phaseBadgePulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
   .lp-label {
-    font-size: 9px; letter-spacing: 5px;
+    font-size: 11px; letter-spacing: 5px;
     color: var(--dim); text-transform: uppercase; margin-top: 3px;
   }
 
@@ -882,7 +882,7 @@
     gap: 6px; margin-top: 8px;
   }
   .lp-turn-timer-label {
-    font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 3px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px;
     color: var(--dim); text-transform: uppercase;
   }
   .lp-turn-timer-value {
@@ -902,7 +902,7 @@
     animation: turnOvertime 0.6s ease-in-out infinite !important;
   }
   .lp-turn-timer-warn {
-    font-family: 'Cinzel', serif; font-size: 7px; letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
     color: var(--dim); margin-top: 2px;
   }
 
@@ -975,7 +975,7 @@
   .lp-panel.plus-panel  { background: rgba(0,170,68,0.05); border-color: rgba(0,170,68,0.18); }
 
   .panel-label {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 3px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px;
     text-transform: uppercase; text-align: center; margin-bottom: 2px;
   }
   .minus-panel .panel-label { color: #ff8888; }
@@ -986,7 +986,7 @@
   }
   .panel-label-row .panel-label { margin-bottom: 0; }
   .undo-btn {
-    font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 1px;
     padding: 2px 6px; border-radius: 2px; cursor: pointer;
     background: transparent; border: 1px solid rgba(255,255,255,0.1);
     color: var(--dim); transition: all 0.15s;
@@ -1026,7 +1026,7 @@
   }
   .panel-input:focus { border-color: rgba(255,255,255,0.2); box-shadow: 0 0 6px rgba(255,255,255,0.05); }
   .panel-apply {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 1px;
     padding: 7px 6px; border-radius: 2px; cursor: pointer;
     background: transparent; white-space: nowrap; border: 1px solid;
     transition: all 0.15s;
@@ -1039,7 +1039,7 @@
 
   /* ── History log ── */
   .history-log {
-    font-size: 10px; color: var(--dim);
+    font-size: 12px; color: var(--dim);
     text-align: center; min-height: 14px;
     letter-spacing: 1px; margin-top: 6px;
     transition: color 0.3s;
@@ -1052,7 +1052,7 @@
     padding-top: 10px;
   }
   .phase-label-row {
-    font-family: 'Cinzel', serif; font-size: 9px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 3px; color: var(--dim);
     text-transform: uppercase; text-align: center; margin-bottom: 7px;
   }
@@ -1060,7 +1060,7 @@
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
   }
   .phase-step {
-    font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 0.5px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.5px;
     text-align: center; padding: 7px 2px; border-radius: 3px;
     border: 1px solid rgba(68,68,204,0.2);
     background: rgba(68,68,204,0.04); color: var(--dim);
@@ -1094,10 +1094,10 @@
   }
   .turn-log-header:hover { opacity: 0.8; }
   .turn-log-title {
-    font-family: 'Cinzel', serif; font-size: 9px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 3px; color: var(--dim); text-transform: uppercase;
   }
-  .turn-log-toggle { font-size: 10px; color: var(--dim); transition: transform 0.25s; }
+  .turn-log-toggle { font-size: 12px; color: var(--dim); transition: transform 0.25s; }
   .turn-log-toggle.open { transform: rotate(180deg); }
   .turn-log-entries {
     overflow: hidden; max-height: 0;
@@ -1114,7 +1114,7 @@
   .turn-log-entry:last-child { border-bottom: none; }
   .turn-log-entry .tl-num   { color: var(--gold); font-weight: 700; flex-shrink: 0; }
   .turn-log-entry .tl-dur   { color: #9999cc; flex-shrink: 0; }
-  .turn-log-entry .tl-total { color: var(--dim); font-size: 10px; flex-shrink: 0; }
+  .turn-log-entry .tl-total { color: var(--dim); font-size: 12px; flex-shrink: 0; }
   .turn-log-empty {
     font-family: 'Rajdhani', sans-serif; font-size: 11px;
     color: rgba(96,96,160,0.4); font-style: italic; padding: 4px 0; text-align: center;
@@ -1305,7 +1305,7 @@
   }
   .calc-history-item {
     font-family: 'Rajdhani', sans-serif;
-    font-size: 10px; color: rgba(96,96,160,0.6);
+    font-size: 12px; color: rgba(96,96,160,0.6);
     text-align: right; padding: 2px 0;
     cursor: pointer; transition: color 0.15s;
   }
@@ -1381,7 +1381,7 @@
     background: rgba(0,0,0,0.2);
   }
   .calc-apply-label {
-    font-family: 'Cinzel', serif; font-size: 9px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 3px; color: var(--dim);
     text-transform: uppercase; text-align: center;
     margin-bottom: 8px;
@@ -1392,13 +1392,13 @@
   }
   .calc-apply-select {
     background: rgba(14,14,24,0.9); border: 1px solid var(--card-border);
-    color: var(--gold); font-family: 'Cinzel', serif; font-size: 10px;
+    color: var(--gold); font-family: 'Cinzel', serif; font-size: 12px;
     padding: 5px 8px; border-radius: 3px; cursor: pointer; outline: none;
     transition: border-color 0.2s;
   }
   .calc-apply-select:hover { border-color: rgba(201,162,39,0.5); }
   .calc-apply-btn {
-    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 1px;
     padding: 6px 14px; border-radius: 3px; border: 1px solid;
     cursor: pointer; background: transparent; transition: all 0.18s;
   }
@@ -1426,7 +1426,7 @@
     display: flex; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 0;
   }
   .log-tab {
-    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 2px;
     padding: 10px 18px; cursor: pointer; color: var(--dim);
     border-bottom: 2px solid transparent; transition: all 0.2s;
     background: none; border-top: none; border-left: none; border-right: none;
@@ -1454,17 +1454,17 @@
   .match-history-record { font-family:'Cinzel Decorative',serif; font-size:22px; }
   .match-history-record .w { color:#88ffbb; }
   .match-history-record .l { color:#ff8888; }
-  .match-history-sub { font-family:'Rajdhani',sans-serif; font-size:9px; letter-spacing:2px; color:var(--dim); margin-top:4px; }
+  .match-history-sub { font-family:'Rajdhani',sans-serif; font-size:11px; letter-spacing:2px; color:var(--dim); margin-top:4px; }
   /* Duel history log */
-  .mh-mode-banner { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); text-align:center; padding:10px 12px 4px; }
+  .mh-mode-banner { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); text-align:center; padding:10px 12px 4px; }
   .mh-duel-card { background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.07); border-radius:5px; padding:10px 12px; margin-bottom:8px; }
   .mh-duel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-  .mh-duel-num { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--gold); }
-  .mh-duel-meta { font-family:'Rajdhani',sans-serif; font-size:10px; color:var(--dim); }
+  .mh-duel-num { font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:var(--gold); }
+  .mh-duel-meta { font-family:'Rajdhani',sans-serif; font-size:12px; color:var(--dim); }
   .mh-player-row { display:flex; align-items:center; gap:8px; padding:4px 0; }
   .mh-winner-row { border-radius:3px; background:rgba(100,220,140,0.05); }
   .mh-crown { font-size:12px; width:18px; text-align:center; flex-shrink:0; }
-  .mh-pname { font-family:'Cinzel',serif; font-size:10px; flex:1; color:var(--text); }
+  .mh-pname { font-family:'Cinzel',serif; font-size:12px; flex:1; color:var(--text); }
   .mh-lp { font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; }
   .mh-lp-win { color:#88ffbb; }
   .mh-lp-loss { color:#ff8888; }
@@ -1502,7 +1502,7 @@
   }
   .log-header-right { display: flex; gap: 10px; align-items: center; }
   .log-filter {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 1px;
     background: rgba(14,14,24,0.9); border: 1px solid rgba(96,96,160,0.3);
     color: var(--dim); padding: 4px 8px; border-radius: 2px;
     cursor: pointer; outline: none; transition: border-color 0.2s;
@@ -1531,7 +1531,7 @@
     font-size: 18px; color: var(--gold-light);
   }
   .log-stat-label {
-    font-family: 'Cinzel', serif; font-size: 8px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 2px; color: var(--dim); text-transform: uppercase;
     margin-top: 2px;
   }
@@ -1552,7 +1552,7 @@
   .log-entry:last-child { border-bottom: none; }
 
   .log-entry-num {
-    font-family: 'Cinzel', serif; font-size: 10px;
+    font-family: 'Cinzel', serif; font-size: 12px;
     color: var(--dim); text-align: right; padding-top: 2px;
   }
   .log-entry-main { display: flex; flex-direction: column; gap: 2px; }
@@ -1565,7 +1565,7 @@
   .log-entry-action .verb-heal { color: #88ffbb; }
   .log-entry-action .target { color: #ccccff; }
   .log-entry-meta {
-    font-family: 'Rajdhani', sans-serif; font-size: 10px;
+    font-family: 'Rajdhani', sans-serif; font-size: 12px;
     color: var(--dim); letter-spacing: 1px;
   }
   .log-entry-meta .type-battle { color: #ffaa44; }
@@ -1591,7 +1591,7 @@
     margin-bottom: 2px;
   }
   .dmg-type-btn {
-    font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 1px;
     padding: 5px 4px; border-radius: 2px; border: 1px solid;
     cursor: pointer; background: transparent; transition: all 0.15s;
     text-align: center; text-transform: uppercase;
@@ -1605,7 +1605,7 @@
     box-shadow: 0 0 6px rgba(204,34,0,0.2);
   }
   .source-select {
-    width: 100%; font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 1px;
+    width: 100%; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 1px;
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
     color: var(--dim); padding: 5px 4px; border-radius: 2px;
     outline: none; cursor: pointer; transition: border-color 0.2s;
@@ -1770,7 +1770,7 @@
 
   /* ── Match Record badge ── */
   .match-record {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
     color: var(--gold); opacity: 0; text-align: center; margin-top: 2px;
     transition: opacity 0.4s ease;
     pointer-events: none;
@@ -1815,7 +1815,7 @@
   }
   .summary-stat { margin: 4px 0; }
   .summary-stat-val { font-family: 'Cinzel Decorative', serif; font-size: 18px; color: var(--text); }
-  .summary-stat-label { font-family: 'Rajdhani', sans-serif; font-size: 9px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+  .summary-stat-label { font-family: 'Rajdhani', sans-serif; font-size: 11px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
   .summary-crown { font-size: 40px; animation: crownFloat 2s ease-in-out infinite; }
   .summary-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .summary-btn {
@@ -1837,7 +1837,7 @@
   @keyframes cdPop { from { transform:scale(0.3) rotate(-20deg); opacity:0; } to { transform:scale(1) rotate(0deg); opacity:1; } }
   .cd-label { font-family:'Cinzel',serif; font-size:14px; letter-spacing:3px; color:var(--text); margin: 8px 0 20px; min-height:24px; }
   .cd-buttons { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .cd-btn { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; padding:10px 18px; border-radius:3px; border:1px solid; cursor:pointer; background:transparent; transition:all 0.2s; }
+  .cd-btn { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; padding:10px 18px; border-radius:3px; border:1px solid; cursor:pointer; background:transparent; transition:all 0.2s; }
   .cd-btn.coin { color:#f0d060; border-color:rgba(201,162,39,0.5); }
   .cd-btn.coin:hover { background:rgba(201,162,39,0.15); }
   .cd-btn.dice { color:#aaaaff; border-color:rgba(100,100,220,0.5); }
@@ -1857,11 +1857,11 @@
   .sb-ps { flex:1; min-width:0; display:flex; align-items:center; gap:8px; } .sb-ps small { color:var(--dim); } .sb-p { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sb-p i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; background:#4be08a; } .sb-p.off i { background:#ff6b5e; } .sb-p.empty i { background:#777; } .sb-p em { font-style:normal; font-size:12px; color:#ff9d92; } .sb-p.empty em { color:var(--dim); }
   .sb-off { flex:1; color:#ffb84d; font-weight:700; } .sb-rt { flex:none; margin-left:auto; display:flex; gap:10px; font-size:13px; color:#b9bde0; white-space:nowrap; }
-  .sync-chip { position:absolute; top:-1px; left:14px; z-index:3; padding:1px 8px 3px; border-radius:0 0 6px 6px; font-size:10px; font-weight:700; letter-spacing:1px; color:#c9cdf0; background:#1c2140; border:1px solid rgba(140,150,220,.45); border-top:none; pointer-events:none; } .sync-chip.me { color:#0b1a0f; background:#5fe39a; border-color:#5fe39a; } .sync-chip.off { opacity:.55; }
+  .sync-chip { position:absolute; top:-1px; left:14px; z-index:3; padding:1px 8px 3px; border-radius:0 0 6px 6px; font-size:12px; font-weight:700; letter-spacing:1px; color:#c9cdf0; background:#1c2140; border:1px solid rgba(140,150,220,.45); border-top:none; pointer-events:none; } .sync-chip.me { color:#0b1a0f; background:#5fe39a; border-color:#5fe39a; } .sync-chip.off { opacity:.55; }
   @media (max-width:480px) { #syncBar { gap:8px; padding:4px 8px; font-size:13px; } .sb-role { font-size:12px; padding:2px 8px; } .sb-rt { font-size:12px; gap:6px; } .sb-p em { font-size:0; } .sb-p.off em::after { content:'off'; font-size:11px; } }
   body.sync-watch .toggle-btn, body.sync-watch .btn-elim, body.sync-watch .btn-surrender, body.sync-watch .phase-step:not(.current), body.sync-watch .turn-controls .btn, body.sync-watch #timerToggleBtn { opacity:.35; }
   body.sync-watch .player-name { pointer-events:none; }
-  .sp-t { margin:14px 0 6px; text-align:center; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--dim); } .sp-r { display:flex; align-items:center; gap:10px; min-height:40px; padding:4px 10px; margin:4px 0; border-radius:8px; background:rgba(255,255,255,.04); font-size:15px; } .sp-r.dim { color:var(--dim); justify-content:center; }
+  .sp-t { margin:14px 0 6px; text-align:center; font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--dim); } .sp-r { display:flex; align-items:center; gap:10px; min-height:40px; padding:4px 10px; margin:4px 0; border-radius:8px; background:rgba(255,255,255,.04); font-size:15px; } .sp-r.dim { color:var(--dim); justify-content:center; }
 
   /* (v91) coin, dice and who-goes-first */
   .cd-wrap { width:min(420px, 94vw); min-width:0; max-height:92vh; overflow-y:auto; }
@@ -1927,7 +1927,7 @@
   }
   .roster-name-input:focus { border-color:rgba(201,162,39,0.5); }
   .roster-add-btn {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px;
     padding:8px 16px; border-radius:3px; border:1px solid rgba(201,162,39,0.4);
     color:var(--gold); background:transparent; cursor:pointer; transition:all 0.2s; white-space:nowrap;
   }
@@ -1935,7 +1935,7 @@
   .roster-list { flex:1; overflow-y:auto; padding:0; }
   .roster-col-headers {
     display:flex; align-items:center; gap:6px; padding:5px 18px;
-    font-family:'Cinzel',serif; font-size:8px; letter-spacing:2px; color:var(--dim);
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim);
     border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0;
   }
   .roster-row {
@@ -1961,7 +1961,7 @@
   }
   .r-adj-btn {
     background:none; border:1px solid rgba(255,255,255,0.1); border-radius:3px;
-    color:var(--dim); font-size:10px; padding:2px 6px; cursor:pointer; transition:all 0.15s;
+    color:var(--dim); font-size:12px; padding:2px 6px; cursor:pointer; transition:all 0.15s;
     font-family:'Cinzel',serif; letter-spacing:0;
   }
   .r-adj-btn.rw:hover { border-color:rgba(100,255,150,0.4); color:#88ffbb; }
@@ -1974,7 +1974,7 @@
   .r-icon-btn.del:hover { color:#ff5555; }
   .roster-empty {
     padding:28px; text-align:center; color:var(--dim);
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px;
   }
 
 
@@ -1984,11 +1984,11 @@
     flex-shrink:0; align-items:center; flex-wrap:wrap;
   }
   .roster-io-label {
-    font-family:'Cinzel',serif; font-size:8px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
     color:var(--dim); text-transform:uppercase; margin-right:4px;
   }
   .roster-io-btn {
-    font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
     padding:6px 14px; border-radius:3px; border:1px solid rgba(255,255,255,0.12);
     color:var(--dim); background:transparent; cursor:pointer;
     transition:all 0.2s; white-space:nowrap;
@@ -2017,6 +2017,60 @@
     align-items: center; justify-content: center;
   }
   #duelWizard.open { display: flex; animation: fadeIn 0.2s ease; }
+  /* (v100) windows: finger-sized buttons in touch view, and colours that can be read */
+  .all-dmg-presets .preset-btn, .all-dmg-custom .panel-apply { color:#ffb3b3; border-color:rgba(255,120,120,.5); }
+  .dlib-empty, .forge-deck-empty { opacity:1 !important; color:#b9b6d0 !important; } .partner-footer, .tutorial-credit { opacity:1 !important; } .partner-discount-label { opacity:1 !important; }
+  .minus-panel .dmg-type-btn:not(.selected) { color:#ff9d9d; }
+  .forge-logo span { color:#b9b6d0 !important; opacity:1 !important; } .forge-stat-title { opacity:1 !important; color:#d8b94a !important; } #fgTabSide, #fgTabExtra, #fgTabMain { opacity:1 !important; color:#b9b6d0; } .partner-discount-label { color:#e6cf86 !important; }
+  body.touch-ui .player-name { min-height:36px; } body.touch-ui .phase-step { font-family:'Rajdhani',sans-serif !important; font-size:clamp(12px, 1.6vw, 17px) !important; font-weight:600; letter-spacing:0 !important; padding-left:2px; padding-right:2px; }
+  body.touch-ui .forge-hbtn { font-family:'Rajdhani',sans-serif; font-size:13px !important; letter-spacing:.3px; }
+  body.touch-ui :is(.modal-close,.calc-close,.log-close,.partner-close,.mode-close,.players-close,.roster-close,.shortcut-close) { min-width:44px; min-height:44px; }
+  body.touch-ui :is(.roster-io-btn,.coll-io-btn,.coll-filter-btn,.dimport-tab,.transfer-go,.transfer-cancel,.sync-btn,.confirm-no,.confirm-yes,.sound-test-btn,#confirmYes,#dimport-tab-text,#dimport-tab-ydk,#csCollToggle,#csDeckToggle,#forgeFilterToggle,#rosterFolderBtn,#rosterSoundBtn,#logFilter,#joinLinkInput,#transferFrom,#transferTo,#transferAmt,.source-select) { min-height:40px; }
+  body.touch-ui #playersModal .btn, body.touch-ui #modeModal .btn, body.touch-ui #soundSettingsModal select, body.touch-ui #soundSettingsModal button, body.touch-ui .mode-select, body.touch-ui .mode-start-btn { min-height:40px; }
+  body.touch-ui :is(.r-adj-btn,.r-icon-btn) { min-width:34px; min-height:34px; } body.touch-ui [id^="rsorthdr-"] { min-height:32px; display:inline-flex; align-items:center; justify-content:center; }
+
+  body.touch-ui .timer-label { white-space:nowrap; font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:.2px; }
+  .dm-btn i { flex-shrink:0; } body.touch-ui .r-icon-btn { opacity:1; } .r-icon-btn { color:#ffb0b0; } @media (max-width:480px) { body.touch-ui .timer-bar { gap:6px; } body.touch-ui .timer-block { padding-right:4px; } body.touch-ui .timer-bar .timer-btn { letter-spacing:.3px; font-family:'Rajdhani',sans-serif; font-weight:600; font-size:13px; } }
+  body.touch-ui .panels-container.visible .sheet-head { position:sticky; top:-1px; z-index:3; background:#0b0b18; padding-top:6px; }
+  @media (max-width:700px) {   /* roster rows: name and record on one line, buttons under it (Edit and Remove were off the screen) */
+    .roster-row { flex-wrap:wrap; row-gap:8px; } .roster-row .r-adj { flex-basis:auto; margin-left:auto; } .roster-row .roster-row-name { flex:1 0 calc(100% - 240px); min-width:70px; overflow-wrap:anywhere; }
+    .roster-col-headers span:nth-last-child(-n+2) { display:none; } .roster-col-headers { padding-right:18px; }
+    #ladderModal table { font-size:13px; } #ladderModal th, #ladderModal td { padding-left:4px !important; padding-right:4px !important; white-space:nowrap; } #ladderModal th:nth-child(7), #ladderModal td:nth-child(7) { display:none; } #ladderModal th { font-size:11px !important; letter-spacing:0 !important; } #ladderModal table { width:100%; } #ladderModal td:nth-child(3) { font-size:12px; } #ladderModal td:nth-child(2) { max-width:104px; overflow:hidden; text-overflow:ellipsis; }
+  }
+
+  /* (v100) number pad: tap a life total */
+  #lpPadModal { display:none; position:fixed; inset:0; z-index:365; background:rgba(0,0,0,.72); align-items:center; justify-content:center; padding:10px; }
+  #lpPadModal.open { display:flex; }
+  .pad { width:min(380px,100%); max-height:calc(100dvh - 20px); overflow:auto; background:#0d0d1a; border:1.5px solid var(--pc, var(--gold)); border-radius:16px; padding:12px 14px 14px; color:#fff; font-family:'Rajdhani',sans-serif; }
+  .pad-h { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; } .pad-h span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pad-x { width:44px; height:44px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:18px; cursor:pointer; }
+  .pad-v { margin:6px 0 2px; text-align:center; font-size:44px; line-height:1.1; font-weight:700; font-variant-numeric:tabular-nums; } .pad-v.empty { font-size:22px; line-height:48px; font-weight:500; color:#b9b6d0; }
+  .pad-p { min-height:22px; text-align:center; font-size:16px; color:#c9c5dc; }
+  .pad-k { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; } .pad-k button, .pad-half { min-height:54px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; font:600 24px 'Rajdhani',sans-serif; cursor:pointer; touch-action:manipulation; } .pad-k button:active { background:rgba(255,255,255,.22); }
+  .pad-half { width:100%; min-height:44px; font-size:17px; margin-bottom:8px; }
+  .pad-go { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .pad-go button { min-height:62px; border-radius:12px; border:2px solid; color:#fff; font:700 22px 'Rajdhani',sans-serif; cursor:pointer; touch-action:manipulation; } .pad-go .l { background:#7a1c1c; border-color:#ff7b7b; } .pad-go .g { background:#14572f; border-color:#6fe39b; } .pad-go button.dimmed { opacity:.55; }
+  @media (max-height:560px) { .pad { width:min(640px,100%); display:grid; grid-template-columns:1fr 1fr; column-gap:14px; } .pad-h, .pad-v, .pad-p, .pad-half, .pad-go { grid-column:1; } .pad-k { grid-column:2; grid-row:1 / span 5; margin:0; } .pad-k button { min-height:0; } .pad-v { font-size:34px; } .pad-go button { min-height:52px; } }
+  .lp-display { cursor:pointer; } .player-name { opacity:1 !important; }
+
+  /* (v100) Simple mode: names, life points, Undo, Next Turn, More. Everything else is in the menu behind More. */
+  .sm-only { display:none !important; }
+  body.simple .sm-only { display:inline-flex !important; align-items:center; justify-content:center; }
+  body.simple #timerBar, body.simple .radial-fab, body.simple .radial-ring, body.simple .phase-indicator, body.simple .phase-badge, body.simple .lp-sparkline, body.simple .lp-diff, body.simple .match-record, body.simple .biggest-hit-badge,
+  body.simple .btn-surrender, body.simple .btn-collapse, body.simple .btn-rotate, body.simple .btn-elim, body.simple .add-token-btn, body.simple .turn-log, body.simple .turn-controls kbd, body.simple #turnLabel, body.simple .turn-controls .sm-hide, body.simple .turn-controls .duel-start-btn, body.simple .turn-order-badge { display:none !important; }
+  body.simple.fab-docked .turn-controls { padding-left:10px; padding-right:10px; }
+  body.simple .turn-controls { gap:8px; } body.simple .turn-controls .btn { flex:1; min-height:60px; font-family:'Rajdhani',sans-serif; font-size:clamp(17px, 2.3vw, 28px); font-weight:700; letter-spacing:0 !important; text-transform:none; color:#fff; white-space:nowrap; padding-left:4px; padding-right:4px; } body.simple .turn-controls #nextTurnBtn { flex:1.35; }
+  body.simple .toggle-btn { font-size:0 !important; min-height:56px; } body.simple .toggle-btn::before { font:700 clamp(21px, 2.6vw, 32px) 'Rajdhani',sans-serif; } body.simple .minus-toggle::before { content:'\2212\00a0 Lose'; } body.simple .plus-toggle::before { content:'+\00a0 Gain'; }
+  body.simple .lp-label { display:block !important; font-size:0; letter-spacing:0; } body.simple .lp-label::after { content:'Tap to change'; font:500 clamp(16px, 2vw, 24px) 'Rajdhani',sans-serif; color:#c9c5dc; text-transform:none; }
+  body.simple .player-card.active:not(.eliminated)::before { top:8px !important; right:10px !important; left:auto !important; transform:none !important; padding:4px 12px; border-radius:99px; font:700 16px 'Rajdhani',sans-serif; letter-spacing:.3px; color:#1a1626; background:#ffd95a; border:0; }
+  body.simple .toast-container, body.simple #toastContainer { top:max(8px, env(safe-area-inset-top)); bottom:auto; }
+  body.simple .player-name { font-family:'Rajdhani',sans-serif; font-weight:700; }
+  .dm-t.wide { grid-column:1 / -1; }
+
+  #tipBox { display:none; position:fixed; left:50%; transform:translateX(-50%); z-index:340; width:min(360px, calc(100vw - 24px)); padding:14px 16px; border-radius:14px; background:#f4efe2; color:#1a1626; font:600 18px/1.35 'Rajdhani',sans-serif; box-shadow:0 8px 40px rgba(0,0,0,.7); }
+  #tipBox.on { display:block; } #tipBox div { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; font-size:14px; font-weight:500; } #tipBox button { min-height:44px; padding:0 20px; border-radius:10px; border:0; background:#1a1626; color:#fff; font:700 17px 'Rajdhani',sans-serif; cursor:pointer; }
+  #tipRing { display:none; position:fixed; z-index:339; pointer-events:none; border-radius:14px; border:3px solid #ffd95a; box-shadow:0 0 0 4px rgba(255,217,90,.3); } #tipRing.on { display:block; }
+  .tut-pick { display:grid; gap:12px; margin:16px auto; width:100%; max-width:400px; } .tut-pick .tut-start { margin:0; max-width:none; padding:10px 14px; line-height:1.2; } .tut-pick small { display:block; margin-top:3px; font-size:16px; font-weight:500; color:#d5d1e6; }
+
   /* (v97) name boxes: type a name or tap one. The <select> behind a box in the other modes only stores the value. */
   .nb-src { display:none !important; }
   .nb { flex:1; min-width:0; width:100%; min-height:48px; box-sizing:border-box; padding:8px 14px; border-radius:8px; outline:none;
@@ -2120,7 +2174,7 @@
     display: flex; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;
   }
   .players-tab {
-    flex: 1; padding: 10px; font-family:'Cinzel',serif; font-size:9px;
+    flex: 1; padding: 10px; font-family:'Cinzel',serif; font-size:11px;
     letter-spacing: 2px; color: var(--dim); background: none; border: none;
     cursor: pointer; transition: all 0.2s; text-transform: uppercase;
     border-bottom: 2px solid transparent;
@@ -2161,7 +2215,7 @@
     height: 1px; background: rgba(255,255,255,0.06); margin: 10px 0 8px;
   }
   .calc-all-preset {
-    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 1px;
     padding: 5px 10px; border-radius: 3px;
     border: 1px solid rgba(204,34,0,0.4); color: #ff8888;
     background: transparent; cursor: pointer; transition: all 0.15s;
@@ -2181,7 +2235,7 @@
   }
   #matchBanner.visible { display: flex; flex-wrap: wrap; }
   .banner-label {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 3px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px;
     color: var(--dim); text-transform: uppercase;
   }
   .banner-score {
@@ -2201,10 +2255,10 @@
   }
   .banner-pip.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 6px rgba(201,162,39,0.6); }
   .banner-vs {
-    font-family: 'Cinzel', serif; font-size: 10px; color: var(--dim); letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 12px; color: var(--dim); letter-spacing: 2px;
   }
   .banner-duel-num {
-    font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 2px; color: var(--dim);
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; color: var(--dim);
   }
 
   /* ── Team colors on cards ── */
@@ -2215,7 +2269,7 @@
   .player-card.team-solo { border-color: rgba(255,200,80,0.55); }
   .player-card.team-solo.active { border-color: #ffcc44; box-shadow: 0 0 20px rgba(255,200,80,0.35); }
   .team-badge {
-    font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
     padding: 2px 7px; border-radius: 2px; margin-left: 6px;
   }
   .team-badge.a { color: #8899ff; border: 1px solid rgba(80,120,255,0.4); }
@@ -2244,7 +2298,7 @@
     display: flex; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; overflow-x: auto;
   }
   .mode-tab {
-    flex: 1 0 auto; min-width: 60px; padding: 10px 9px; font-family:'Cinzel',serif; font-size:9px;
+    flex: 1 0 auto; min-width: 60px; padding: 10px 9px; font-family:'Cinzel',serif; font-size:11px;
     letter-spacing:1.2px; color:var(--dim); background:none; border:none; cursor:pointer;
     transition:all 0.2s; text-transform:uppercase; border-bottom:2px solid transparent;
     white-space: nowrap;
@@ -2253,13 +2307,13 @@
   .mode-panel { display:none; flex:1; overflow-y:auto; padding:20px; }
   .mode-panel.active { display:block; }
   .mode-section-title {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px; color:#cc88ff;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px; color:#cc88ff;
     text-transform:uppercase; margin-bottom:14px; padding-bottom:6px;
     border-bottom:1px solid rgba(150,80,255,0.2);
   }
   .mode-field { margin-bottom:14px; }
   .mode-field label {
-    display:block; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px;
+    display:block; font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
     color:var(--dim); margin-bottom:6px; text-transform:uppercase;
   }
   .mode-select {
@@ -2276,7 +2330,7 @@
     display:flex; align-items:center; gap:10px;
   }
   .mode-slot-label {
-    font-family:'Cinzel',serif; font-size:10px; color:var(--dim);
+    font-family:'Cinzel',serif; font-size:12px; color:var(--dim);
     min-width:72px; letter-spacing:1px;
   }
   .mode-slot-label.team-a { color:#8899ff; }
@@ -2293,7 +2347,7 @@
     border-top:1px solid rgba(255,255,255,0.05); flex-shrink:0;
   }
   .mode-start-btn {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px;
     padding:9px 22px; border-radius:3px; border:1px solid rgba(150,80,255,0.5);
     color:#cc88ff; background:rgba(150,80,255,0.1); cursor:pointer; transition:all 0.2s;
   }
@@ -2313,14 +2367,14 @@
   }
   .bracket-hint { display:none; }
   @media (max-width:600px) {
-    .bracket-hint { display:block; text-align:center; font-family:'Cinzel',serif; font-size:9px; letter-spacing:1.5px; color:var(--dim); margin:0 0 8px; }
+    .bracket-hint { display:block; text-align:center; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1.5px; color:var(--dim); margin:0 0 8px; }
   }
   .bracket-round {
     display:flex; flex-direction:column; justify-content:space-around;
     min-width:150px;
   }
   .bracket-round-title {
-    font-family:'Cinzel',serif; font-size:8px; letter-spacing:2px; color:var(--dim);
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim);
     text-align:center; padding:6px 0 10px; text-transform:uppercase;
   }
   .bracket-matches {
@@ -2339,22 +2393,22 @@
   .bracket-match.current { border-color:rgba(150,80,255,0.6); box-shadow:0 0 10px rgba(150,80,255,0.2); }
   .bracket-match.done    { border-color:rgba(201,162,39,0.3); }
   .bracket-match-player {
-    padding:7px 10px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    padding:7px 10px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px;
     color:var(--text); border-bottom:1px solid rgba(255,255,255,0.05);
     display:flex; align-items:center; justify-content:space-between;
     min-height:30px;
   }
   .bracket-match-player:last-child { border-bottom:none; }
   .bracket-match-player.winner { color:var(--gold); }
-  .bracket-match-player.bye    { color:var(--dim); font-style:italic; font-size:9px; }
+  .bracket-match-player.bye    { color:var(--dim); font-style:italic; font-size:11px; }
   .bracket-match-player.tbd    { color:var(--dim); font-style:italic; }
-  .bracket-win-badge { font-size:9px; color:var(--gold); }
+  .bracket-win-badge { font-size:11px; color:var(--gold); }
   .bracket-score { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:11px; color:rgba(255,255,255,0.5); margin-left:4px; }
   .bracket-connector {
     width:16px; flex-shrink:0; position:relative; align-self:stretch; display:flex; align-items:center;
   }
   .tournament-status {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:#cc88ff;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:#cc88ff;
     text-align:center; padding:8px 0 2px;
   }
   .tourn-champion {
@@ -2363,7 +2417,7 @@
   }
   .tourn-btns { display:flex; gap:8px; justify-content:center; padding:10px 0 4px; flex-wrap:wrap; }
   .tourn-btn {
-    font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
     padding:7px 16px; border-radius:3px; cursor:pointer; transition:all 0.2s; white-space:nowrap;
   }
   .tourn-btn.play { border:1px solid rgba(150,80,255,0.5); color:#cc88ff; background:rgba(150,80,255,0.08); }
@@ -2399,7 +2453,7 @@
   .roster-sort-hdr.active-sort { color: #cc88ff; }
   .roster-sort-hdr.active-sort::after {
     content: var(--sort-arrow, '');
-    font-size: 8px; margin-left: 2px;
+    font-size: 11px; margin-left: 2px;
   }
 
 
@@ -2430,7 +2484,7 @@
   }
   .rule-input:focus { border-color: rgba(201,162,39,0.6); }
   .rule-input-label {
-    font-family: 'Cinzel', serif; font-size: 9px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 2px; color: var(--dim);
   }
   /* Toggle switch */
@@ -2472,7 +2526,7 @@
   }
   .battle-panel-title {
     font-family: 'Cinzel', serif;
-    font-size: 9px; letter-spacing: 3px;
+    font-size: 11px; letter-spacing: 3px;
     color: #ffaa66; text-align: center;
     margin-bottom: 7px; text-transform: uppercase;
   }
@@ -2491,7 +2545,7 @@
   .battle-extra-row { margin-top:6px; gap:6px; flex-wrap:wrap; }
   /* (v73) quick battle damage: 50 / 100 / 500 / 1000 to the selected player (honours ×2, Undo battle undoes it) */
   .battle-quick-row { margin-top:6px; gap:6px; align-items:center; }
-  .battle-quick-label { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--dim); text-transform:uppercase; flex-shrink:0; }
+  .battle-quick-label { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--dim); text-transform:uppercase; flex-shrink:0; }
   .battle-quick-btn { flex:1 1 0; min-width:0; min-height:30px; padding:4px 2px; border-radius:3px; cursor:pointer; font-family:'Cinzel',serif; font-size:12px;
     background:rgba(204,34,0,0.08); border:1px solid rgba(204,34,0,0.35); color:#ff9999; transition:background .15s, transform .1s; }
   .battle-quick-btn:hover { background:rgba(204,34,0,0.2); }
@@ -2514,7 +2568,7 @@
   body.touch-ui .battle-half-btn, body.touch-ui .battle-double-btn { min-height:44px; min-width:44px; }
   .battle-field { flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .battle-field-label {
-    font-family: 'Cinzel', serif; font-size: 7px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 2px; color: var(--dim); text-transform: uppercase;
   }
   .battle-input {
@@ -2529,7 +2583,7 @@
   .battle-input:focus { border-color: rgba(255,180,0,0.7); }
   .battle-vs {
     font-family: 'Cinzel Decorative', serif;
-    font-size: 10px; color: var(--dim);
+    font-size: 12px; color: var(--dim);
     padding-top: 12px; flex-shrink: 0;
   }
   .battle-result {
@@ -2542,7 +2596,7 @@
     font-size: 16px; font-weight: bold; letter-spacing: 1px;
   }
   .battle-result-lbl {
-    font-size: 8px; letter-spacing: 2px;
+    font-size: 11px; letter-spacing: 2px;
     color: var(--dim); margin-top: 1px;
   }
   .battle-target-select {
@@ -2550,12 +2604,12 @@
     background: rgba(255,255,255,0.05);
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 3px; color: var(--text);
-    font-family: 'Cinzel', serif; font-size: 10px;
+    font-family: 'Cinzel', serif; font-size: 12px;
     padding: 5px 6px; outline: none; cursor: pointer;
   }
   .battle-target-select option { background: #0d0d1a; }
   .battle-apply-btn {
-    font-family: 'Cinzel', serif; font-size: 9px;
+    font-family: 'Cinzel', serif; font-size: 11px;
     letter-spacing: 2px; padding: 6px 14px;
     border-radius: 3px; cursor: pointer;
     border: 1px solid rgba(255,80,80,0.5);
@@ -2572,12 +2626,12 @@
   }
   .sound-row:last-child { border-bottom: none; }
   .sound-row-label {
-    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 1px;
+    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 1px;
     color: var(--text); min-width: 110px; flex-shrink: 0;
   }
   .sound-row-select {
     flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 3px; color: var(--text); font-family: 'Cinzel', serif; font-size: 10px;
+    border-radius: 3px; color: var(--text); font-family: 'Cinzel', serif; font-size: 12px;
     padding: 5px 8px; outline: none; cursor: pointer;
   }
   .sound-row-select:focus { border-color: rgba(201,162,39,0.5); }
@@ -2593,11 +2647,11 @@
     border-top: 1px solid rgba(255,255,255,0.06); margin-top: 6px;
   }
   .sound-volume-label {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2px;
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
     color: var(--dim); text-transform: uppercase; min-width: 60px;
   }
   #soundVolumeSlider { flex: 1; accent-color: var(--gold); cursor: pointer; }
-  #soundVolumeVal { font-family: 'Cinzel', serif; font-size: 10px; color: var(--dim); min-width: 36px; text-align: right; }
+  #soundVolumeVal { font-family: 'Cinzel', serif; font-size: 12px; color: var(--dim); min-width: 36px; text-align: right; }
 
 
   /* Sync Panel (inside Mode Modal) */
@@ -2608,11 +2662,11 @@
     border-radius:5px; padding:14px;
   }
   .sync-section-title {
-    font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:#ff8888;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:#ff8888;
     text-transform:uppercase; margin-bottom:10px;
   }
   .sync-field { margin-bottom:10px; }
-  .sync-field label { display:block; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--dim); margin-bottom:5px; }
+  .sync-field label { display:block; font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim); margin-bottom:5px; }
   .sync-input {
     width:100%; box-sizing:border-box;
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
@@ -2623,7 +2677,7 @@
   .sync-input.mono { font-family:monospace; font-size:11px; letter-spacing:1px; }
   .sync-row { display:flex; gap:8px; }
   .sync-btn {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px;
     padding:8px 18px; border-radius:3px; cursor:pointer; transition:all 0.2s;
   }
   .sync-btn.host { border:1px solid rgba(255,80,80,0.5); color:#ff8888; background:rgba(255,80,80,0.08); }
@@ -2635,7 +2689,7 @@
   .sync-btn.leave { border:1px solid rgba(255,255,255,0.2); color:var(--dim); background:none; }
   .sync-btn.leave:hover { color:var(--text); }
   .sync-status {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; text-align:center;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; text-align:center;
     padding:8px; border-radius:3px;
   }
   .sync-status.connected { color:#88ffaa; background:rgba(100,220,140,0.08); border:1px solid rgba(100,220,140,0.3); }
@@ -2746,7 +2800,7 @@
   .csearch-card-deck-count {
     position:absolute; top:8px; left:8px;
     background:rgba(201,162,39,0.9); color:#000;
-    font-family:'Cinzel',serif; font-size:10px; font-weight:700;
+    font-family:'Cinzel',serif; font-size:12px; font-weight:700;
     padding:2px 7px; border-radius:10px; letter-spacing:0;
     box-shadow:0 2px 6px rgba(0,0,0,0.4); pointer-events:none;
   }
@@ -2769,14 +2823,14 @@
     display:flex; gap:8px; flex-wrap:wrap;
   }
   .cdeck-count-badge {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px;
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
     border-radius:4px; padding:4px 10px; color:var(--dim);
   }
   .cdeck-count-badge.over { color:#ff8888; border-color:rgba(255,80,80,0.4); background:rgba(255,80,80,0.05); }
   .cdeck-body { flex:1; overflow-y:auto; padding:12px 0; }
   .cdeck-section-label {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px;
     color:var(--gold); text-transform:uppercase; padding:12px 20px 6px;
     opacity:0.7;
   }
@@ -2870,7 +2924,7 @@
     padding:10px 18px 0; display:flex; gap:7px; align-items:center; flex-shrink:0;
   }
   .cdeck-view-btn {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px;
     padding:6px 12px; border-radius:5px; cursor:pointer; transition:all .14s;
     background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:var(--dim);
   }
@@ -2884,7 +2938,7 @@
   }
   @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
   .cdeck-chart-label {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px;
     color:var(--gold); margin-bottom:8px; text-transform:uppercase; opacity:0.7;
   }
   .cdeck-bar-row { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
@@ -2895,7 +2949,7 @@
   .cdeck-level-curve { display:flex; align-items:flex-end; gap:4px; height:48px; padding:0 0 3px; }
   .cdeck-level-wrap { display:flex; flex-direction:column; align-items:center; flex:1; height:100%; justify-content:flex-end; }
   .cdeck-level-bar { width:100%; background:rgba(100,140,255,0.55); border-radius:2px 2px 0 0; min-height:2px; transition:height .3s ease; }
-  .cdeck-level-num { font-family:'Cinzel',serif; font-size:9px; color:var(--dim); margin-top:3px; }
+  .cdeck-level-num { font-family:'Cinzel',serif; font-size:11px; color:var(--dim); margin-top:3px; }
 
   /* ── Visual grid view ── */
   .cdeck-card-grid {
@@ -2911,7 +2965,7 @@
   .cdeck-grid-count {
     position:absolute; bottom:3px; right:3px;
     background:rgba(0,0,0,0.85); color:var(--gold);
-    font-family:'Cinzel',serif; font-size:10px; font-weight:700;
+    font-family:'Cinzel',serif; font-size:12px; font-weight:700;
     padding:2px 5px; border-radius:3px; letter-spacing:0; line-height:1.4;
     pointer-events:none; border:1px solid rgba(201,162,39,0.2);
   }
@@ -2943,7 +2997,7 @@
     max-height:80vh; overflow-y:auto; position:relative;
   }
   .dlib-title { font-family:'Cinzel Decorative',serif; font-size:16px; color:var(--gold); letter-spacing:3px; margin-bottom:6px; text-shadow:0 0 18px rgba(201,162,39,0.25); }
-  .dlib-subtitle { font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px; color:var(--dim); margin-bottom:22px; }
+  .dlib-subtitle { font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px; color:var(--dim); margin-bottom:22px; }
   .dlib-empty { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:rgba(255,255,255,0.18); padding:28px 0; text-align:center; line-height:2; }
   .dlib-deck-row {
     display:flex; align-items:center; gap:12px; padding:12px 16px;
@@ -2953,17 +3007,17 @@
   .dlib-deck-row:hover { border-color:rgba(201,162,39,0.3); background:rgba(201,162,39,0.03); }
   .dlib-deck-info { flex:1; min-width:0; }
   .dlib-deck-name { font-family:'Cinzel',serif; font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .dlib-deck-meta { font-family:'Cinzel',serif; font-size:10px; color:var(--dim); letter-spacing:1px; margin-top:3px; }
+  .dlib-deck-meta { font-family:'Cinzel',serif; font-size:12px; color:var(--dim); letter-spacing:1px; margin-top:3px; }
   .dlib-deck-load {
     padding:7px 14px; border-radius:6px; cursor:pointer; white-space:nowrap;
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px;
     background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.35); color:var(--gold);
     transition:all .14s;
   }
   .dlib-deck-load:hover { background:rgba(201,162,39,0.22); box-shadow:0 0 10px rgba(201,162,39,0.1); }
   .dlib-deck-del {
     padding:7px 11px; border-radius:6px; cursor:pointer; white-space:nowrap;
-    font-family:'Cinzel',serif; font-size:10px;
+    font-family:'Cinzel',serif; font-size:12px;
     background:none; border:1px solid rgba(255,80,80,0.2); color:rgba(255,100,100,0.55);
     transition:all .14s;
   }
@@ -2991,7 +3045,7 @@
   .dimport-tabs { display:flex; gap:8px; margin-bottom:16px; }
   .dimport-tab {
     flex:1; padding:8px 0; border-radius:6px; cursor:pointer;
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px;
     background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:var(--dim); transition:all .14s;
   }
   .dimport-tab.active { color:var(--gold); border-color:rgba(201,162,39,0.5); background:rgba(201,162,39,0.1); }
@@ -3002,7 +3056,7 @@
     font-size:13px; padding:14px; outline:none; resize:vertical; min-height:170px; box-sizing:border-box;
   }
   .dimport-area:focus { border-color:rgba(201,162,39,0.4); }
-  .dimport-hint { font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; color:var(--dim); margin:8px 0 12px; line-height:1.8; }
+  .dimport-hint { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--dim); margin:8px 0 12px; line-height:1.8; }
   .dimport-file-zone {
     border:2px dashed rgba(201,162,39,0.22); border-radius:8px; padding:28px;
     text-align:center; cursor:pointer; transition:border-color .15s, background .15s; margin-bottom:10px;
@@ -3019,7 +3073,7 @@
   .dimport-btn.go:hover { background:rgba(201,162,39,0.26); }
   .dimport-btn.cancel { background:none; border:1px solid rgba(255,255,255,0.1); color:var(--dim); }
   .dimport-btn.cancel:hover { color:var(--text); background:rgba(255,255,255,0.06); }
-  .dimport-status { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; margin-top:10px; min-height:20px; text-align:center; }
+  .dimport-status { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; margin-top:10px; min-height:20px; text-align:center; }
 
   /* ── Draw Simulator Modal ── */
   #drawSimModal {
@@ -3047,11 +3101,11 @@
   }
   .dsim-close:hover { color:var(--text); }
   .dsim-subtitle {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px; color:var(--dim);
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px; color:var(--dim);
     margin-bottom:20px; text-transform:uppercase;
   }
   .dsim-section-label {
-    font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--dim);
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:var(--dim);
     text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:10px;
   }
   .dsim-section-label::after {
@@ -3077,21 +3131,21 @@
     display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
     background:rgba(8,8,22,0.97); border:1px solid rgba(160,100,255,0.35);
     border-radius:6px; padding:8px 10px; min-width:140px; max-width:200px; z-index:10;
-    font-family:'Cinzel',serif; font-size:9px; color:var(--text); letter-spacing:.5px;
+    font-family:'Cinzel',serif; font-size:11px; color:var(--text); letter-spacing:.5px;
     line-height:1.6; white-space:normal; pointer-events:none;
     box-shadow:0 4px 16px rgba(0,0,0,0.6);
   }
   .dsim-card:hover .dsim-card-tooltip { display:block; }
-  .dsim-card-tooltip-name { color:#cc99ff; font-size:10px; font-weight:700; margin-bottom:3px; line-height:1.3; }
-  .dsim-card-tooltip-type { color:var(--dim); font-size:8px; margin-bottom:4px; }
-  .dsim-card-tooltip-stats { color:var(--gold); font-size:8px; }
+  .dsim-card-tooltip-name { color:#cc99ff; font-size:12px; font-weight:700; margin-bottom:3px; line-height:1.3; }
+  .dsim-card-tooltip-type { color:var(--dim); font-size:11px; margin-bottom:4px; }
+  .dsim-card-tooltip-stats { color:var(--gold); font-size:11px; }
   .dsim-footer {
     display:flex; gap:10px; align-items:center; padding-top:14px;
     border-top:1px solid rgba(255,255,255,0.05); flex-wrap:wrap;
   }
   .dsim-btn {
     padding:9px 18px; border-radius:7px; cursor:pointer;
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; transition:all .14s;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px; transition:all .14s;
   }
   .dsim-btn.redraw {
     background:rgba(160,100,255,0.14); border:1px solid rgba(160,100,255,0.4); color:#cc99ff;
@@ -3107,7 +3161,7 @@
   }
   .dsim-btn.close-sim:hover { color:var(--text); background:rgba(255,255,255,0.06); }
   .dsim-deck-count {
-    font-family:'Cinzel',serif; font-size:9px; color:var(--dim); letter-spacing:1px;
+    font-family:'Cinzel',serif; font-size:11px; color:var(--dim); letter-spacing:1px;
     margin-left:4px;
   }
 
@@ -3419,7 +3473,7 @@
     letter-spacing:4px; white-space:nowrap;
     text-shadow:0 0 22px rgba(201,162,39,0.5), 0 0 44px rgba(201,162,39,0.15);
   }
-  .forge-logo span { color:rgba(201,162,39,0.45); font-size:10px; display:block; letter-spacing:5px; margin-top:3px; font-family:'Cinzel',serif; }
+  .forge-logo span { color:rgba(201,162,39,0.45); font-size:12px; display:block; letter-spacing:5px; margin-top:3px; font-family:'Cinzel',serif; }
   .forge-name-input {
     flex:1 1 160px; min-width:140px; max-width:340px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
     border-radius:8px; color:var(--text); font-family:'Cinzel',serif;
@@ -3545,12 +3599,12 @@
   .forge-sg-badge {
     position:absolute; top:5px; left:5px;
     background:rgba(201,162,39,0.9); color:#000;
-    font-family:'Cinzel',serif; font-size:9px; font-weight:700;
+    font-family:'Cinzel',serif; font-size:11px; font-weight:700;
     padding:2px 6px; border-radius:8px; pointer-events:none;
   }
   .forge-sg-ban {
     position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
-    font-family:'Cinzel',serif; font-size:9px;
+    font-family:'Cinzel',serif; font-size:11px;
     padding:2px 6px; border-radius:4px; pointer-events:none; white-space:nowrap;
   }
   .forge-sg-ban.f { background:rgba(200,40,40,0.9); color:#fff; }
@@ -3614,7 +3668,7 @@
   .forge-dg-count {
     position:absolute; bottom:4px; right:4px;
     background:rgba(0,0,0,0.85); color:var(--gold);
-    font-family:'Cinzel',serif; font-size:10px; font-weight:700;
+    font-family:'Cinzel',serif; font-size:12px; font-weight:700;
     padding:2px 6px; border-radius:4px; pointer-events:none;
     border:1px solid rgba(201,162,39,0.3);
   }
@@ -3656,7 +3710,7 @@
   }
   .forge-li-cats { display:flex; gap:4px; margin-top:4px; flex-wrap:wrap; }
   .forge-li-cat-badge {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:.4px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:.4px;
     padding:3px 7px; border-radius:8px; border:1px solid; opacity:.85;
   }
   .forge-li-controls { display:flex; align-items:center; gap:6px; flex-shrink:0; }
@@ -3692,7 +3746,7 @@
   .fsw-head { padding:14px 16px 10px; border-bottom:1px solid rgba(201,162,39,0.15); display:flex; gap:10px; align-items:flex-start; }
   .fsw-head-txt { flex:1; min-width:0; }
   .fsw-title { font-family:'Cinzel',serif; font-size:13px; letter-spacing:1.5px; color:var(--gold); }
-  .fsw-sub { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; color:var(--dim); margin-top:5px; line-height:1.7; }
+  .fsw-sub { font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px; color:var(--dim); margin-top:5px; line-height:1.7; }
   .fsw-x { background:none; border:1px solid rgba(255,255,255,0.12); color:var(--dim); border-radius:6px; width:34px; height:34px; font-size:14px; cursor:pointer; flex-shrink:0; }
   .fsw-list { overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
   .fsw-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); cursor:pointer; min-height:56px; }
@@ -3700,7 +3754,7 @@
   .fsw-row img { width:34px; height:50px; object-fit:cover; border-radius:3px; flex-shrink:0; background:#111; }
   .fsw-row .fsw-info { flex:1; min-width:0; }
   .fsw-row .fsw-name { font-family:'Cinzel',serif; font-size:12px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .fsw-row .fsw-meta { font-family:'Cinzel',serif; font-size:9px; letter-spacing:.5px; color:var(--dim); margin-top:3px; }
+  .fsw-row .fsw-meta { font-family:'Cinzel',serif; font-size:11px; letter-spacing:.5px; color:var(--dim); margin-top:3px; }
   .fsw-row .fsw-cnt { font-family:'Cinzel',serif; font-size:13px; color:var(--gold); }
   .fsw-row .fsw-go { color:var(--gold); font-size:18px; }
   .fsw-empty { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,0.35); text-align:center; padding:26px 12px; line-height:2; }
@@ -3730,7 +3784,7 @@
   @media (max-width: 900px) {
     #forgeOverlay .forge-header { padding:10px 12px; gap:8px 10px; }
     #forgeOverlay .forge-logo { font-size:14px; letter-spacing:2px; }
-    #forgeOverlay .forge-logo span { font-size:8px; letter-spacing:3px; }
+    #forgeOverlay .forge-logo span { font-size:11px; letter-spacing:3px; }
     #forgeOverlay .forge-name-input { flex:1 1 150px; max-width:none; font-size:16px; padding:9px 12px; }
     #forgeOverlay .forge-hcounts { width:100%; gap:6px; }
     #forgeOverlay .forge-hcount { flex:1; text-align:center; padding:7px 4px; font-size:11px; letter-spacing:.5px; white-space:nowrap; }
@@ -3772,25 +3826,25 @@
     border-radius:8px; padding:14px; margin-bottom:12px;
   }
   .forge-stat-title {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px; color:var(--gold); opacity:0.7;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px; color:var(--gold); opacity:0.7;
     margin-bottom:12px; display:flex; align-items:center; gap:10px;
   }
   .forge-stat-title::after { content:''; flex:1; height:1px; background:rgba(201,162,39,0.12); }
   .forge-stat-big { display:flex; justify-content:center; gap:20px; margin-bottom:8px; }
   .forge-stat-big-item { text-align:center; }
   .forge-stat-big-num { font-family:'Cinzel Decorative',serif; font-size:24px; color:var(--gold); text-shadow:0 0 18px rgba(201,162,39,0.4); }
-  .forge-stat-big-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--dim); margin-top:3px; }
+  .forge-stat-big-label { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim); margin-top:3px; }
   .forge-bar-row { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
-  .forge-bar-label { font-family:'Cinzel',serif; font-size:10px; color:var(--text); width:72px; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .forge-bar-label { font-family:'Cinzel',serif; font-size:12px; color:var(--text); width:72px; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .forge-bar-track { flex:1; height:8px; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden; }
   .forge-bar-fill { height:100%; border-radius:4px; transition:width .4s cubic-bezier(.4,0,.2,1); }
-  .forge-bar-val { font-family:'Cinzel',serif; font-size:10px; color:var(--dim); width:24px; text-align:right; flex-shrink:0; }
-  .forge-bar-pct { font-family:'Cinzel',serif; font-size:9px; color:rgba(88,88,160,0.8); width:30px; text-align:right; flex-shrink:0; }
+  .forge-bar-val { font-family:'Cinzel',serif; font-size:12px; color:var(--dim); width:24px; text-align:right; flex-shrink:0; }
+  .forge-bar-pct { font-family:'Cinzel',serif; font-size:11px; color:rgba(88,88,160,0.8); width:30px; text-align:right; flex-shrink:0; }
   .forge-level-curve { display:flex; align-items:flex-end; gap:4px; height:56px; margin-top:8px; }
   .forge-lc-col { display:flex; flex-direction:column; align-items:center; flex:1; }
   .forge-lc-bar { width:100%; background:rgba(100,140,255,0.5); border-radius:3px 3px 0 0; min-height:3px; transition:height .3s ease; }
-  .forge-lc-num { font-family:'Cinzel',serif; font-size:9px; color:var(--dim2); margin-top:3px; }
-  .forge-lc-cnt { font-family:'Cinzel',serif; font-size:9px; color:var(--dim); margin-bottom:2px; }
+  .forge-lc-num { font-family:'Cinzel',serif; font-size:11px; color:var(--dim2); margin-top:3px; }
+  .forge-lc-cnt { font-family:'Cinzel',serif; font-size:11px; color:var(--dim); margin-bottom:2px; }
   /* Probability */
   .forge-prob-sel {
     width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
@@ -3802,13 +3856,13 @@
     background:rgba(153,102,255,0.06); border:1px solid rgba(153,102,255,0.2); border-radius:7px;
   }
   .forge-prob-pct { font-family:'Cinzel Decorative',serif; font-size:26px; color:#cc99ff; text-shadow:0 0 18px rgba(153,102,255,0.5); flex-shrink:0; min-width:70px; }
-  .forge-prob-desc { font-family:'Cinzel',serif; font-size:10px; letter-spacing:.5px; color:var(--dim); line-height:1.8; }
+  .forge-prob-desc { font-family:'Cinzel',serif; font-size:12px; letter-spacing:.5px; color:var(--dim); line-height:1.8; }
   .forge-prob-bar-track { height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden; margin-top:8px; }
   .forge-prob-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#9966ff,#cc99ff); transition:width .5s ease; }
   /* Ban summary */
   .forge-ban-items { display:flex; gap:8px; flex-wrap:wrap; }
   .forge-ban-item {
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px;
     padding:5px 10px; border-radius:5px; border:1px solid;
   }
   .forge-ban-item.f { color:#ff7777; border-color:rgba(255,80,80,0.3); background:rgba(255,80,80,0.05); }
@@ -3827,7 +3881,7 @@
   .forge-cat-input::placeholder { color:var(--dim); }
   .forge-cat-add-btn {
     padding:6px 10px; border-radius:5px; cursor:pointer;
-    font-family:'Cinzel',serif; font-size:8px; letter-spacing:1px; white-space:nowrap;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; white-space:nowrap;
     background:rgba(153,102,255,0.1); border:1px solid rgba(153,102,255,0.3); color:#cc99ff; transition:all .14s;
   }
   .forge-cat-add-btn:hover { background:rgba(153,102,255,0.22); }
@@ -3838,8 +3892,8 @@
   }
   .forge-cat-row.selected,.forge-cat-row:hover { border-color:rgba(153,102,255,0.35); background:rgba(153,102,255,0.06); }
   .forge-cat-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
-  .forge-cat-name { font-family:'Cinzel',serif; font-size:10px; color:var(--text); flex:1; }
-  .forge-cat-count { font-family:'Cinzel',serif; font-size:8px; color:var(--dim); }
+  .forge-cat-name { font-family:'Cinzel',serif; font-size:12px; color:var(--text); flex:1; }
+  .forge-cat-count { font-family:'Cinzel',serif; font-size:11px; color:var(--dim); }
   .forge-cat-del { background:none; border:none; color:var(--dim2); cursor:pointer; font-size:11px; line-height:1; padding:2px 4px; border-radius:3px; transition:color .12s; }
   .forge-cat-del:hover { color:#ff8888; }
   .forge-color-row { display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
@@ -3851,17 +3905,17 @@
     border-radius:4px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);
   }
   .forge-cat-card-thumb { width:26px; border-radius:2px; flex-shrink:0; }
-  .forge-cat-card-name { font-family:'Cinzel',serif; font-size:9px; color:var(--text); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .forge-cat-card-remove { background:none; border:none; color:var(--dim2); cursor:pointer; font-size:10px; transition:color .12s; }
+  .forge-cat-card-name { font-family:'Cinzel',serif; font-size:11px; color:var(--text); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .forge-cat-card-remove { background:none; border:none; color:var(--dim2); cursor:pointer; font-size:12px; transition:color .12s; }
   .forge-cat-card-remove:hover { color:#ff8888; }
-  .forge-ds-note { font-family:'Cinzel',serif; font-size:10px; letter-spacing:.5px; color:var(--dim); line-height:1.6; margin-top:8px; }
-  .forge-ds-note.fine { font-size:8px; opacity:.6; }
-  .cdeck-ban-warn { margin:6px 6px 8px; padding:7px 9px; border:1px solid rgba(255,100,100,.45); background:rgba(255,80,80,.08); border-radius:6px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:.5px; line-height:1.6; color:#ffaaaa; }
+  .forge-ds-note { font-family:'Cinzel',serif; font-size:12px; letter-spacing:.5px; color:var(--dim); line-height:1.6; margin-top:8px; }
+  .forge-ds-note.fine { font-size:11px; opacity:.6; }
+  .cdeck-ban-warn { margin:6px 6px 8px; padding:7px 9px; border:1px solid rgba(255,100,100,.45); background:rgba(255,80,80,.08); border-radius:6px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:.5px; line-height:1.6; color:#ffaaaa; }
   .cdeck-ban-warn b { display:block; color:#ff8080; margin-bottom:2px; }
   .forge-warn-card { border-color:rgba(255,100,100,.5) !important; background:rgba(255,80,80,.07) !important; }
-  .forge-warn-row { display:flex; justify-content:space-between; gap:8px; font-family:'Cinzel',serif; font-size:10px; color:#ffaaaa; padding:3px 0; border-top:1px solid rgba(255,100,100,.12); }
+  .forge-warn-row { display:flex; justify-content:space-between; gap:8px; font-family:'Cinzel',serif; font-size:12px; color:#ffaaaa; padding:3px 0; border-top:1px solid rgba(255,100,100,.12); }
   .forge-warn-row span:last-child { color:#ff8080; text-align:right; }
-  .forge-no-sel { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:rgba(255,255,255,0.15); text-align:center; padding:16px 0; line-height:2.2; }
+  .forge-no-sel { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:rgba(255,255,255,0.15); text-align:center; padding:16px 0; line-height:2.2; }
 
   /* Category assign popup */
   #forgeCatPopup {
@@ -3871,16 +3925,16 @@
     box-shadow:0 8px 28px rgba(0,0,0,0.7);
   }
   #forgeCatPopup.open { display:block; }
-  .fcp-title { font-family:'Cinzel',serif; font-size:8px; letter-spacing:2px; color:var(--dim); margin-bottom:7px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fcp-title { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim); margin-bottom:7px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .fcp-item { display:flex; align-items:center; gap:7px; padding:5px 7px; border-radius:4px; cursor:pointer; transition:background .12s; }
   .fcp-item:hover { background:rgba(255,255,255,0.06); }
   .fcp-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-  .fcp-name { font-family:'Cinzel',serif; font-size:9px; color:var(--text); flex:1; }
+  .fcp-name { font-family:'Cinzel',serif; font-size:11px; color:var(--text); flex:1; }
   .fcp-check { font-size:11px; color:var(--gold); }
 
   .cdeck-toggle-count {
     background:rgba(201,162,39,0.25); border-radius:10px;
-    font-size:9px; padding:1px 6px; min-width:16px; text-align:center; color:var(--gold);
+    font-size:11px; padding:1px 6px; min-width:16px; text-align:center; color:var(--gold);
   }
   /* Card detail action buttons */
   .cdetail-actions {
@@ -3903,7 +3957,7 @@
     background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.3); color:var(--gold);
   }
   .cdetail-action-btn.deck:hover { background:rgba(201,162,39,0.2); }
-  .cdetail-back { display:none; background:none; border:1px solid rgba(255,255,255,0.15); color:var(--dim); border-radius:6px; padding:5px 12px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; cursor:pointer; margin-bottom:10px; }
+  .cdetail-back { display:none; background:none; border:1px solid rgba(255,255,255,0.15); color:var(--dim); border-radius:6px; padding:5px 12px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px; cursor:pointer; margin-bottom:10px; }
   .cdetail-back.show { display:inline-block; }
   .cdetail-action-btn.conn { background:rgba(120,220,170,0.1); border:1px solid rgba(120,220,170,0.35); color:#88ddbb; }
   .cdetail-action-btn.conn.active { background:rgba(120,220,170,0.25); }
@@ -3911,10 +3965,10 @@
   .cdetail-action-btn.advbtn.active { background:rgba(190,140,255,0.25); }
   #cdetailAdv { display:none; margin-top:16px; }
   #cdetailAdv.open { display:block; }
-  .adv-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:6px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
-  .adv-head em { font-style:normal; letter-spacing:.4px; font-size:10px; opacity:.85; }
+  .adv-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:6px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; color:var(--dim); }
+  .adv-head em { font-style:normal; letter-spacing:.4px; font-size:12px; opacity:.85; }
   .adv-sum { font-size:12px; color:#c9c9e8; margin-bottom:10px; }
-  .adv-sec-title { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); margin:12px 0 6px; }
+  .adv-sec-title { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); margin:12px 0 6px; }
   .adv-row { border:1px solid rgba(255,255,255,0.09); border-left:3px solid #8a8aa8; border-radius:8px; background:rgba(255,255,255,0.025); padding:10px 12px; margin-bottom:8px; }
   .adv-row.q { border-left-color:#ff8a4c; } .adv-row.t { border-left-color:#6aa8ff; } .adv-row.i { border-left-color:#7dd69b; }
   .adv-row.s { border-left-color:#c58aff; } .adv-row.a { border-left-color:var(--gold); } .adv-row.c { border-left-color:#8a8aa8; }
@@ -3950,7 +4004,7 @@
   .adv-whybox a, .adv-help a { color:#9fe6c3; }
   .adv-help { border:1px solid rgba(190,140,255,0.3); background:rgba(190,140,255,0.06); border-radius:8px; padding:10px 12px; margin:6px 0 10px; font-size:12px; line-height:1.5; color:#cfcfe8; }
   .adv-help p { margin:0 0 8px; } .adv-why-l { margin:0 0 8px; padding:0; }
-  .adv-help-t { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--gold); margin-bottom:6px; }
+  .adv-help-t { font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; color:var(--gold); margin-bottom:6px; }
   /* ═══ ⛓ CHAIN CHECK — tap a chain-starting effect in the Advanced view ═══ */
   .adv-row.adv-clk { cursor:pointer; transition:border-color .15s, box-shadow .15s, background .15s; }
   .adv-row.adv-clk:hover, .adv-row.adv-clk:focus-visible { background:rgba(201,162,39,0.07); box-shadow:0 0 0 1px rgba(201,162,39,0.35), 0 0 14px rgba(201,162,39,0.14); outline:none; }
@@ -3963,7 +4017,7 @@
   .chn-x { width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.06); color:#fff; font-size:15px; cursor:pointer; }
   .chn-link, .chn-pickbox { border:1px solid rgba(201,162,39,0.3); border-radius:12px; background:rgba(12,12,30,0.84); padding:12px; margin-bottom:10px; }
   .chn-link.two { border-color:rgba(106,168,255,0.4); }
-  .chn-n { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); }
+  .chn-n { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); }
   .chn-link.two .chn-n { color:#8fbaff; }
   .chn-side { display:inline-flex; border:1px solid rgba(255,255,255,0.2); border-radius:14px; overflow:hidden; }
   .chn-side button { font-family:'Cinzel',serif; font-size:9.5px; letter-spacing:1px; padding:4px 10px; border:0; background:transparent; color:var(--dim); cursor:pointer; }
@@ -3981,7 +4035,7 @@
   .chn-add { display:block; width:100%; padding:14px; border-radius:12px; border:1px dashed rgba(201,162,39,0.6); background:rgba(201,162,39,0.08); color:var(--gold); font-family:'Cinzel',serif; font-size:13px; letter-spacing:2px; cursor:pointer; }
   .chn-add:hover { background:rgba(201,162,39,0.16); }
   .chn-note { font-size:11.5px; line-height:1.5; color:var(--dim); text-align:center; margin:8px 6px; }
-  .chn-arrow { text-align:center; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:#8fbaff; margin:2px 0 8px; }
+  .chn-arrow { text-align:center; font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; color:#8fbaff; margin:2px 0 8px; }
   .chn-mini { font-family:'Cinzel',serif; font-size:9.5px; letter-spacing:1px; padding:4px 10px; margin-left:6px; border-radius:12px; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.05); color:#d4d4ee; cursor:pointer; }
   .chn-mini.wide { display:block; margin:10px 0 0; }
   .chn-input { width:100%; box-sizing:border-box; padding:11px 12px; border-radius:8px; border:1px solid rgba(201,162,39,0.4); background:rgba(0,0,0,0.4); color:#fff; font-size:15px; }
@@ -4009,7 +4063,7 @@
   .chn-lines { list-style:none; margin:12px 0 0; padding:0; }
   .chn-lines li { margin:0 0 8px; padding:6px 10px 6px 12px; border-left:3px solid #8a8aa8; background:rgba(255,255,255,0.03); border-radius:0 6px 6px 0; font-size:12.5px; line-height:1.5; color:#d8d8ee; }
   .chn-lines li.ok { border-left-color:#6fd8a6; } .chn-lines li.bad { border-left-color:#ff8a8a; } .chn-lines li.warn { border-left-color:#ffbd5a; } .chn-lines li.info { border-left-color:#8aa4ff; }
-  .chn-lines li em { display:block; font-style:normal; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:#8f90b0; margin-bottom:2px; }
+  .chn-lines li em { display:block; font-style:normal; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8f90b0; margin-bottom:2px; }
   .chn-lines li.c em { color:#ffcf7a; }
   .chn-q { color:#b9b9d8; font-style:italic; }
   .chn-needs { margin-top:10px; padding:9px 11px; border-radius:8px; background:rgba(255,184,77,0.08); border:1px solid rgba(255,184,77,0.4); font-size:12.5px; color:#ffe2a8; }
@@ -4019,11 +4073,11 @@
 
   .adv-help-s { color:#a9a9c9; margin-bottom:0 !important; }
   .adv-foot { margin-top:10px; font-size:11.5px; line-height:1.5; color:#b4b4d4; }
-  .adv-foot summary { cursor:pointer; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
+  .adv-foot summary { cursor:pointer; font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; color:var(--dim); }
   .adv-foot a { color:#9fe6c3; }
   #cdetailConn { display:none; margin-top:16px; }
   #cdetailConn.open { display:block; }
-  .conn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:1.5px; color:var(--dim); }
+  .conn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.5px; color:var(--dim); }
   .conn-head label { cursor:pointer; display:flex; align-items:center; gap:6px; }
   .conn-sec { margin-bottom:10px; border:1px solid rgba(255,255,255,0.09); border-radius:8px; background:rgba(255,255,255,0.02); }
   .conn-sec > summary { cursor:pointer; list-style:none; padding:10px 34px 10px 12px; position:relative; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1.5px; color:var(--gold); user-select:none; }
@@ -4034,22 +4088,22 @@
   .conn-sec > summary em { display:block; font-family:'Rajdhani',sans-serif; font-style:normal; font-size:12px; letter-spacing:0; color:var(--dim); margin-top:2px; }
   .conn-sec-body { padding:6px 12px 2px; }
   .conn-group { margin-bottom:14px; }
-  .conn-group-title { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); margin-bottom:6px; }
+  .conn-group-title { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--gold); margin-bottom:6px; }
   .conn-group-title small { color:var(--dim); letter-spacing:1px; }
   .conn-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; }
   .conn-tile { position:relative; cursor:pointer; border-radius:5px; overflow:hidden; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); aspect-ratio:0.686; }
   .conn-tile img { width:100%; height:100%; object-fit:cover; display:block; }
-  .conn-tile .conn-name { position:absolute; left:0; right:0; bottom:0; padding:12px 3px 3px; font-family:'Cinzel',serif; font-size:8px; line-height:1.15; color:#fff; background:linear-gradient(transparent,rgba(0,0,0,0.88)); text-align:center; }
+  .conn-tile .conn-name { position:absolute; left:0; right:0; bottom:0; padding:12px 3px 3px; font-family:'Cinzel',serif; font-size:11px; line-height:1.15; color:#fff; background:linear-gradient(transparent,rgba(0,0,0,0.88)); text-align:center; }
   .conn-tile .conn-add { position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:1px solid rgba(201,162,39,0.6); background:rgba(0,0,0,0.75); color:var(--gold); font-size:14px; line-height:1; cursor:pointer; padding:0; }
-  .conn-tile .conn-badge { position:absolute; top:3px; left:3px; font-size:8px; padding:1px 4px; border-radius:3px; background:rgba(0,0,0,0.8); color:#9f9; font-family:'Cinzel',serif; }
-  .conn-tile .conn-ban { position:absolute; top:26px; left:3px; font-size:8px; padding:1px 4px; border-radius:3px; font-family:'Cinzel',serif; background:rgba(220,40,40,0.85); color:#fff; }
+  .conn-tile .conn-badge { position:absolute; top:3px; left:3px; font-size:11px; padding:1px 4px; border-radius:3px; background:rgba(0,0,0,0.8); color:#9f9; font-family:'Cinzel',serif; }
+  .conn-tile .conn-ban { position:absolute; top:26px; left:3px; font-size:11px; padding:1px 4px; border-radius:3px; font-family:'Cinzel',serif; background:rgba(220,40,40,0.85); color:#fff; }
   .conn-tile .conn-ban.l { background:rgba(220,120,20,0.9); }
   .conn-group-sub { font-family:'Rajdhani',sans-serif; font-size:12px; color:var(--dim); margin:-3px 0 7px; }
   .conn-chips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:12px; }
-  .conn-chips-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; color:var(--dim); }
-  .conn-chip { background:rgba(120,220,170,0.1); border:1px solid rgba(120,220,170,0.35); color:#88ddbb; border-radius:999px; padding:5px 11px; font-family:'Cinzel',serif; font-size:10px; letter-spacing:.5px; cursor:pointer; }
+  .conn-chips-label { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--dim); }
+  .conn-chip { background:rgba(120,220,170,0.1); border:1px solid rgba(120,220,170,0.35); color:#88ddbb; border-radius:999px; padding:5px 11px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:.5px; cursor:pointer; }
   .conn-chip:hover { background:rgba(120,220,170,0.22); }
-  .conn-empty { font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; color:var(--dim); padding:8px 0; }
+  .conn-empty { font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px; color:var(--dim); padding:8px 0; }
   #cardDetailOverlay {
     display:none; position:fixed; inset:0; z-index:710;
     background:rgba(0,0,0,0.94); backdrop-filter:blur(16px);
@@ -4115,7 +4169,7 @@
   }
   .csearch-filter-group { display:flex; flex-direction:column; gap:5px; }
   .csearch-filter-label {
-    font-family:'Cinzel',serif; font-size:8px; letter-spacing:3px; color:var(--dim); text-transform:uppercase;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:var(--dim); text-transform:uppercase;
   }
 
   /* Cards panel on a phone: the header, search row and results used a 32px desktop layout, which pushed the Close button off the
@@ -4128,7 +4182,7 @@
     .csearch-header > div > * { order:3; }
     .csearch-header .csearch-title { order:1; flex:1 1 60%; font-size:18px; letter-spacing:2px; }
     .csearch-header .csearch-close { order:2; margin-left:auto; font-size:28px; padding:2px 8px; min-width:44px; min-height:44px; }
-    .csearch-header #cardDbStatus { order:4; flex:1 1 100%; font-size:10px !important; letter-spacing:1px !important; }
+    .csearch-header #cardDbStatus { order:4; flex:1 1 100%; font-size:12px !important; letter-spacing:1px !important; }
     .csearch-header .csearch-deck-toggle { flex:1 1 auto; justify-content:center; padding:10px 12px; font-size:12px; min-height:40px; }
     .csearch-row { flex-wrap:wrap; gap:8px; padding:12px 14px; }
     .csearch-input-wrap { flex:1 1 100%; }
@@ -4162,21 +4216,21 @@
   .csearch-filter-clear:hover { color:var(--text); border-color:rgba(255,255,255,0.25); }
   /* ── Ban Badges ── */
   .ban-badge {
-    display:inline-block; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px;
+    display:inline-block; font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
     padding:3px 8px; border-radius:3px; font-weight:700; text-transform:uppercase;
   }
   .ban-badge.forbidden { background:rgba(220,40,40,0.2); color:#ff6060; border:1px solid rgba(220,40,40,0.35); }
   .ban-badge.limited   { background:rgba(220,120,20,0.2); color:#ffaa44; border:1px solid rgba(220,120,20,0.35); }
   .ban-badge.semi      { background:rgba(200,180,20,0.2); color:#ddcc44; border:1px solid rgba(200,180,20,0.35); }
   .ban-badge.unlimited { background:rgba(60,180,60,0.12); color:#88cc88; border:1px solid rgba(60,180,60,0.25); }
-  .genesys-badge { display:inline-flex; align-items:center; gap:3px; background:rgba(80,140,255,0.12); color:#88bbff; border:1px solid rgba(80,140,255,0.3); border-radius:3px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; padding:2px 5px; white-space:nowrap; }
+  .genesys-badge { display:inline-flex; align-items:center; gap:3px; background:rgba(80,140,255,0.12); color:#88bbff; border:1px solid rgba(80,140,255,0.3); border-radius:3px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; padding:2px 5px; white-space:nowrap; }
   .genesys-badge.points-high { background:rgba(220,80,80,0.15); color:#ff9999; border-color:rgba(220,80,80,0.35); }
   .genesys-badge.points-mid  { background:rgba(220,150,30,0.15); color:#ffcc66; border-color:rgba(220,150,30,0.35); }
   .genesys-badge.points-low  { background:rgba(80,180,255,0.12); color:#88ccff; border-color:rgba(80,180,255,0.3); }
   .csearch-card-ban {
     position:absolute; bottom:44px; left:50%; transform:translateX(-50%);
     display:flex; flex-wrap:wrap; gap:3px; align-items:center; justify-content:center;
-    font-family:'Cinzel',serif; font-size:8px; letter-spacing:1px; font-weight:700;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; font-weight:700;
     pointer-events:none;
   }
   .csearch-card { position:relative; }
@@ -4287,24 +4341,24 @@
   .lp-diff:contains('▲') { color:#88ffbb; } /* fallback, handled in JS */
 
   /* ── Biggest hit badge ── */
-  .biggest-hit-badge { font-family:'Rajdhani',sans-serif; font-size:10px; letter-spacing:1px; color:rgba(255,160,100,0.75); margin-top:2px; }
+  .biggest-hit-badge { font-family:'Rajdhani',sans-serif; font-size:12px; letter-spacing:1px; color:rgba(255,160,100,0.75); margin-top:2px; }
 
   /* ── Surrender / collapse / half / transfer buttons ── */
   .btn-surrender { background:none; border:1px solid rgba(255,255,255,0.12); border-radius:3px; color:var(--dim); cursor:pointer; font-size:11px; padding:2px 5px; transition:all 0.15s; }
   .btn-surrender:hover { color:#ffaaaa; border-color:rgba(255,100,100,0.4); background:rgba(255,60,60,0.1); }
-  .btn-collapse { background:none; border:1px solid rgba(255,255,255,0.12); border-radius:3px; color:var(--dim); cursor:pointer; font-size:10px; padding:2px 5px; transition:all 0.15s; }
+  .btn-collapse { background:none; border:1px solid rgba(255,255,255,0.12); border-radius:3px; color:var(--dim); cursor:pointer; font-size:12px; padding:2px 5px; transition:all 0.15s; }
   .btn-collapse:hover { color:var(--gold); border-color:rgba(201,162,39,0.4); }
   .half-btn { color:#ffcc88 !important; border-color:rgba(255,180,40,0.35) !important; font-size:13px !important; }
   .half-btn:hover { background:rgba(255,160,40,0.15) !important; }
-  .transfer-btn { width:100%; margin-top:5px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:1.5px; padding:5px; border-radius:3px; border:1px solid rgba(120,180,255,0.25); color:#99ccff; background:transparent; cursor:pointer; transition:all 0.15s; }
+  .transfer-btn { width:100%; margin-top:5px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1.5px; padding:5px; border-radius:3px; border:1px solid rgba(120,180,255,0.25); color:#99ccff; background:transparent; cursor:pointer; transition:all 0.15s; }
   .transfer-btn:hover { background:rgba(100,160,255,0.1); border-color:rgba(120,180,255,0.5); }
 
   /* ── Counter tokens ── */
   .counter-tokens { padding:4px 0 2px; display:flex; flex-wrap:wrap; gap:4px; min-height:0; }
-  .counter-token { display:inline-flex; align-items:center; gap:3px; background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.25); border-radius:3px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; color:var(--gold); padding:2px 5px; }
+  .counter-token { display:inline-flex; align-items:center; gap:3px; background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.25); border-radius:3px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--gold); padding:2px 5px; }
   .token-adj { background:none; border:none; color:var(--dim); cursor:pointer; font-size:11px; padding:0 2px; line-height:1; }
   .token-adj:hover { color:var(--gold); }
-  .add-token-btn { font-family:'Cinzel',serif; font-size:8px; letter-spacing:1px; padding:2px 7px; border-radius:3px; border:1px dashed rgba(255,255,255,0.15); color:var(--dim); background:transparent; cursor:pointer; transition:all 0.15s; }
+  .add-token-btn { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; padding:2px 7px; border-radius:3px; border:1px dashed rgba(255,255,255,0.15); color:var(--dim); background:transparent; cursor:pointer; transition:all 0.15s; }
   .add-token-btn:hover { border-color:rgba(201,162,39,0.4); color:var(--gold); }
 
   /* ── Shortcut modal ── */
@@ -4315,7 +4369,7 @@
   .shortcut-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-family:'Rajdhani',sans-serif; font-size:14px; }
   .shortcut-row:last-child { border-bottom:none; }
   .shortcut-key { font-family:monospace; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:3px; padding:2px 8px; font-size:12px; color:var(--text); }
-  .shortcut-close { display:block; margin:18px auto 0; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; padding:7px 20px; border:1px solid var(--border); border-radius:4px; background:transparent; color:var(--dim); cursor:pointer; }
+  .shortcut-close { display:block; margin:18px auto 0; font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; padding:7px 20px; border:1px solid var(--border); border-radius:4px; background:transparent; color:var(--dim); cursor:pointer; }
   .shortcut-close:hover { color:var(--gold); border-color:rgba(201,162,39,0.4); }
 
   /* ── Transfer modal ── */
@@ -4326,14 +4380,14 @@
   .transfer-row { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
   .transfer-select { flex:1; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:3px; color:var(--text); font-family:'Rajdhani',sans-serif; font-size:13px; padding:6px 8px; }
   .transfer-input { flex:1; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:3px; color:var(--text); font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; padding:6px 8px; text-align:center; }
-  .transfer-go { width:100%; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; padding:9px; border-radius:4px; border:1px solid rgba(100,180,255,0.4); background:rgba(100,160,255,0.1); color:#99ccff; cursor:pointer; margin-top:4px; }
+  .transfer-go { width:100%; font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; padding:9px; border-radius:4px; border:1px solid rgba(100,180,255,0.4); background:rgba(100,160,255,0.1); color:#99ccff; cursor:pointer; margin-top:4px; }
   .transfer-go:hover { background:rgba(100,160,255,0.2); }
-  .transfer-cancel { display:block; margin:8px auto 0; background:none; border:none; color:var(--dim); font-family:'Cinzel',serif; font-size:9px; cursor:pointer; letter-spacing:1px; }
+  .transfer-cancel { display:block; margin:8px auto 0; background:none; border:none; color:var(--dim); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:1px; }
 
   /* ── Recent cards strip ── */
   #recentCardsRow { display:none; padding:6px 32px; border-bottom:1px solid rgba(255,255,255,0.06); }
   #recentCardsRow.has-cards { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .recent-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--dim); white-space:nowrap; }
+  .recent-label { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim); white-space:nowrap; }
   .recent-card-chip { display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:3px; padding:3px 8px; cursor:pointer; transition:all 0.15s; }
   .recent-card-chip:hover { border-color:rgba(201,162,39,0.4); color:var(--gold); }
   .recent-card-chip img { width:18px; height:18px; object-fit:cover; border-radius:2px; }
@@ -4345,8 +4399,8 @@
   .confirm-wrap { background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:28px 32px; max-width:320px; width:90%; text-align:center; }
   .confirm-msg { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:600; margin-bottom:20px; }
   .confirm-btns { display:flex; gap:10px; justify-content:center; }
-  .confirm-yes { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; padding:8px 20px; border-radius:4px; border:1px solid rgba(255,100,100,0.4); background:rgba(200,50,50,0.15); color:#ff9999; cursor:pointer; }
-  .confirm-no  { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; padding:8px 20px; border-radius:4px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:var(--dim); cursor:pointer; }
+  .confirm-yes { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; padding:8px 20px; border-radius:4px; border:1px solid rgba(255,100,100,0.4); background:rgba(200,50,50,0.15); color:#ff9999; cursor:pointer; }
+  .confirm-no  { font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; padding:8px 20px; border-radius:4px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:var(--dim); cursor:pointer; }
 
   /* ── Match timer ── */
   #matchTimerDisplay { font-size:16px; min-width:52px; color:rgba(180,220,255,0.8); }
@@ -4382,7 +4436,7 @@
   #voiceHUD.active { display:flex; }
   #voiceHUD .vh-row1 { display:flex; align-items:center; gap:8px; }
   #voiceHUD .vh-dot  { width:8px; height:8px; border-radius:50%; background:#ff4444; flex-shrink:0; animation:voice-pulse 1s ease-in-out infinite; }
-  #voiceHUD .vh-label { font-size:9px; letter-spacing:2px; color:var(--dim); font-family:'Cinzel',serif; text-transform:uppercase; flex:1; }
+  #voiceHUD .vh-label { font-size:11px; letter-spacing:2px; color:var(--dim); font-family:'Cinzel',serif; text-transform:uppercase; flex:1; }
   #voiceHUD .vh-close { background:none; border:none; color:var(--dim); cursor:pointer; font-size:14px; padding:0 2px; line-height:1; }
   #voiceHUD .vh-close:hover { color:var(--gold); }
   #voiceHUD .vh-heard { font-size:15px; font-weight:600; color:#fff; min-height:20px; letter-spacing:0.5px; }
@@ -4394,12 +4448,12 @@
   #voiceCmdModal.open { display:flex; }
   .vcmd-wrap { background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:24px 28px; max-width:460px; width:92%; max-height:85vh; overflow-y:auto; }
   .vcmd-title { font-family:'Cinzel',serif; font-size:13px; letter-spacing:3px; color:var(--gold); margin-bottom:14px; text-align:center; }
-  .vcmd-section { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--dim); margin:12px 0 6px; }
+  .vcmd-section { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--dim); margin:12px 0 6px; }
   .vcmd-row { display:flex; gap:12px; align-items:baseline; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-family:'Rajdhani',sans-serif; font-size:13px; }
   .vcmd-row:last-child { border-bottom:none; }
   .vcmd-example { flex:1; color:var(--gold); font-style:italic; }
   .vcmd-desc { flex:1.2; color:var(--dim); font-size:12px; }
-  .vcmd-close { display:block; margin:16px auto 0; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; padding:7px 20px; border:1px solid var(--border); border-radius:4px; background:transparent; color:var(--dim); cursor:pointer; }
+  .vcmd-close { display:block; margin:16px auto 0; font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; padding:7px 20px; border:1px solid var(--border); border-radius:4px; background:transparent; color:var(--dim); cursor:pointer; }
   .vcmd-close:hover { color:var(--gold); border-color:rgba(201,162,39,0.4); }
   /* ── King of the Hill ── */
   .koth-streak { display:inline-flex; align-items:center; gap:5px; background:rgba(201,162,39,0.15); border:1px solid rgba(201,162,39,0.4); border-radius:4px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--gold); padding:3px 10px; margin-top:4px; }
@@ -4408,10 +4462,10 @@
   .koth-queue-item:active { cursor:grabbing; opacity:0.7; }
   .koth-queue-drag { color:var(--dim); font-size:14px; }
   .koth-queue-name { flex:1; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:600; }
-  .koth-queue-pos { font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; color:var(--dim); }
+  .koth-queue-pos { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--dim); }
   .koth-queue-del { background:none; border:none; color:var(--dim); cursor:pointer; font-size:14px; padding:0 4px; }
   .koth-queue-del:hover { color:#ff8888; }
-  .koth-champion-banner { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--gold); background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.25); border-radius:3px; padding:3px 10px; margin-bottom:8px; text-align:center; }
+  .koth-champion-banner { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--gold); background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.25); border-radius:3px; padding:3px 10px; margin-bottom:8px; text-align:center; }
 
   /* ── Partner Modal ── */
   #partnerModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000; align-items:center; justify-content:center; }
@@ -4439,7 +4493,7 @@
   }
   .partner-card:last-child { border-bottom:none; }
   .partner-badge {
-    display:inline-block; font-family:'Cinzel',serif; font-size:8px; letter-spacing:2px;
+    display:inline-block; font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
     color:#0a0a0f; background:linear-gradient(135deg,#44ddaa,#22aa77); border-radius:3px;
     padding:3px 10px; margin-bottom:12px; text-transform:uppercase; font-weight:bold;
   }
@@ -4458,7 +4512,7 @@
     padding:16px 20px; text-align:center; margin-bottom:16px;
   }
   .partner-discount-label {
-    font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:rgba(0,200,120,0.6);
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:rgba(0,200,120,0.6);
     margin-bottom:8px; text-transform:uppercase;
   }
   .partner-discount-value {
@@ -4513,7 +4567,7 @@
   .coll-tabs { display:flex; border-bottom:1px solid rgba(255,255,255,0.06); }
   .coll-tab {
     flex:1; padding:10px; text-align:center; cursor:pointer;
-    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--dim);
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:2px; color:var(--dim);
     border-bottom:2px solid transparent; transition:all 0.15s;
   }
   .coll-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
@@ -4571,7 +4625,7 @@
   .coll-io-row { display:flex; gap:6px; padding:12px 16px; border-top:1px solid rgba(255,255,255,0.04); flex-wrap:wrap; }
   .coll-io-btn {
     padding:6px 12px; border-radius:4px; border:1px solid var(--border);
-    background:none; cursor:pointer; font-family:'Cinzel',serif; font-size:9px;
+    background:none; cursor:pointer; font-family:'Cinzel',serif; font-size:11px;
     letter-spacing:1px; transition:all 0.15s;
   }
   .coll-io-btn:hover { border-color:rgba(201,162,39,0.4); }
@@ -4609,7 +4663,7 @@
 <header id="siteHeader">
   <h1>⬡ Your Unified Gameplay Identifier and Operation Hub</h1>
   <div class="subtitle">Life Point Command Center</div>
-  <a href="https://github.com/BishopKngSlayer/ygo-tracker/issues/new" target="_blank" style="position:absolute;top:10px;right:12px;background:none;border:1px solid rgba(255,255,255,0.12);border-radius:3px;color:var(--dim);font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;padding:4px 10px;cursor:pointer;transition:all 0.2s;text-decoration:none;" onmouseover="this.style.color='#ff8888';this.style.borderColor='rgba(255,80,80,0.4)'" onmouseout="this.style.color='';this.style.borderColor=''">&#x1F41B; Report Bug</a>
+  <a href="https://github.com/BishopKngSlayer/ygo-tracker/issues/new" target="_blank" style="position:absolute;top:10px;right:12px;background:none;border:1px solid rgba(255,255,255,0.12);border-radius:3px;color:var(--dim);font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;padding:4px 10px;cursor:pointer;transition:all 0.2s;text-decoration:none;" onmouseover="this.style.color='#ff8888';this.style.borderColor='rgba(255,80,80,0.4)'" onmouseout="this.style.color='';this.style.borderColor=''">&#x1F41B; Report Bug</a>
 </header>
 
 
@@ -4701,9 +4755,24 @@
 
 <div class="turn-controls">
   <span id="turnLabel" style="font-family:'Cinzel',serif;font-size:11px;color:var(--dim);letter-spacing:3px;align-self:center;"></span>
-  <button class="btn btn-dim"  onclick="advancePhase()">⟶ Next Phase <kbd style="font-family:monospace;font-size:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">Space</kbd></button>
-  <button class="btn btn-gold" onclick="nextTurn()">Next Turn ▶ <kbd style="font-family:monospace;font-size:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">→</kbd></button>
+  <button class="btn btn-dim sm-only" id="smUndo" onclick="undoLast()">↩&nbsp;Undo</button>
+  <button class="btn btn-dim sm-hide"  onclick="advancePhase()">⟶ Next Phase <kbd style="font-family:monospace;font-size:11px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">Space</kbd></button>
+  <button class="btn btn-gold" id="nextTurnBtn" onclick="nextTurn()">Next Turn ▶ <kbd style="font-family:monospace;font-size:11px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:3px;padding:1px 5px;margin-left:4px;letter-spacing:0;">→</kbd></button>
+  <button class="btn btn-dim sm-only" id="smMore" onclick="openDuelMenu()">☰&nbsp;More</button>
 </div>
+
+<!-- Number pad (v100) -->
+<div id="lpPadModal" onclick="if(event.target===this)closeLpPad()">
+  <div class="pad" id="lpPad" role="dialog" aria-label="Change life points">
+    <div class="pad-h"><span id="padName"></span><button class="pad-x" onclick="closeLpPad()" aria-label="Close">✕</button></div>
+    <div class="pad-v" id="padVal" aria-live="polite"></div>
+    <div class="pad-p" id="padPrev"></div>
+    <div class="pad-k" id="padKeys"></div>
+    <button class="pad-half" id="padHalf" onclick="padHalf()"></button>
+    <div class="pad-go"><button class="l" id="padLose" onclick="padGo(-1)">− Lose</button><button class="g" id="padGain" onclick="padGo(1)">+ Gain</button></div>
+  </div>
+</div>
+<div id="tipRing"></div><div id="tipBox" role="status"></div>
 
 <!-- Duel menu (v94) -->
 <div id="duelMenuModal" onclick="if(event.target===this)closeDuelMenu()">
@@ -4748,7 +4817,7 @@
     <!-- Assign Tab -->
     <div class="players-tab-panel active" id="ppanel-assign">
       <div style="display:flex;align-items:center;gap:10px;padding:10px 16px 4px;">
-        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);white-space:nowrap;">PLAYERS</span>
+        <span style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);white-space:nowrap;">PLAYERS</span>
         <select class="assign-select" id="assignCountSelect" onchange="renderAssignSlots()" style="flex:1;max-width:80px;">
           <option value="2">2</option>
           <option value="3">3</option>
@@ -4932,7 +5001,7 @@
   <div class="modal">
     <button class="modal-close" onclick="closeAllDmg()">&#x2715;</button>
     <h2>Damage All Players</h2>
-    <p style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);letter-spacing:2px;margin:0 0 4px;text-align:center;">APPLIES TO ALL LIVING PLAYERS</p>
+    <p style="font-family:'Cinzel',serif;font-size:12px;color:var(--dim);letter-spacing:2px;margin:0 0 4px;text-align:center;">APPLIES TO ALL LIVING PLAYERS</p>
     <div class="all-dmg-presets">
       <button class="preset-btn" onclick="applyAllDmg(50)">&#x2212;50</button>
       <button class="preset-btn" onclick="applyAllDmg(100)">&#x2212;100</button>
@@ -4969,7 +5038,7 @@
 <div id="summaryOverlay">
   <div class="summary-title" id="summaryTitle">Duel Complete</div>
   <div class="summary-grid" id="summaryGrid"></div>
-  <div class="summary-sub" id="summarySubtitle" style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);letter-spacing:3px;margin-bottom:8px;text-align:center;"></div>
+  <div class="summary-sub" id="summarySubtitle" style="font-family:'Cinzel',serif;font-size:12px;color:var(--dim);letter-spacing:3px;margin-bottom:8px;text-align:center;"></div>
   <div class="summary-buttons" id="summaryHold"></div>
   <div class="summary-buttons" id="summaryButtons">
     <button class="summary-btn gold" onclick="closeSummary(false)">↩ Review Board</button>
@@ -4989,9 +5058,9 @@
       <input id="rosterAddInput" class="roster-name-input" placeholder="Add player name&#x2026;" maxlength="24">
       <button class="roster-add-btn" onclick="rosterAddFromInput()">+ Add</button>
     </div>
-    <div style="margin:0 0 10px 0;padding:10px 13px;background:rgba(200,170,80,0.07);border:1px solid rgba(200,170,80,0.2);border-radius:6px;font-size:11px;line-height:1.6;color:#c8aa5088;">
-      <span style="color:#c8aa50;font-weight:bold;">&#x1F4C1; Link Folder</span> lets you back up your roster to a folder on your computer. Click it, choose any folder, and the tracker will automatically save a <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:3px;font-size:10px;">yugioh-roster.json</code> file there every time your roster changes. To restore on a new device or browser, link the same folder again — the tracker will load from that file automatically.<br>
-      <span style="color:#c8aa5066;">⚠ Desktop Chrome/Edge only. Not supported on mobile or Safari.</span>
+    <div style="margin:0 0 10px 0;padding:10px 13px;background:rgba(200,170,80,0.07);border:1px solid rgba(200,170,80,0.2);border-radius:6px;font-size:11px;line-height:1.6;color:#cbbd8e;">
+      <span style="color:#c8aa50;font-weight:bold;">&#x1F4C1; Link Folder</span> lets you back up your roster to a folder on your computer. Click it, choose any folder, and the tracker will automatically save a <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:3px;font-size:12px;">yugioh-roster.json</code> file there every time your roster changes. To restore on a new device or browser, link the same folder again — the tracker will load from that file automatically.<br>
+      <span style="color:#d8c48a;">⚠ Desktop Chrome/Edge only. Not supported on mobile or Safari.</span>
     </div>
     <div class="roster-io-row">
       <button class="roster-io-btn folder" id="rosterFolderBtn" onclick="rosterLinkFolder()" title="Link a folder on your computer — tracker auto-saves yugioh-roster.json there">&#x1F4C1; Link Folder</button>
@@ -5019,7 +5088,7 @@
     </div>
     <div class="roster-list" id="rosterList"></div>
     <div id="soundPanel" style="display:none;border-top:1px solid rgba(255,255,255,0.06);padding:14px 16px 10px;">
-      <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:#88ccff;text-transform:uppercase;margin-bottom:10px;">&#x1F50A; Sound Mapping</div>
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:#88ccff;text-transform:uppercase;margin-bottom:10px;">&#x1F50A; Sound Mapping</div>
       <div id="soundSettingsRows"></div>
       <div class="sound-volume-row">
         <span class="sound-volume-label">Volume</span>
@@ -5158,7 +5227,7 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
         <div>
-          <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:#8899ff;margin-bottom:8px;">TEAM A</div>
+          <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:#8899ff;margin-bottom:8px;">TEAM A</div>
           <div class="mode-player-slots">
             <div class="mode-player-slot" id="team-a-slot-1"><span class="mode-slot-label team-a">A1</span><select class="mode-slot-select"></select></div>
             <div class="mode-player-slot" id="team-a-slot-2"><span class="mode-slot-label team-a">A2</span><select class="mode-slot-select"></select></div>
@@ -5168,8 +5237,8 @@
           </div>
         </div>
         <div>
-          <div id="team-b-header" style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:#ff8888;margin-bottom:8px;">TEAM B</div>
-          <div id="solo-header" style="display:none;font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:#ffcc88;margin-bottom:8px;">SOLO DUELIST</div>
+          <div id="team-b-header" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:#ff8888;margin-bottom:8px;">TEAM B</div>
+          <div id="solo-header" style="display:none;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:#ffcc88;margin-bottom:8px;">SOLO DUELIST</div>
           <div class="mode-player-slots">
             <div class="mode-player-slot" id="team-b-slot-1"><span class="mode-slot-label team-b">B1</span><select class="mode-slot-select"></select></div>
             <div class="mode-player-slot" id="team-b-slot-2"><span class="mode-slot-label team-b">B2</span><select class="mode-slot-select"></select></div>
@@ -5291,21 +5360,21 @@
       <div id="syncRoomIdle">
         <p class="sync-info" style="text-align:center;margin-bottom:16px;line-height:1.7;">
           Host a room and send your opponent the join link.<br>
-          <span style="color:var(--dim);font-size:10px;">You host as Player 1. Your opponent joins as Player 2, and anyone else can watch.</span>
+          <span style="color:var(--dim);font-size:12px;">You host as Player 1. Your opponent joins as Player 2, and anyone else can watch.</span>
         </p>
         <div class="sync-row" style="margin-bottom:14px;justify-content:center;">
           <button class="sync-btn host" style="padding:12px 28px;font-size:12px;" onclick="hostRoom()">⚡ Host Duel</button>
         </div>
-        <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);text-align:center;margin:10px 0;">— OR JOIN WITH A CODE —</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);text-align:center;margin:10px 0;">— OR JOIN WITH A CODE —</div>
         <div class="sync-row" style="margin-bottom:8px;">
           <input class="sync-input mono" id="joinCodeInput" placeholder="ROOM CODE" maxlength="6"
             style="flex:1;text-transform:uppercase;letter-spacing:4px;font-size:16px;text-align:center;" oninput="this.value=this.value.replace(/\D/g,'')">
           <button class="sync-btn join" onclick="joinAsk()">Join</button>
         </div>
-        <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);text-align:center;margin:10px 0;">— OR PASTE THE JOIN LINK —</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);text-align:center;margin:10px 0;">— OR PASTE THE JOIN LINK —</div>
         <div class="sync-row">
           <input class="sync-input mono" id="joinLinkInput" placeholder="https://...?room=123456"
-            style="flex:1;font-size:10px;letter-spacing:0;">
+            style="flex:1;font-size:12px;letter-spacing:0;">
           <button class="sync-btn join" onclick="joinFromLink()">Join</button>
         </div>
       </div>
@@ -5317,10 +5386,10 @@
         <div id="syncHostStatus" style="display:none;">
           <!-- Copyable join link -->
           <div style="margin:10px 0 4px;">
-            <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;text-align:center;">SEND THIS LINK TO YOUR OPPONENT AND ANYONE WATCHING</div>
+            <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;text-align:center;">SEND THIS LINK TO YOUR OPPONENT AND ANYONE WATCHING</div>
             <div class="sync-row" style="gap:6px;">
               <input class="sync-input mono" id="syncShareLink" readonly
-                style="flex:1;font-size:10px;letter-spacing:0;color:#88ccff;cursor:text;">
+                style="flex:1;font-size:12px;letter-spacing:0;color:#88ccff;cursor:text;">
               <button class="sync-btn join" id="syncCopyBtn" onclick="copyJoinLink()" style="white-space:nowrap;">⎘ Copy Link</button>
             </div>
           </div>
@@ -5359,8 +5428,8 @@
       <div style="display:flex;align-items:center;gap:12px;">
         <button class="csearch-deck-toggle" id="csCollToggle" onclick="toggleCollectionView()" style="border-color:rgba(0,200,120,0.3);color:#44ddaa;">📦 Collection <span class="cdeck-toggle-count" id="csCollCount" style="background:rgba(0,200,120,0.2);color:#44ddaa;">0</span></button>
         <span id="cardDbStatus" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);"></span>
-        <button id="cardDbRefreshBtn" onclick="cardDbDownload(true)" style="display:none;background:none;border:1px solid rgba(201,162,39,0.3);border-radius:4px;color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:5px 12px;cursor:pointer;" title="Re-download card database">&#x21BB; Refresh DB</button>
-        <button id="cardDbExportBtn" onclick="cardDbExportAll()" style="display:none;background:none;border:1px solid rgba(201,162,39,0.3);border-radius:4px;color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:5px 12px;cursor:pointer;" title="Download every card (name, type, attribute, level, ATK/DEF, text) as a .txt file">&#x2B07; Export All</button>
+        <button id="cardDbRefreshBtn" onclick="cardDbDownload(true)" style="display:none;background:none;border:1px solid rgba(201,162,39,0.3);border-radius:4px;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;padding:5px 12px;cursor:pointer;" title="Re-download card database">&#x21BB; Refresh DB</button>
+        <button id="cardDbExportBtn" onclick="cardDbExportAll()" style="display:none;background:none;border:1px solid rgba(201,162,39,0.3);border-radius:4px;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;padding:5px 12px;cursor:pointer;" title="Download every card (name, type, attribute, level, ATK/DEF, text) as a .txt file">&#x2B07; Export All</button>
         <button class="csearch-deck-toggle" id="csDeckToggle" onclick="toggleDeckBuilder()">&#x1F4CB; Deck Builder <span class="cdeck-toggle-count" id="csDeckCount">0</span></button>
         <button class="csearch-close" onclick="closeCardSearch()">&#x2715;</button>
       </div>
@@ -5401,7 +5470,7 @@
               oninput="cardSearchDebounce();_updateClearBtn()" onkeydown="if(event.key==='Enter')doCardSearch()" onfocus="this.select();_updateClearBtn()">
             <button class="csearch-clear-btn" id="cardSearchClear" onclick="clearCardSearch()" title="Clear search" style="display:none;">✕</button>
           </div>
-          <button class="csearch-filter-toggle" id="csTextToggle" onclick="toggleTextSearch()" title="Also search card text/descriptions" style="font-size:10px;letter-spacing:1px;">📝 Name Only</button>
+          <button class="csearch-filter-toggle" id="csTextToggle" onclick="toggleTextSearch()" title="Also search card text/descriptions" style="font-size:12px;letter-spacing:1px;">📝 Name Only</button>
           <button class="csearch-filter-toggle" id="csFilterToggle" onclick="toggleCardFilters()">&#x25BC; Filters</button>
           <button class="csearch-btn" onclick="doCardSearch()">&#x1F50D; Search</button>
         </div>
@@ -5557,8 +5626,8 @@
         <div class="cdeck-footer">
           <button class="cdeck-foot-btn export" onclick="exportDeckText()">&#x1F4CB; Text</button>
           <button class="cdeck-foot-btn ydk" onclick="exportDeckYDK()">&#x2B07; YDK</button>
-          <button class="cdeck-foot-btn" style="background:rgba(100,180,255,0.07);border:1px solid rgba(100,180,255,0.25);color:#88aadd;flex:1;padding:9px 0;border-radius:6px;cursor:pointer;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;transition:background .14s;" onclick="openDeckImport()">&#x1F4E5; Import</button>
-          <button class="cdeck-foot-btn" style="background:rgba(160,100,255,0.08);border:1px solid rgba(160,100,255,0.28);color:#cc99ff;flex:1;padding:9px 0;border-radius:6px;cursor:pointer;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;transition:background .14s;" onclick="openDrawSim()">&#x1F0CF; Draw</button>
+          <button class="cdeck-foot-btn" style="background:rgba(100,180,255,0.07);border:1px solid rgba(100,180,255,0.25);color:#88aadd;flex:1;padding:9px 0;border-radius:6px;cursor:pointer;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;transition:background .14s;" onclick="openDeckImport()">&#x1F4E5; Import</button>
+          <button class="cdeck-foot-btn" style="background:rgba(160,100,255,0.08);border:1px solid rgba(160,100,255,0.28);color:#cc99ff;flex:1;padding:9px 0;border-radius:6px;cursor:pointer;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;transition:background .14s;" onclick="openDrawSim()">&#x1F0CF; Draw</button>
           <button class="cdeck-foot-btn clear" onclick="clearDeck()">&#x2715;</button>
         </div>
       </div>
@@ -5632,7 +5701,7 @@
     <div class="forge-search-col">
       <div class="forge-col-header">
         <span>CARD SEARCH</span>
-        <span id="forgeDbStatus" style="font-size:7px;letter-spacing:1px;"></span>
+        <span id="forgeDbStatus" style="font-size:11px;letter-spacing:1px;"></span>
       </div>
       <div class="forge-search-row">
         <input class="forge-s-input" id="forgeSearchInput" placeholder="Search cards…" maxlength="80"
@@ -5732,9 +5801,9 @@
     <!-- Deck col -->
     <div class="forge-deck-col">
       <div class="forge-deck-tabs">
-        <div class="forge-deck-tab active" id="fgt-main"  onclick="forgeSetTab('main')">&#x2694;&#xFE0F; MAIN <span id="fgTabMain"  style="font-size:7px;opacity:.6;"></span></div>
-        <div class="forge-deck-tab"        id="fgt-extra" onclick="forgeSetTab('extra')">&#x1F300; EXTRA <span id="fgTabExtra" style="font-size:7px;opacity:.6;"></span></div>
-        <div class="forge-deck-tab"        id="fgt-side"  onclick="forgeSetTab('side')">&#x1F504; SIDE <span id="fgTabSide"  style="font-size:7px;opacity:.6;"></span></div>
+        <div class="forge-deck-tab active" id="fgt-main"  onclick="forgeSetTab('main')">&#x2694;&#xFE0F; MAIN <span id="fgTabMain"  style="font-size:11px;opacity:.6;"></span></div>
+        <div class="forge-deck-tab"        id="fgt-extra" onclick="forgeSetTab('extra')">&#x1F300; EXTRA <span id="fgTabExtra" style="font-size:11px;opacity:.6;"></span></div>
+        <div class="forge-deck-tab"        id="fgt-side"  onclick="forgeSetTab('side')">&#x1F504; SIDE <span id="fgTabSide"  style="font-size:11px;opacity:.6;"></span></div>
       </div>
       <div class="forge-view-bar">
         <button class="forge-vbtn active" id="fgvList" onclick="forgeSetView('list')">&#x2630; List</button>
@@ -5860,7 +5929,7 @@
 <script>
 
   // ── HTML escape utility ──
-  function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); }   // also used inside value="..."
   function _escHtml(s) { return escHtml(s == null ? '' : String(s)); }
 
   // ── Timer state ──
@@ -6102,8 +6171,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
       const card = document.createElement('div');
       const isWinner = !p.eliminated && players.length > 1 && players.filter(pl => !pl.eliminated).length === 1;
-      var _lpChk = (gameMode === 'team' && teamLP.length && matchCtx && matchCtx.teams)
-        ? (matchCtx.teams[0].indexOf(i) !== -1 ? teamLP[0] : teamLP[1]) : p.lp;
+      var _lpChk = _curLP(i);
       const isLowLP = gameRules.lowLPWarning && !p.eliminated && _lpChk > 0 && _lpChk <= (gameRules.lowLPThreshold || 1000);
       var teamClass = '';
       if (gameMode === 'team' && matchCtx && matchCtx.teams) {
@@ -6124,10 +6192,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
               onchange="rosterOnNameChange(${i},this.value)" ${!_duelBtnVisible ? 'readonly style="pointer-events:none;opacity:0.7;"' : ''}>
           </div>
           ${(() => { const isW = !p.eliminated && players.length > 1 && players.filter(pl => !pl.eliminated).length === 1; return isW ? '<span class="winner-crown">👑</span>' : ''; })()}
-          ${!p.eliminated ? `<button class="btn-surrender" onclick="surrenderPlayer(${i})" title="Forfeit (concede)">🏳️</button>` : ''}
-          ${i !== activeTurn && !p.eliminated ? `<button class="btn-collapse" onclick="toggleCardCollapse(${i})" title="Collapse/expand card" id="collapse-btn-${i}">${cardCollapsed[i] ? '▼' : '▲'}</button>` : ''}
-          <button class="btn-rotate" onclick="rotateCard(${i})" title="Flip card 180° (tabletop mode)">⟳</button>
-          <button class="btn-elim" onclick="toggleElim(${i})">${p.eliminated ? '↩' : '💀'}</button>
+          ${!p.eliminated ? `<button class="btn-surrender" onclick="surrenderPlayer(${i})" title="Forfeit (concede)" aria-label="Forfeit">🏳️</button>` : ''}
+          ${i !== activeTurn && !p.eliminated ? `<button class="btn-collapse" onclick="toggleCardCollapse(${i})" title="Collapse/expand card" aria-label="Collapse or expand" id="collapse-btn-${i}">${cardCollapsed[i] ? '▼' : '▲'}</button>` : ''}
+          <button class="btn-rotate" onclick="rotateCard(${i})" title="Flip card 180° (tabletop mode)" aria-label="Flip card">⟳</button>
+          <button class="btn-elim" onclick="toggleElim(${i})" title="${p.eliminated ? 'Bring back' : 'Knock out'}" aria-label="${p.eliminated ? 'Bring back' : 'Knock out'}">${p.eliminated ? '↩' : '💀'}</button>
         </div>
 
         <div class="skull-overlay ${p.eliminated ? 'visible' : ''} ${p.forfeited ? 'forfeited' : ''}" id="skull-${i}">
@@ -6171,7 +6239,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         <!-- Battle Phase Panel -->
         ${currentPhase === 3 && i === activeTurn && !p.eliminated ? `
         <div class="battle-panel" id="battle-panel-${i}">
-          <div class="battle-panel-title">⚔️ Battle Damage <span style="font-size:9px;color:var(--dim);letter-spacing:1px;margin-left:6px;">Enter = advance · D = direct</span></div>
+          <div class="battle-panel-title">⚔️ Battle Damage <span style="font-size:11px;color:var(--dim);letter-spacing:1px;margin-left:6px;">Enter = advance · D = direct</span></div>
           <div class="battle-panel-row">
             <div class="battle-field">
               <label class="battle-field-label">My ATK</label>
@@ -6240,7 +6308,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
             </div>
             <select class="source-select" id="src-${i}">
               <option value="">— Source Player —</option>
-              ${players.map((pl,pi) => pi !== i && !pl.eliminated ? `<option value="${pi}">${pl.name}</option>` : '').join('')}
+              ${players.map((pl,pi) => pi !== i && !pl.eliminated ? `<option value="${pi}">${escHtml(pl.name)}</option>` : '').join('')}
             </select>
             <div class="panel-custom">
               <input type="number" class="panel-input" id="cm-${i}" placeholder="Amt" min="0" onkeydown="if(event.key==='Enter')applyCustomWithSource(${i},-1,'cm-${i}')">
@@ -6357,6 +6425,88 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
+  /* ── Number pad (v100) ── tap a life total (any view), or Lose / Gain in Simple mode ── */
+  var _pad = { i: 0, v: '', side: 0 };
+  /** Life points this player is on: the team's pool where the team shares one. */
+  function _curLP(i) {
+    var solo = matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx;
+    if (gameMode === 'team' && matchCtx && matchCtx.teams && teamLP.length && !matchCtx.separateLP && !solo) return matchCtx.teams[0].indexOf(i) !== -1 ? teamLP[0] : teamLP[1];
+    return players[i] ? players[i].lp : 0;
+  }
+  function openLpPad(i, side) {
+    if (!players[i] || players[i].eliminated) return;
+    _pad = { i: i, v: '', side: side || 0 };
+    var k = document.getElementById('padKeys');
+    if (!k.children.length) k.innerHTML = ['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(function(x) { return '<button onclick="padKey(\'' + x + '\')"' + (x === '⌫' ? ' aria-label="Delete"' : '') + '>' + x + '</button>'; }).join('');
+    document.getElementById('lpPad').style.setProperty('--pc', playerColors[i] || '');
+    _padDraw(); document.getElementById('lpPadModal').classList.add('open');
+  }
+  function closeLpPad() { document.getElementById('lpPadModal').classList.remove('open'); }
+  function padKey(x) {
+    if (x === '⌫') _pad.v = _pad.v.slice(0, -1); else if ((_pad.v + x).length <= 6) _pad.v = (_pad.v + x).replace(/^0+/, '');
+    _padDraw();
+  }
+  function _padDraw() {
+    var lp = _curLP(_pad.i), n = parseInt(_pad.v) || 0, v = document.getElementById('padVal'), f = function(x) { return x.toLocaleString(); };
+    document.getElementById('padName').textContent = players[_pad.i].name + ' · ' + f(lp);
+    v.textContent = n ? f(n) : 'How much?'; v.classList.toggle('empty', !n);
+    document.getElementById('padPrev').textContent = !n ? '' : _pad.side > 0 ? 'Gain it: ' + f(lp + n) : _pad.side < 0 ? 'Lose it: ' + f(Math.max(0, lp - n)) : 'Lose: ' + f(Math.max(0, lp - n)) + '  ·  Gain: ' + f(lp + n);
+    document.getElementById('padHalf').textContent = 'Lose half (' + f(Math.floor(lp / 2)) + ')';
+    document.getElementById('padLose').classList.toggle('dimmed', _pad.side > 0); document.getElementById('padGain').classList.toggle('dimmed', _pad.side < 0);
+  }
+  function padGo(sign) {
+    var n = parseInt(_pad.v) || 0; if (!n) { showToast('Type the amount first', 'warning'); return; }
+    closeLpPad(); adjustLP(_pad.i, sign * n, sign > 0 ? 'heal' : currentPhase === 3 ? 'battle' : 'effect', null);
+  }
+  function padHalf() { closeLpPad(); applyHalfLP(_pad.i); }
+  function undoLast() { var e = gameLog[gameLog.length - 1]; if (!e) { showToast('Nothing to undo', 'info'); return; } undoLP(e.target); }
+  document.addEventListener('click', function(e) {
+    var d = e.target.closest && e.target.closest('.lp-display'), c = d && d.closest('.player-card'); if (!c) return;
+    openLpPad(+c.id.replace('card-', ''));
+  });
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('lpPadModal').classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('⌫'); else if (e.key === 'Escape') closeLpPad(); else if (e.key === 'Enter') { if (/^(padLose|padGain|padHalf)$/.test((document.activeElement || {}).id)) return; padGo(_pad.side || -1); }
+    else if (e.key === 'Tab' || e.key === ' ') return; else if (e.key.length > 1 && !/^Arrow/.test(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+
+  /* ── Simple mode (v100) ── per device (`ygo_simple`). Only a class on <body> plus the menu; the game logic is the same. */
+  function _simple() { try { return localStorage.getItem('ygo_simple') === '1'; } catch (e) { return false; } }
+  function setSimple(on, quiet) {
+    try { localStorage.setItem('ygo_simple', on ? '1' : '0'); } catch (e) {}
+    if (on) { panelState = panelState.map(function() { return null; }); cardRotations = cardRotations.map(function() { return 0; }); cardCollapsed = cardCollapsed.map(function() { return false; }); if (_radialOpen) toggleRadialMenu(); }
+    applyViewMode(); render(); _tipEnd();
+    if (!quiet) showToast(on ? 'Simple view. Everything else is under ☰ More.' : 'Full view. To go back: 🎴 My duel, then Simple view.', 'info', 4000);
+  }
+  /** Welcome screen: pick a view, then set up the duel. */
+  function pickView(simple) { setSimple(simple, true); closeTutorial(); openDuelWizard(); }
+  function simpleLink() { return location.origin + location.pathname + '?simple=1'; }
+  function shareSimple() {
+    var u = simpleLink(), done = function() { showToast('🔗 Link copied. It opens in Simple view, ready for names.', 'info', 4000); };
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: 'Yu-Gi-Oh! score keeper', url: u }).catch(function() {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function() { prompt('Copy this link:', u); }); else prompt('Copy this link:', u);
+  }
+  /** Three tips on the real board, the first time a duel starts in Simple mode. */
+  var _TIPS = [['#card-0 .lp-display', 'Tap a life total to change it. Type the number, then tap Lose or Gain.'], ['#nextTurnBtn', 'Tap Next Turn when a player is done.'], ['#smUndo', 'Made a mistake? Tap Undo.']], _tipN = -1;
+  function simpleTips() { _tipN = 0; _tipDraw(); }
+  function _tipEnd(done) { _tipN = -1; document.getElementById('tipBox').classList.remove('on'); document.getElementById('tipRing').classList.remove('on'); if (done) try { localStorage.setItem('ygo_tips_done', '1'); } catch (e) {} }
+  function _tipNext() { if (++_tipN >= _TIPS.length) _tipEnd(true); else _tipDraw(); }
+  function _tipDraw() {
+    if (_tipN < 0) return;
+    var t = document.querySelector(_TIPS[_tipN][0]), b = document.getElementById('tipBox'), g = document.getElementById('tipRing'); if (!t || !_simple()) { _tipEnd(); return; }
+    var r = t.getBoundingClientRect(), last = _tipN === _TIPS.length - 1;
+    b.innerHTML = _TIPS[_tipN][1] + '<div><span>' + (_tipN + 1) + ' of ' + _TIPS.length + '</span><button onclick="_tipNext()">' + (last ? 'Got it' : 'Next') + '</button></div>'; b.classList.add('on'); g.classList.add('on');
+    g.style.left = r.left - 4 + 'px'; g.style.top = r.top - 4 + 'px'; g.style.width = r.width + 2 + 'px'; g.style.height = r.height + 2 + 'px';
+    var h = b.offsetHeight, below = r.bottom + 14 + h < innerHeight; b.style.top = Math.max(8, below ? r.bottom + 14 : r.top - h - 14) + 'px';
+  }
+  window.addEventListener('resize', function() { _tipDraw(); });
+  function _tipStart() { if (!_simple() || _fbSpectator) return; try { if (localStorage.getItem('ygo_tips_done')) return; } catch (e) {} setTimeout(function() { if (dueling && !_duelBtnCovered()) simpleTips(); }, _BANNER_MS + 200); }
+  /** ?simple=1 (a link for a friend): Simple view, no tutorial, straight to the names. */
+  var _simpleLinkIn = false;
+  try { if (new URLSearchParams(location.search).get('simple') === '1') { localStorage.setItem('ygo_simple', '1'); localStorage.setItem('ygo_tutorial_done', '1'); _simpleLinkIn = true; history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}
+  window.addEventListener('load', function() { if (_simpleLinkIn) setTimeout(function() { if (_boardFresh() && gameMode === 'standard' && !_duelBtnCovered()) openDuelWizard(); }, 400); });
+
   /* ── Panel toggle ─────────────────────── */
   /** Damage/heal panels open as a bottom sheet in touch view on phones. */
   function _lpSheetMode() {
@@ -6374,6 +6524,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   function closeLPPanels(i) { panelState[i] = null; _syncPanelDom(i); }
 
   function togglePanel(i, side) {
+    if (_simple()) { openLpPad(i, side === 'minus' ? -1 : 1); return; }
     const cur = panelState[i];
     if (side === 'minus') {
       if      (cur === 'minus') panelState[i] = null;
@@ -6415,10 +6566,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       setDmgType(i, autoType);
 
       // Auto-focus the amount input
-      setTimeout(() => { const inp = document.getElementById('cm-' + i); if (inp) inp.focus(); }, 50);
+      setTimeout(() => { const inp = document.getElementById('cm-' + i); if (inp) inp.focus({ preventScroll: true }); }, 50);
     }
     if (side === 'plus' && plusOpen) {
-      setTimeout(() => { const inp = document.getElementById('cp-' + i); if (inp) inp.focus(); }, 50);
+      setTimeout(() => { const inp = document.getElementById('cp-' + i); if (inp) inp.focus({ preventScroll: true }); }, 50);
     }
   }
 
@@ -6601,7 +6752,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (!was && teamLP[ti] > 0) ids.forEach(function(x) { if (players[x] && !players[x].forfeited) players[x].eliminated = false; });
     } else if (players[i]) {
       players[i].lp = Math.max(0, players[i].lp - d);
-      if (players[i].lp > 0 && players[i].eliminated) { players[i].eliminated = false; players[i].forfeited = false; }
+      if (players[i].lp > 0 && players[i].eliminated) { players[i].eliminated = false; players[i].forfeited = false; _turnBack(i); }
     }
     _goneU.push(ev.u); gameLog.splice(k, 1);
     var ot = lpOverTime[ids.length > 1 ? ti : i]; if (ot && ot.length > 1) ot.pop();
@@ -6650,16 +6801,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
 
   function updateLPDisplay(i) {
-    var lp, pct;
-    if (gameMode === 'team' && matchCtx && matchCtx.teams && teamLP.length) {
-      var teamIdx = matchCtx.teams[0].indexOf(i) !== -1 ? 0 : 1;
-      lp  = teamLP[teamIdx];
-      pct = Math.min(100, Math.max(0, lp / MAX_LP * 100));
-    } else {
-      const p = players[i];
-      lp  = p.lp;
-      pct = Math.min(100, Math.max(0, lp / MAX_LP * 100));
-    }
+    var lp = _curLP(i), pct = Math.min(100, Math.max(0, lp / (matchCtx && matchCtx.vsOne && i === matchCtx.soloIdx ? (matchCtx.soloMaxLP || 8000) : MAX_LP) * 100));   // (v100) was the team pool for the 2-on-1 solo player too, who has none: NaN
     const v = document.getElementById(`lp-val-${i}`);
     const b = document.getElementById(`lp-bar-${i}`);
     if (v) {
@@ -6751,7 +6893,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     } else {
       players[i].forfeited = false;
       if (!players[i].lp) players[i].lp = players[i].prevLP > 0 ? players[i].prevLP : 1;   // back with the LP they had, not 0
-      render();
+      _turnBack(i); render();
       _endRecheck();
     }
   }
@@ -6768,7 +6910,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     p.prevLP = 0;
     p.eliminated = false;
     p.forfeited  = false;
-    panelState[i] = null;
+    panelState[i] = null; _turnBack(i);
     render();
     _endRecheck();
   }
@@ -7419,6 +7561,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     playSound('duelStart');
     if (skipped) showToast('⚔️ It\'s time to Duel!', 'info', 2500);
     else _banner(players[activeTurn].name + ' goes first', 'It\u2019s time to duel!', _turnColor(activeTurn));
+    _tipStart();
   }
 
   function wizBack(toStep) {
@@ -7625,7 +7768,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var dmg  = Math.abs(diff);
     var dbl  = !!_battleDouble[i];
     if (dbl && dmg > 0) dmg = dmg * 2;
-    var dblTag = dbl ? ' <span style="font-size:9px;color:#ff9999;letter-spacing:1px;">[×2]</span>' : '';
+    var dblTag = dbl ? ' <span style="font-size:11px;color:#ff9999;letter-spacing:1px;">[×2]</span>' : '';
     res.style.display = 'block';
     if (diff > 0) {
       res.style.borderLeft = '2px solid #ff6666';
@@ -8002,6 +8145,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     // Close other modals with Escape
     if (e.key === 'Escape') {
       var _escModals = [
+        { id: 'confirmModal',     fn: function(){ closeConfirm(); } },
+        { id: 'transferModal',    fn: function(){ closeTransfer(); } },
+        { id: 'allDmgModal',      fn: function(){ closeAllDmg(); } },
+        { id: 'tutorialOverlay',  fn: function(){ closeTutorial(); } },
         { id: 'duelWizard',       fn: function(){ closeWizard(); } },
         { id: 'ladderModal',      fn: function(){ closeLadder(); } },
         { id: 'rosterModal',      fn: function(){ closeRoster(); } },
@@ -8144,10 +8291,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (gameMode === 'bestof' && matchCtx) {
         var s = matchCtx.scores || [0,0];
         modeLabel = '<div class="mh-mode-banner">Best of ' + matchCtx.format
-          + ' &nbsp;·&nbsp; <span style="color:#88ffbb">' + matchCtx.names[0] + ' ' + s[0] + '</span>'
-          + ' &nbsp;–&nbsp; <span style="color:#ff8888">' + s[1] + ' ' + matchCtx.names[1] + '</span></div>';
+          + ' &nbsp;·&nbsp; <span style="color:#88ffbb">' + escHtml(matchCtx.names[0]) + ' ' + s[0] + '</span>'
+          + ' &nbsp;–&nbsp; <span style="color:#ff8888">' + s[1] + ' ' + escHtml(matchCtx.names[1]) + '</span></div>';
       } else if (gameMode === 'tournament' && matchCtx) {
-        modeLabel = '<div class="mh-mode-banner">Tournament' + (matchCtx.champion ? ' &nbsp;·&nbsp; 🏆 ' + matchCtx.champion : '') + '</div>';
+        modeLabel = '<div class="mh-mode-banner">Tournament' + (matchCtx.champion ? ' &nbsp;·&nbsp; 🏆 ' + escHtml(matchCtx.champion) : '') + '</div>';
       }
 
       var duelsHtml = _duelHistory.slice().reverse().map(function(d) {
@@ -8171,7 +8318,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       body.innerHTML = modeLabel + '<div style="padding:8px;">' + duelsHtml + '</div>';
 
       // All-time roster stats below
-      var rosterHtml = '<div style="font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:3px;color:var(--dim);padding:4px 12px 8px;border-top:1px solid rgba(255,255,255,0.05);margin-top:4px;">ALL-TIME RECORDS</div>'
+      var rosterHtml = '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:3px;color:var(--dim);padding:4px 12px 8px;border-top:1px solid rgba(255,255,255,0.05);margin-top:4px;">ALL-TIME RECORDS</div>'
         + '<div class="match-history-grid">'
         + Object.values(roster).sort(function(a,b){ return (b.duels||0)-(a.duels||0)||a.name.localeCompare(b.name); }).map(function(r) {
           var total = (r.w||0)+(r.l||0)+(r.f||0);
@@ -8390,7 +8537,22 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
      undoing in that time takes the result back everywhere (`_unEnd`). The result is part of the synced snapshot (`end`), so the other
      device shows it too (`_endSync`); only the device where the last hit was entered records the match score and sends. */
   var _HOLD_S = 15;
-  function checkWinCondition() { clearTimeout(_endT); if (_endState()) _endT = setTimeout(_endFire, 900); }
+  function checkWinCondition() { clearTimeout(_endT); if (_endState()) _endT = setTimeout(_endFire, 900); else _turnSkipOut(); }
+  /** (v100) 3+ players and teams: the player whose turn it is was knocked out and the duel goes on, so the turn passes on. Undoing the knockout gives it back. */
+  var _skipT = null, _skipped = null;
+  function _turnSkipOut() {
+    clearTimeout(_skipT); var i = activeTurn, g = _fbGameId; if (!players[i] || !players[i].eliminated) return;
+    _skipT = setTimeout(function() {
+      if (g !== _fbGameId || activeTurn !== i || !players[i] || !players[i].eliminated || _endState()) return;
+      var ph = currentPhase; nextTurn(); _skipped = { i: i, ph: ph, n: globalTurnNum, g: g };
+      showToast(players[i].name + ' is out, so it\'s ' + players[activeTurn].name + '\'s turn.', 'info', 3500);
+    }, 1500);
+  }
+  function _turnBack(i) {
+    clearTimeout(_skipT); var k = _skipped; if (!k || k.i !== i || k.g !== _fbGameId || k.n !== globalTurnNum || !players[i] || players[i].eliminated) return;
+    activeTurn = i; currentPhase = k.ph; globalTurnNum--; _skipped = null;
+    var l = (turnLogs[i] || []).pop(); if (l) playerTotalTurnTime[i] = Math.max(0, playerTotalTurnTime[i] - l.duration);
+  }
   function checkTeamWinCondition() { checkWinCondition(); }
   /** null while the duel goes on, else { draw } or { w: winning player, or winning team in team modes } */
   function _endState() {
@@ -8568,7 +8730,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (o.wagerDuel && typeof setWagerDuel === 'function') setWagerDuel(true);
       render(); updateMatchBanner(); _syncClock(o);
       if (x.done && x.done === _fbGameId && _endState()) { _boardResult(x); }
-      else { showToast('↩ Your duel is back where you left it.', 'info', 3500); if (_endState()) checkWinCondition(); }
+      else { showToast('↩ Your duel is back where you left it.', 'info', 3500); checkWinCondition(); }
     } catch (e) { console.warn('Restore failed:', e); initPlayers(2); }
     _boardOn = true;
   }
@@ -9054,8 +9216,8 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   }
   function applyViewMode() {
     var pref = _viewPref();
-    var touch = pref === 'touch' || (pref === 'auto' && _autoIsTouch());
-    document.body.classList.toggle('touch-ui', touch);
+    var simple = _simple(), touch = simple || pref === 'touch' || (pref === 'auto' && _autoIsTouch());   // Simple mode is built on the touch layout
+    document.body.classList.toggle('touch-ui', touch); document.body.classList.toggle('simple', simple);
     var label = (touch ? '📱' : '🖥️') + ' View: ' + (pref === 'auto' ? 'Auto (' + (touch ? 'Touch' : 'PC') + ')' : pref === 'touch' ? 'Touch' : 'PC');
     var b = document.getElementById('viewModeBtn'); if (b) b.textContent = label;
     var r = document.getElementById('radialViewBtn'); if (r) { var ic = r.querySelector('.ri-icon'), lb = r.querySelector('.ri-label'); if (ic) ic.textContent = touch ? '📱' : '🖥️'; if (lb) lb.textContent = pref === 'auto' ? 'View: Auto' : pref === 'touch' ? 'View: Touch' : 'View: PC'; }
@@ -9146,7 +9308,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       row.className = 'roster-row';
       row.setAttribute('data-rkey', key);
       row.innerHTML =
-        '<span class="roster-row-name">' + r.name + '</span>'
+        '<span class="roster-row-name">' + escHtml(r.name) + '</span>'
         + '<span class="r-stat w">' + (r.w||0) + '</span>'
         + '<span class="r-stat l">' + (r.l||0) + '</span>'
         + '<span class="r-stat f" style="color:#bbbbbb;">' + (r.f||0) + '</span>'
@@ -9923,7 +10085,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (!sel) return;
       var cur = sel.value;
       sel.innerHTML = rosterNames.map(function(n) {
-        return '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + _pickLabel(n) + '</option>';
+        return '<option value="' + escHtml(n) + '"' + (n === cur ? ' selected' : '') + '>' + escHtml(_pickLabel(n)) + '</option>';
       }).join('') + '<option value="__new__">＋ New Player</option>';
       if (!cur && players[idx]) sel.value = players[idx].name;
       sel.onchange = function() { _handleNewPlayerSelect(this); };
@@ -9965,7 +10127,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
           + rosterNames.map(function(n) {
               var def = players[ti * count + (si - 1)];
               var autoSel = cur ? (n === cur) : (def && def.name === n);
-              return '<option value="' + n + '"' + (autoSel ? ' selected' : '') + '>' + _pickLabel(n) + '</option>';
+              return '<option value="' + escHtml(n) + '"' + (autoSel ? ' selected' : '') + '>' + escHtml(_pickLabel(n)) + '</option>';
             }).join('')
           + '<option value="__new__">＋ New Player</option>';
         sel.onchange = function() { _handleNewPlayerSelect(this); };
@@ -9979,7 +10141,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         var curSolo = solSel.value;
         solSel.innerHTML = '<option value="">— Choose Solo —</option>'
           + rosterNames.map(function(n) {
-              return '<option value="' + n + '"' + (n === curSolo ? ' selected' : '') + '>' + _pickLabel(n) + '</option>';
+              return '<option value="' + escHtml(n) + '"' + (n === curSolo ? ' selected' : '') + '>' + escHtml(_pickLabel(n)) + '</option>';
             }).join('')
           + '<option value="__new__">＋ New Player</option>';
         solSel.onchange = function() { _handleNewPlayerSelect(this); };
@@ -10228,7 +10390,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var n = _tournNormalize(t).entrants.length;
     box.innerHTML = '<div style="border:1px solid rgba(204,136,255,.45);background:rgba(204,136,255,.08);border-radius:8px;padding:10px 12px;margin-bottom:10px;">'
-      + '<div style="font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;color:#cc88ff;">' + (t.status === 'live' ? 'STILL RUNNING FROM DISCORD' : 'READY FROM DISCORD') + '</div>'
+      + '<div style="font-family:\'Cinzel\',serif;font-size:12px;letter-spacing:2px;color:#cc88ff;">' + (t.status === 'live' ? 'STILL RUNNING FROM DISCORD' : 'READY FROM DISCORD') + '</div>'
       + '<div style="margin:4px 0 8px;font-size:14px;">' + esc(t.name || 'Tournament') + ' &middot; ' + n + ' players &middot; ' + (t.bo3 ? 'Best of 3' : 'Single game') + '</div>'
       + '<button class="mode-start-btn" onclick="loadDiscordTournament()">' + (t.status === 'live' ? '&#x25B6; Resume tournament' : '&#x1F4E5; Load Discord tournament') + '</button></div>';
   }
@@ -10551,6 +10713,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     h += '<div class="dm-l">Tools</div><div class="dm-g">'
       + (watch ? '' : row('⛓️', _chainActive ? 'Chain is open' : 'Chain', '_dmGo(function(){ if (!_chainActive) toggleChainOverlay(); })', _chainActive ? 'on' : '') + row('⏱️', 'Timed effect' + (_fx.list.length ? ' (' + _fx.list.length + ')' : ''), '_dmGo(openFx)', _fx.list.length ? 'on' : ''))
       + row('🎲', 'Coin and dice', '_dmGo(openCoinDice)') + row('📡', _fbRoom ? 'Room #' + _fbRoom : 'Play on two devices', '_dmGo(openSyncModal)', _fbRoom ? 'on' : '') + '</div>';
+    if (_simple()) h += '<div class="dm-l">More</div><div class="dm-g">' + (watch ? '' : row('🆕', 'Start over', '_dmGo(confirmNewGame)') + players.map(function(p, i) { return p.eliminated ? '' : row('🏳️', escHtml(p.name) + ' gives up', '_dmGo(function(){ surrenderPlayer(' + i + '); })'); }).join(''))
+      + row('🔍', 'Look up a card', '_dmGo(openCardSearch)') + row(_masterSoundMuted ? '🔇' : '🔊', _masterSoundMuted ? 'Turn sound on' : 'Turn sound off', 'toggleMasterSound();_dmRender()') + row('❓', 'How to use this', '_dmGo(simpleTips)') + '</div>';
+    h += '<div class="dm-l">View</div><div class="dm-g">' + row(_simple() ? '🎛️' : '🔢', _simple() ? 'Show everything' : 'Simple view', '_dmGo(function(){ setSimple(' + !_simple() + '); })') + row('🔗', 'Send simple link', 'shareSimple()') + '</div>';
     var mod = !!_tournKeyGet() || gameMode === 'tournament' && matchCtx && matchCtx.tid;
     if (live || mod) {
       h += '<div class="dm-l">Tournament</div><div class="dm-g">' + (live ? row('🏟️', 'Find my match', '_dmGo(openActiveTourn)') : '')
@@ -10838,7 +11003,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var on = bar.offsetHeight > 0 && getComputedStyle(bar).display !== 'none';
     if (document.body.classList.contains('fab-docked') !== on) document.body.classList.toggle('fab-docked', on);
     if (!on || fab.classList.contains('open')) return;
-    var fw = fab.offsetWidth || 52, btn = bar.querySelector('.btn'), r = (btn || bar).getBoundingClientRect();
+    var fw = fab.offsetWidth || 52, btn = Array.from(bar.querySelectorAll('.btn')).find(function(x) { return x.offsetWidth; }), r = (btn || bar).getBoundingClientRect();
     var cy = r.top + r.height / 2;
     var root = document.documentElement.style;
     var fb = Math.max(6, Math.round(window.innerHeight - cy - fw / 2)), key = fw + '|' + fb;
@@ -10876,7 +11041,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       row.style.cssText = 'display:flex;align-items:center;gap:8px;';
 
       var badge = document.createElement('span');
-      badge.style.cssText = 'font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:2px;color:#cc88ff;min-width:28px;text-align:right;flex-shrink:0;';
+      badge.style.cssText = 'font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:#cc88ff;min-width:28px;text-align:right;flex-shrink:0;';
       badge.textContent = '#' + (i + 1);
 
       var sel = document.createElement('select');
@@ -10908,7 +11073,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         + rosterNames
             .filter(function(n) { return chosen.indexOf(n) === -1 || n === current; })
             .map(function(n) {
-              return '<option value="' + n + '"' + (n === current ? ' selected' : '') + '>' + _pickLabel(n) + '</option>';
+              return '<option value="' + escHtml(n) + '"' + (n === current ? ' selected' : '') + '>' + escHtml(_pickLabel(n)) + '</option>';
             }).join('')
         + '<option value="__new__">＋ New Player</option>';
       if (current) sel.value = current;
@@ -11202,7 +11367,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
           } else {
             btns.innerHTML =
               '<button class="summary-btn gold" onclick="tournamentNextMatch()">&#x25B6; Next Match</button>'
-              + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
+              + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:12px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
           }
         }
       } else {
@@ -11211,7 +11376,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         if (btns) {
           btns.innerHTML =
             '<button class="summary-btn gold" onclick="bo3NextGame()">&#x25B6; Game ' + (gameNum + 1) + '</button>'
-            + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
+            + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:12px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
         }
       }
       _hold(tournPublish);
@@ -11236,7 +11401,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       } else {
         btns.innerHTML =
           '<button class="summary-btn gold" onclick="tournamentNextMatch()">&#x25B6; Next Match</button>'
-          + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:10px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
+          + '<button class="summary-btn view" onclick="openBracketModal();closeSummary(false);" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--dim);font-family:\'Cinzel\',serif;font-size:12px;letter-spacing:2px;padding:8px 16px;border-radius:3px;cursor:pointer;">&#x1F3C6; Bracket</button>';
       }
     }
     _hold(tournPublish);
@@ -11272,7 +11437,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var container = document.getElementById('bracketContainer');
     if (!container || !matchCtx || !matchCtx.rounds) return;
     if (matchCtx.champion) {
-      var firstLine = '<div class="tourn-champion">&#x1F451; Champion: ' + matchCtx.champion + '</div>';
+      var firstLine = '<div class="tourn-champion">&#x1F451; Champion: ' + escHtml(matchCtx.champion) + '</div>';
     } else {
       var firstLine = '<div class="tournament-status">Tournament in Progress</div>';
     }
@@ -11305,9 +11470,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         if (m.p1 && m.p2 && !isDone && !matchCtx.champion) {
           var isDelayed = !!(matchCtx.delayed && matchCtx.delayed[ri + '-' + mi]);
           html += '<div style="display:flex;gap:4px;margin-top:3px;">'
-            + (isCurrent ? '' : '<button class="tourn-btn view" style="padding:3px 8px;font-size:10px;" onclick="tournPlayMatch(' + ri + ',' + mi + ')">&#x25B6; Play</button>')
-            + '<button class="tourn-btn view" style="padding:3px 8px;font-size:10px;" onclick="tournToggleDelay(' + ri + ',' + mi + ')">' + (isDelayed ? '&#x23EF; Undelay' : '&#x23F8; Delay') + '</button></div>';
-          if (isDelayed) html += '<div style="font-size:10px;color:var(--dim);">Delayed: plays last</div>';
+            + (isCurrent ? '' : '<button class="tourn-btn view" style="padding:3px 8px;font-size:12px;" onclick="tournPlayMatch(' + ri + ',' + mi + ')">&#x25B6; Play</button>')
+            + '<button class="tourn-btn view" style="padding:3px 8px;font-size:12px;" onclick="tournToggleDelay(' + ri + ',' + mi + ')">' + (isDelayed ? '&#x23EF; Undelay' : '&#x23F8; Delay') + '</button></div>';
+          if (isDelayed) html += '<div style="font-size:12px;color:var(--dim);">Delayed: plays last</div>';
         }
         html += '</div>';
       });
@@ -11492,11 +11657,11 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var isWin = (ti === winTeamIdx);
       return '<div class="summary-card' + (isWin ? ' winner-card' : '') + '" style="grid-column:span 1;">'
         + (isWin ? '<div class="summary-crown">&#x1F451;</div>' : '')
-        + '<div class="summary-player-name" style="font-size:12px;letter-spacing:3px;">' + matchCtx.teamNames[ti] + '</div>'
+        + '<div class="summary-player-name" style="font-size:12px;letter-spacing:3px;">' + escHtml(matchCtx.teamNames[ti]) + '</div>'
         + '<div style="font-family:\'Cinzel Decorative\',serif;font-size:16px;color:var(--gold);margin:6px 0;">' + (matchCtx.vsOne && ti === 1 ? (players[matchCtx.soloIdx] ? players[matchCtx.soloIdx].lp : 0) : matchCtx.separateLP ? team.reduce(function(a, k) { return a + (players[k] ? players[k].lp : 0); }, 0) : (teamLP[ti]||0)).toLocaleString() + ' LP</div>'
         + team.map(function(pi) {
             var p = players[pi];
-            return '<div style="font-family:\'Cinzel\',serif;font-size:10px;color:var(--dim);margin:3px 0;">' + (p ? escHtml(p.name) : '?') + '</div>';
+            return '<div style="font-family:\'Cinzel\',serif;font-size:12px;color:var(--dim);margin:3px 0;">' + (p ? escHtml(p.name) : '?') + '</div>';
           }).join('')
         + '</div>';
     }).join('');
@@ -12070,8 +12235,8 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     // Sound Pack selector
     var packHTML = '<div style="margin-bottom:12px;">'
       + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
-      + '<span style="font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;">Sound Pack</span>'
-      + (_soundPackLoading ? '<span style="font-size:9px;color:var(--gold);animation:pulse 1s ease infinite;">Loading...</span>' : '')
+      + '<span style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;">Sound Pack</span>'
+      + (_soundPackLoading ? '<span style="font-size:11px;color:var(--gold);animation:pulse 1s ease infinite;">Loading...</span>' : '')
       + '</div>'
       + '<select onchange="loadSoundPack(this.value)" style="width:100%;padding:6px 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text);font-size:12px;cursor:pointer;">'
       + '<option value=""' + (!_currentSoundPack ? ' selected' : '') + '>None (built-in only)</option>';
@@ -12097,13 +12262,13 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var fileLabel;
       if (isPack && _currentSoundPack) {
         var packName = _soundPacks.reduce(function(a,p){ return p.id === _currentSoundPack ? p.name : a; }, _currentSoundPack);
-        fileLabel = '<span style="font-family:monospace;font-size:10px;color:#ab88ff;flex:1;">&#x1F3B5; ' + packName + '</span>';
+        fileLabel = '<span style="font-family:monospace;font-size:12px;color:#ab88ff;flex:1;">&#x1F3B5; ' + packName + '</span>';
       } else if (hasFile) {
-        fileLabel = '<span style="font-family:monospace;font-size:10px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + mapped + '">' + mapped + '</span>';
+        fileLabel = '<span style="font-family:monospace;font-size:12px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + mapped + '">' + mapped + '</span>';
       } else {
         fileLabel = _builtinSoundsEnabled
-          ? '<span style="font-family:\'Cinzel\',serif;font-size:9px;color:#66bb6a;flex:1;">&#x2714; built-in</span>'
-          : '<span style="font-family:\'Cinzel\',serif;font-size:9px;color:var(--dim);flex:1;">— none —</span>';
+          ? '<span style="font-family:\'Cinzel\',serif;font-size:11px;color:#66bb6a;flex:1;">&#x2714; built-in</span>'
+          : '<span style="font-family:\'Cinzel\',serif;font-size:11px;color:var(--dim);flex:1;">— none —</span>';
       }
       return '<div class="sound-row">'
         + '<span class="sound-row-label">' + ev.label + '</span>'
@@ -12117,10 +12282,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var _userSoundFiles = _soundFiles.filter(function(f) { return f.indexOf('_pack_') !== 0; });
     if (_userSoundFiles.length) {
       container.innerHTML += '<div style="border-top:1px solid rgba(255,255,255,0.05);margin-top:8px;padding-top:8px;">'
-        + '<div style="font-family:\'Cinzel\',serif;font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">STORED FILES (' + _userSoundFiles.length + ')</div>'
+        + '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">STORED FILES (' + _userSoundFiles.length + ')</div>'
         + _userSoundFiles.map(function(f) {
             return '<div style="display:flex;align-items:center;gap:6px;padding:3px 0;">'
-              + '<span style="font-family:monospace;font-size:10px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;">' + f + '</span>'
+              + '<span style="font-family:monospace;font-size:12px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;">' + f + '</span>'
               + '<button class="sound-test-btn" onclick="deleteSoundFile(\''+f.replace(/'/g,"\\'")+'\')">&#x1F5D1;</button>'
               + '</div>';
           }).join('')
@@ -12155,8 +12320,8 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     // Sound Pack selector
     var packHTML = '<div style="margin-bottom:12px;">'
       + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
-      + '<span style="font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;">Sound Pack</span>'
-      + (_soundPackLoading ? '<span style="font-size:9px;color:var(--gold);animation:pulse 1s ease infinite;">Loading...</span>' : '')
+      + '<span style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;">Sound Pack</span>'
+      + (_soundPackLoading ? '<span style="font-size:11px;color:var(--gold);animation:pulse 1s ease infinite;">Loading...</span>' : '')
       + '</div>'
       + '<select onchange="loadSoundPack(this.value)" style="width:100%;padding:6px 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text);font-size:12px;cursor:pointer;">'
       + '<option value=""' + (!_currentSoundPack ? ' selected' : '') + '>None (built-in only)</option>';
@@ -12182,13 +12347,13 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var fileLabel;
       if (isPack && _currentSoundPack) {
         var packName = _soundPacks.reduce(function(a,p){ return p.id === _currentSoundPack ? p.name : a; }, _currentSoundPack);
-        fileLabel = '<span style="font-family:monospace;font-size:10px;color:#ab88ff;flex:1;">&#x1F3B5; ' + packName + '</span>';
+        fileLabel = '<span style="font-family:monospace;font-size:12px;color:#ab88ff;flex:1;">&#x1F3B5; ' + packName + '</span>';
       } else if (hasFile) {
-        fileLabel = '<span style="font-family:monospace;font-size:10px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + mapped + '">' + mapped + '</span>';
+        fileLabel = '<span style="font-family:monospace;font-size:12px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + mapped + '">' + mapped + '</span>';
       } else {
         fileLabel = _builtinSoundsEnabled
-          ? '<span style="font-family:\'Cinzel\',serif;font-size:9px;color:#66bb6a;flex:1;">&#x2714; built-in</span>'
-          : '<span style="font-family:\'Cinzel\',serif;font-size:9px;color:var(--dim);flex:1;">— none —</span>';
+          ? '<span style="font-family:\'Cinzel\',serif;font-size:11px;color:#66bb6a;flex:1;">&#x2714; built-in</span>'
+          : '<span style="font-family:\'Cinzel\',serif;font-size:11px;color:var(--dim);flex:1;">— none —</span>';
       }
       return '<div class="sound-row">'
         + '<span class="sound-row-label">' + ev.label + '</span>'
@@ -12202,10 +12367,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var _userSoundFiles = _soundFiles.filter(function(f) { return f.indexOf('_pack_') !== 0; });
     if (_userSoundFiles.length) {
       container.innerHTML += '<div style="border-top:1px solid rgba(255,255,255,0.05);margin-top:8px;padding-top:8px;">'
-        + '<div style="font-family:\'Cinzel\',serif;font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">STORED FILES (' + _userSoundFiles.length + ')</div>'
+        + '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">STORED FILES (' + _userSoundFiles.length + ')</div>'
         + _userSoundFiles.map(function(f) {
             return '<div style="display:flex;align-items:center;gap:6px;padding:3px 0;">'
-              + '<span style="font-family:monospace;font-size:10px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;">' + f + '</span>'
+              + '<span style="font-family:monospace;font-size:12px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;">' + f + '</span>'
               + '<button class="sound-test-btn" onclick="deleteSoundFile(\''+f.replace(/'/g,"\\'")+'\')">&#x1F5D1;</button>'
               + '</div>';
           }).join('')
@@ -12772,7 +12937,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     return true;
   }
   window.addEventListener('load', function() {
-    ['adjustLP', 'nextTurn', 'prevTurn', 'setPhase', 'advancePhase', 'toggleElim', 'surrenderPlayer', 'undoLP', 'secondChance', 'resetAllLP', 'confirmNewGame', 'resetGame', 'timerToggle', 'applyHalfLP',
+    ['adjustLP', 'openLpPad', 'nextTurn', 'prevTurn', 'setPhase', 'advancePhase', 'toggleElim', 'surrenderPlayer', 'undoLP', 'secondChance', 'resetAllLP', 'confirmNewGame', 'resetGame', 'timerToggle', 'applyHalfLP',
      'startBestOf', 'startTournament', 'startTeamBattle', 'startVsOne', 'startKoth', 'openDuelWizard', 'rosterOnNameChange', 'rematch', 'teamRematch', 'bestOfNextDuel', 'bo3NextGame', 'tournamentNextMatch', 'kothNextMatch', 'kothReplay', 'kothEditQueue', 'undoResult', 'toggleChainOverlay', 'chnPick', 'openFx', 'fxAdd', 'fxRemove'].forEach(function(n) {
       var f = window[n]; if (typeof f !== 'function') { console.warn('watch guard: no', n); return; }
       window[n] = function() { if (_watchOnly()) return; return f.apply(this, arguments); };
@@ -13572,7 +13737,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (card.banlist !== undefined) {
         banEl.innerHTML = _banBadgeHTML(card.banlist) + _genesysBadgeHTML(card.genesys || 0);
       } else {
-        banEl.innerHTML = '<span style="font-family:\'Cinzel\',serif;font-size:10px;color:var(--dim);letter-spacing:2px;">CHECKING BAN STATUS…</span>';
+        banEl.innerHTML = '<span style="font-family:\'Cinzel\',serif;font-size:12px;color:var(--dim);letter-spacing:2px;">CHECKING BAN STATUS…</span>';
         fetch('https://db.ygoprodeck.com/api/v7/cardinfo.php?id=' + card.id + '&misc=yes&format=genesys')
           .then(function(r){ return r.json(); })
           .then(function(d){
@@ -15533,7 +15698,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (!el) return;
     el.innerHTML = '';
     if (!cards.length) {
-      el.innerHTML = '<div style="font-family:\'Cinzel\',serif;font-size:9px;color:rgba(255,255,255,0.18);letter-spacing:2px;padding:20px 0;">Empty</div>';
+      el.innerHTML = '<div style="font-family:\'Cinzel\',serif;font-size:11px;color:rgba(255,255,255,0.18);letter-spacing:2px;padding:20px 0;">Empty</div>';
       return;
     }
     cards.forEach(function(card, i) {
@@ -15572,7 +15737,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (!el) return;
     el.innerHTML = '';
     if (!extra.length) {
-      el.innerHTML = '<div style="font-family:\'Cinzel\',serif;font-size:9px;color:rgba(255,255,255,0.18);letter-spacing:2px;padding:20px 0;">No Extra Deck cards</div>';
+      el.innerHTML = '<div style="font-family:\'Cinzel\',serif;font-size:11px;color:rgba(255,255,255,0.18);letter-spacing:2px;padding:20px 0;">No Extra Deck cards</div>';
       return;
     }
     // Show up to 5 extra deck cards (show unique cards, up to 5)
@@ -15646,7 +15811,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       Object.keys(attrMap).sort(function(a,b){ return attrMap[b]-attrMap[a]; }).forEach(function(attr) {
         var clr = attrColors[attr] || '#aaa';
         attrHtml += '<div class="cdeck-bar-row">'
-          + '<div class="cdeck-bar-label" style="color:' + clr + ';font-size:8px;">' + attr + '</div>'
+          + '<div class="cdeck-bar-label" style="color:' + clr + ';font-size:11px;">' + attr + '</div>'
           + '<div class="cdeck-bar-track"><div class="cdeck-bar-fill" style="width:' + Math.round(attrMap[attr]/monsters*100) + '%;background:' + clr + ';opacity:.7;"></div></div>'
           + '<div class="cdeck-bar-val">' + attrMap[attr] + '</div></div>';
       });
@@ -15685,14 +15850,14 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (aKeys.length) {
       extraHtml += '<div class="cdeck-chart-label" style="margin-top:10px;">Archetype</div>';
       aKeys.forEach(function(k){
-        extraHtml += '<div class="cdeck-bar-row"><div class="cdeck-bar-label" style="font-size:8px;" title="' + _escHtml(k) + '">' + _escHtml(k) + '</div>'
+        extraHtml += '<div class="cdeck-bar-row"><div class="cdeck-bar-label" style="font-size:11px;" title="' + _escHtml(k) + '">' + _escHtml(k) + '</div>'
           + '<div class="cdeck-bar-track"><div class="cdeck-bar-fill" style="width:' + Math.round(miniArch[k]/miniArchTot*100) + '%;background:#9a88ff;"></div></div>'
           + '<div class="cdeck-bar-val">' + miniArch[k] + '</div></div>';
       });
     }
     if (miniDraw + miniSearch + miniBoth) {
       extraHtml += '<div class="cdeck-chart-label" style="margin-top:10px;">Draw / Search (est.)</div>'
-        + '<div style="font-family:\'Cinzel\',serif;font-size:8px;letter-spacing:1px;line-height:2;">'
+        + '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:1px;line-height:2;">'
         + '<span style="color:#66ccff;">⬤ ' + miniDraw + ' Draw</span> &nbsp;'
         + '<span style="color:#66dd99;">⬤ ' + miniSearch + ' Search</span> &nbsp;'
         + '<span style="color:#ffcc55;">⬤ ' + miniBoth + ' Both</span></div>';
@@ -15710,7 +15875,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var banHtml = '';
     if (limited || semi || banned) {
       banHtml = '<div class="cdeck-chart-label" style="margin-top:10px;">Banlist Notes</div>'
-        + '<div style="font-family:\'Cinzel\',serif;font-size:8px;letter-spacing:1px;line-height:2;">';
+        + '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:1px;line-height:2;">';
       if (banned)  banHtml += '<span style="color:#ff6666;">⬤ ' + banned + ' Forbidden</span> &nbsp;';
       if (limited) banHtml += '<span style="color:#ffaa44;">⬤ ' + limited + ' Limited</span> &nbsp;';
       if (semi)    banHtml += '<span style="color:#ffee44;">⬤ ' + semi + ' Semi</span>';
@@ -19018,7 +19183,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     } else if (!_cardData) { _cardDataLoad().then(function (d) { if (d) { try { var fo = document.getElementById('forgeOverlay'); if (fo && fo.classList.contains('open')) forgeRenderRight(); } catch (e) {} } }); }
 
     if (!mc && !ec) {
-      body.innerHTML += '<div style="font-family:\'Cinzel\',serif;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.15);text-align:center;padding:24px 0;">Add cards to see analytics</div>';
+      body.innerHTML += '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:#b9b6d0;text-align:center;padding:24px 0;">Add cards to see analytics</div>';
       return;
     }
 
@@ -19251,7 +19416,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (_forgeSelectedCat && _forgeCategories[_forgeSelectedCat]) {
       var colorRow = document.createElement('div');
       colorRow.className = 'forge-color-row';
-      colorRow.innerHTML = '<span style="font-family:\'Cinzel\',serif;font-size:8px;color:var(--dim);letter-spacing:2px;">COLOR:</span>';
+      colorRow.innerHTML = '<span style="font-family:\'Cinzel\',serif;font-size:11px;color:var(--dim);letter-spacing:2px;">COLOR:</span>';
       ['#4488ff','#22ccaa','#9966ff','#ff4455','#ffcc22','#ff8833','#c9a227','#44cc77','#888aaa','#ff77bb','#44ccff','#ff6644'].forEach(function(col) {
         var dot = document.createElement('div');
         dot.className = 'forge-color-dot';
@@ -19266,7 +19431,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
       // Cards in selected category
       var secLbl = document.createElement('div');
-      secLbl.style.cssText = 'font-family:\'Cinzel\',serif;font-size:8px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:6px;';
+      secLbl.style.cssText = 'font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:6px;';
       secLbl.textContent = 'Cards in "'+_forgeSelectedCat+'"';
       body.appendChild(secLbl);
 
@@ -19435,7 +19600,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 99;
+  var APP_VERSION = 100;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -19580,16 +19745,14 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       var tag = document.activeElement ? document.activeElement.tagName : '';
       if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
       if (e.key === '?' || e.key === '/') { e.preventDefault(); openShortcutModal(); }
-      if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (players[activeTurn]) undoLP(activeTurn); }
+      if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undoLast(); }
       if ((e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleVoice(); }
     }, false);
   })();
 
   // Half LP
   function applyHalfLP(i) {
-    var lp = (gameMode === 'team' && teamLP.length && matchCtx && matchCtx.teams)
-      ? (matchCtx.teams[0].indexOf(i) !== -1 ? teamLP[0] : teamLP[1]) : players[i].lp;
-    var half = Math.floor(lp / 2);
+    var half = Math.floor(_curLP(i) / 2);
     if (half > 0) applyPreset(i, -half);
   }
 
@@ -20500,7 +20663,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (sel) {
       sel.innerHTML = '<option value="">— Add player —</option>'
         + rosterNames.map(function(n) {
-            return '<option value="' + n + '">' + _pickLabel(n) + '</option>';
+            return '<option value="' + escHtml(n) + '">' + escHtml(_pickLabel(n)) + '</option>';
           }).join('')
         + '<option value="__new__">＋ New Player</option>';
       sel.onchange = function() { _handleNewPlayerSelect(this); };
@@ -20513,7 +20676,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var container = document.getElementById('koth-queue');
     if (!container) return;
     if (!_kothQueue.length) {
-      container.innerHTML = '<div style="font-family:Cinzel,serif;font-size:10px;letter-spacing:2px;color:var(--dim);padding:10px 0;">Queue is empty \u2014 add players above</div>';
+      container.innerHTML = '<div style="font-family:Cinzel,serif;font-size:12px;letter-spacing:2px;color:var(--dim);padding:10px 0;">Queue is empty \u2014 add players above</div>';
       return;
     }
     container.innerHTML = _kothQueue.map(function(name, idx) {
@@ -20523,7 +20686,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         + ' ondrop="kothDrop(event,' + idx + ')">'
         + '<span class="koth-queue-drag">⠿</span>'
         + '<span class="koth-queue-pos">' + (idx + 1) + '</span>'
-        + '<span class="koth-queue-name">' + name + '</span>'
+        + '<span class="koth-queue-name">' + escHtml(name) + '</span>'
         + '<button class="koth-queue-del" onclick="kothRemove(' + idx + ')" title="Remove">✕</button>'
         + '</div>';
     }).join('');
@@ -20724,15 +20887,18 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       <div class="tutorial-slide-title">WELCOME</div>
       <div class="tutorial-slide-body">
         <strong style="color:var(--gold);">Y.U.G.I.O.H.</strong> <span class="app-ver" style="color:var(--gold);font-weight:700;"></span> keeps score for your Yu-Gi-Oh! duels.
-        <button class="tut-start" onclick="closeTutorial();openDuelWizard()">⚔️ Set up a duel</button>
-        <div style="font-size:16px;">New here? Tap that. You can take the tour later from the ✦ menu.<br>Built by <strong>BishopKngSlayer</strong> for the community.</div>
+        <div class="tut-pick">
+          <button class="tut-start" onclick="pickView(true)">Just keep score<small>Big life points and a few buttons</small></button>
+          <button class="tut-start" onclick="pickView(false)">Show me everything<small>Phases, timers, decks, stats</small></button>
+        </div>
+        <div style="font-size:16px;">You can switch at any time.<br>Built by <strong>BishopKngSlayer</strong> for the community.</div>
         <details class="tut-whats"><summary>🆕 What's New</summary>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="100"><span class="tut-ver">v100</span>&#x1F522; <strong>Number pad and Simple view</strong> — tap a life total and type the amount. Simple view (in 🎴 My duel) shows only names, life points, Undo and Next Turn, and there's a link to send a friend that opens that way</div>
           <div class="tut-new" data-since="97"><span class="tut-ver">v97</span>&#x2694;&#xFE0F; <strong>Easier setup</strong> — tap the big DUEL button, type each name or tap one, then tap who goes first. The name boxes work the same in every mode, and win records no longer move to whoever takes someone's seat</div>
           <div class="tut-new" data-since="94"><span class="tut-ver">v94</span>&#x1F3B4; <strong>My duel menu</strong> — one button for your room, sent results and whether Omega is online, plus timed effects, coin and dice. Tournament matches can be played on two phones, with match times and a judge call</div>
           <div class="tut-new" data-since="93"><span class="tut-ver">v93</span>&#x1F4BE; <strong>Duels survive a refresh</strong> — every mode picks up where it was. Undoing a knockout takes the result back, both players at 0 is a draw, and results show on both synced devices</div>
           <div class="tut-new" data-since="92"><span class="tut-ver">v92</span>&#x1F4E1; <strong>Synced rooms fixed</strong> — refreshing keeps you in the room, your opponent's changes reach the host, and a bar shows who is hosting, dueling or watching</div>
-          <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search sits in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
         </div>
         </details>
       </div>
@@ -20742,8 +20908,8 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       <div class="tutorial-slide-icon">❤️</div>
       <div class="tutorial-slide-title">LIFE POINTS</div>
       <div class="tutorial-slide-body">
-        Tap <strong>−</strong> or <strong>+</strong> on any player card to open damage/heal panels. Use preset buttons or type a custom amount.<br><br>
-        <kbd>Ctrl+Z</kbd> to undo the last LP change.
+        <strong>Tap the life total</strong> for a number pad: type the amount, then Lose or Gain. <strong>−</strong> and <strong>+</strong> open the full damage and heal panels.<br><br>
+        <strong>↩ Undo</strong> (or <kbd>Ctrl+Z</kbd>) takes back the last change. For a simpler screen: 🎴 My duel → Simple view.
       </div>
     </div>
 
@@ -20983,15 +21149,15 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   <div class="transfer-wrap">
     <div class="transfer-title">⇄ LP Transfer</div>
     <div class="transfer-row">
-      <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);white-space:nowrap;">FROM</span>
+      <span style="font-family:'Cinzel',serif;font-size:12px;color:var(--dim);white-space:nowrap;">FROM</span>
       <select class="transfer-select" id="transferFrom"></select>
     </div>
     <div class="transfer-row">
-      <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);white-space:nowrap;">TO</span>
+      <span style="font-family:'Cinzel',serif;font-size:12px;color:var(--dim);white-space:nowrap;">TO</span>
       <select class="transfer-select" id="transferTo"></select>
     </div>
     <div class="transfer-row">
-      <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--dim);white-space:nowrap;">AMT</span>
+      <span style="font-family:'Cinzel',serif;font-size:12px;color:var(--dim);white-space:nowrap;">AMT</span>
       <input type="number" class="transfer-input" id="transferAmt" placeholder="LP" min="1" onkeydown="if(event.key==='Enter')doTransfer()">
     </div>
     <button class="transfer-go" onclick="doTransfer()">Transfer LP</button>

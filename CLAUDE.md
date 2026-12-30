@@ -176,3 +176,12 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
   - Tutorial: first slide has "Set up a duel"; What's New is a closed `<details>`; the dots and buttons (`.tutorial-foot`) stick to the bottom.
   - Test t97 (5 sizes). The button pulses, so tap it by position in Playwright (`click` waits for it to stop moving).
 - (v98) `_boardUnplayed(o)`: autosave no longer restores a match that was set up but never played (no names, or left for 30+ minutes). Any open match mode hides the DUEL button, so a forgotten Best of 3 came back on every visit with no way to start. (v99) Duel rooms too: their link opens them again.
+- (v100) **Simple view, number pad, readable text + two audits.**
+  - **Number pad** `openLpPad(i, side)` (`#lpPadModal`): any tap on `.lp-display`. `_curLP(i)` = the life points a player is really on (team pool, own, or 2-on-1 solo). Use it instead of picking `teamLP[...]` by hand: `updateLPDisplay` did that and showed NaN for the solo player.
+  - **Simple view** (`ygo_simple`, `setSimple`, `body.simple`; forces touch layout): CSS hides everything but names, LP, Lose / Gain, Undo, Next Turn, More. The menu (`_dmRender`) gets a "More" section and a View switch. New board buttons need a decision: add them to the `body.simple` hide list or they show up there. `?simple=1` (`simpleLink`, "Send simple link") opens it with the names screen and no tour. Tips: `_TIPS`, `ygo_tips_done`. First visit asks "Just keep score / Show me everything" (`pickView`).
+  - `undoLast()` = the last hit, whoever took it (Ctrl+Z used to undo the active player's).
+  - **Turn passes on** when the active player is knocked out and the duel continues (`_turnSkipOut`, 1.5 s, given back by `_turnBack` on undo).
+  - `--dim` is now #a5a5d2 (was about 3:1). No text under 11px outside the Hand Lab's card labels; keep it that way. `escHtml` also escapes `"`; use it for every name put in HTML.
+  - `_fabDock` measures the first VISIBLE `.btn` in the bar (the hidden Simple buttons put the ✦ at the top of the screen).
+  - Audit tools: t100, `look.js` (contrast / tiny text / small taps / cut-off / Esc for every panel in 5 views), `monkey.js <seed>` (random play in 8 modes x 2 views with refreshes; board must stay valid).
+
