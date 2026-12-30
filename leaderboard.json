@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T02:03:43.330Z",
+  "updated": "2026-12-30T02:06:29.222Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -80,6 +80,17 @@
     },
     {
       "rank": 5,
+      "name": "Hydrakura",
+      "rating": 1521,
+      "points": 150,
+      "wins": 5,
+      "losses": 3,
+      "tier": "Silver",
+      "ranked": true,
+      "linked": true
+    },
+    {
+      "rank": 6,
       "name": "MikeEst95",
       "rating": 1517,
       "points": 130,
@@ -90,7 +101,7 @@
       "linked": true
     },
     {
-      "rank": 6,
+      "rank": 7,
       "name": "Quann",
       "rating": 1514,
       "points": 150,
@@ -99,17 +110,6 @@
       "tier": "Silver",
       "ranked": true,
       "linked": false
-    },
-    {
-      "rank": 7,
-      "name": "Hydrakura",
-      "rating": 1511,
-      "points": 140,
-      "wins": 4,
-      "losses": 3,
-      "tier": "Silver",
-      "ranked": true,
-      "linked": true
     },
     {
       "rank": 8,
@@ -158,10 +158,10 @@
     {
       "rank": 12,
       "name": "MacMetaslayerUDC",
-      "rating": 1383,
+      "rating": 1373,
       "points": 300,
       "wins": 27,
-      "losses": 46,
+      "losses": 47,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -412,6 +412,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "Hydrakura defeated MacMetaslayerUDC. Hydrakura +10 pts, rating ±10. Hydrakura has earned from MacMetaslayerUDC 3/3 times this month.",
+      "at": "2026-12-30 02:06:16Z"
+    },
+    {
+      "kind": "rated",
       "summary": "MacMetaslayerUDC defeated KamesCardShop. MacMetaslayerUDC +10 pts, rating ±23. MacMetaslayerUDC has earned from KamesCardShop 2/3 times this month.",
       "at": "2026-12-29 04:11:48Z"
     },
@@ -454,11 +459,6 @@
       "kind": "rated",
       "summary": "BishopKngSlayer defeated MacMetaslayerUDC. BishopKngSlayer +0 pts (monthly cap), rating ±11. BishopKngSlayer has earned from MacMetaslayerUDC 3/3 times this month.",
       "at": "2026-12-25 20:08:17Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "BishopKngSlayer defeated MacMetaslayerUDC. BishopKngSlayer +10 pts, rating ±13. BishopKngSlayer has earned from MacMetaslayerUDC 3/3 times this month.",
-      "at": "2026-12-25 06:13:54Z"
     }
   ]
 }
