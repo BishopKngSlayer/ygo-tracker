@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T02:20:46.041Z",
+  "updated": "2026-12-30T02:25:31.411Z",
   "month": "2026-12",
   "rules": {
     "cap": 3,
@@ -158,10 +158,10 @@
     {
       "rank": 12,
       "name": "MacMetaslayerUDC",
-      "rating": 1363,
+      "rating": 1354,
       "points": 300,
       "wins": 27,
-      "losses": 48,
+      "losses": 49,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -190,6 +190,17 @@
     },
     {
       "rank": null,
+      "name": "Fang King",
+      "rating": 1537,
+      "points": 130,
+      "wins": 3,
+      "losses": 0,
+      "tier": null,
+      "ranked": false,
+      "linked": false
+    },
+    {
+      "rank": null,
       "name": "Russell",
       "rating": 1473,
       "points": 110,
@@ -206,17 +217,6 @@
       "points": 110,
       "wins": 1,
       "losses": 1,
-      "tier": null,
-      "ranked": false,
-      "linked": false
-    },
-    {
-      "rank": null,
-      "name": "Fang King",
-      "rating": 1528,
-      "points": 120,
-      "wins": 2,
-      "losses": 0,
       "tier": null,
       "ranked": false,
       "linked": false
@@ -412,6 +412,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "Fang King defeated MacMetaslayerUDC. Fang King +10 pts, rating ±9. Fang King has earned from MacMetaslayerUDC 1/3 times this month.",
+      "at": "2026-12-30 02:23:25Z"
+    },
+    {
+      "kind": "rated",
       "summary": "D_Brah defeated MikeEst95. D_Brah +10 pts, rating ±15. D_Brah has earned from MikeEst95 1/3 times this month.",
       "at": "2026-12-30 02:14:57Z"
     },
@@ -454,11 +459,6 @@
       "kind": "rated",
       "summary": "wolfmaster defeated BishopKngSlayer. wolfmaster +10 pts, rating ±12. wolfmaster has earned from BishopKngSlayer 2/3 times this month.",
       "at": "2026-12-28 06:53:52Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated BishopKngSlayer. MacMetaslayerUDC +10 pts, rating ±21. MacMetaslayerUDC has earned from BishopKngSlayer 2/3 times this month.",
-      "at": "2026-12-26 22:07:30Z"
     }
   ]
 }
