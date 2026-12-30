@@ -317,7 +317,7 @@
   .duel-radial-item {
     position: absolute;
     left: 0; top: 0;
-    width: 72px; height: 72px; margin: -36px 0 0 -36px;
+    width: 92px; height: 92px; margin: -46px 0 0 -46px;
     border-radius: 50%;
     background: rgba(13,13,26,0.94);
     border: 1.5px solid rgba(201,162,39,0.35);
@@ -340,9 +340,9 @@
   .duel-radial-item:active { transform: translate(var(--tx), var(--ty)) scale(0.9) !important; }
   .duel-radial-item .dri-icon { font-size: 24px; line-height: 1; }
   .duel-radial-item .dri-label {
-    font-family: 'Cinzel', serif; font-size: 7px; font-weight: 600;
-    letter-spacing: 1px; text-transform: uppercase;
-    margin-top: 3px; color: var(--dim); white-space: nowrap;
+    font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: .3px; text-align: center; line-height: 1.1;
+    margin-top: 3px; color: var(--dim);
     transition: color 0.2s;
   }
   .duel-radial-item:hover .dri-label { color: var(--gold-light); }
@@ -360,9 +360,7 @@
   .duel-radial-item[data-accent="purple"] { border-color: rgba(180,120,255,0.5); }
   .duel-radial-item[data-accent="purple"] .dri-label { color: #bb99ff; }
   @media (max-width: 480px) {
-    .duel-radial-item { width: 62px; height: 62px; margin: -31px 0 0 -31px; }
-    .duel-radial-item .dri-icon { font-size: 20px; }
-    .duel-radial-item .dri-label { font-size: 6px; }
+    .duel-radial-item .dri-icon { font-size: 22px; }
     .duel-radial-center { font-size: 11px; letter-spacing: 3px; }
   }
 
@@ -528,6 +526,11 @@
   .duel-start-btn:active { transform: translate(-50%, -50%) scale(0.96); }
   /* (v70) The DUEL button sits in the bottom bar so it no longer covers names, LP or buttons. While its duel-type
      picker is open it moves back to the middle of the screen as the picker's hub (it is moved to <body> then). */
+  /* (v97) before a duel it sits in the middle of the board and pulses; `_duelBtnPlace()` moves it to the bar as soon as play starts */
+  .duel-start-btn.big { min-width:min(260px, 70vw); min-height:88px; padding:14px 30px; font-size:clamp(24px, 3.4vw, 34px); letter-spacing:5px; z-index:60; animation:duelBreathe 1.8s ease-in-out infinite; }
+  .duel-start-btn.hub { padding:12px 22px; font-size:17px; letter-spacing:1.5px; white-space:nowrap; }
+  .duel-start-btn small { display:block; margin-top:3px; font:600 15px 'Rajdhani',sans-serif; letter-spacing:.4px; text-transform:none; }
+  @keyframes duelBreathe { 0%,100% { transform:translate(-50%,-50%) scale(1); } 50% { transform:translate(-50%,-50%) scale(1.07); } }
   .turn-controls .duel-start-btn { position:relative; top:auto; left:auto; transform:none; padding:8px 18px; font-size:13px; letter-spacing:3px; border-radius:24px; align-self:center; white-space:nowrap; }
   .turn-controls .duel-start-btn:hover { transform:scale(1.04); }
   .turn-controls .duel-start-btn:active { transform:scale(0.96); }
@@ -2014,6 +2017,23 @@
     align-items: center; justify-content: center;
   }
   #duelWizard.open { display: flex; animation: fadeIn 0.2s ease; }
+  /* (v97) name boxes: type a name or tap one. The <select> behind a box in the other modes only stores the value. */
+  .nb-src { display:none !important; }
+  .nb { flex:1; min-width:0; width:100%; min-height:48px; box-sizing:border-box; padding:8px 14px; border-radius:8px; outline:none;
+    background:rgba(255,255,255,.07); border:1.5px solid rgba(201,162,39,.4); color:#fff; font-family:'Rajdhani',sans-serif; font-size:19px; font-weight:600; }
+  .nb::placeholder { color:#a9a6c4; font-weight:400; opacity:1; } .nb:focus { border-color:var(--gold); background:rgba(201,162,39,.12); }
+  .nb.dup { border-color:#ff6b6b; }
+  .nb-tips { flex-basis:100%; width:100%; display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; } .nb-tips:empty { display:none; }
+  .nb-tips button { min-height:40px; max-width:100%; padding:4px 14px; border-radius:99px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); color:#eee8dc; font-family:'Rajdhani',sans-serif; font-size:16px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wz-help { text-align:center; font-family:'Rajdhani',sans-serif; font-size:16px; color:#c9c5dc; margin:-4px 0 12px; }
+  .wz-p { margin:0 0 14px; } .wz-p label { display:block; margin:0 0 5px; font-family:'Rajdhani',sans-serif; font-size:16px; color:var(--gold-light); }
+  .wz-p .nb-row { display:flex; gap:8px; } .wz-p .wz-x { min-width:48px; min-height:48px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background:none; color:#ddd; font-size:16px; cursor:pointer; }
+  .wz-add { display:block; width:100%; min-height:44px; border-radius:8px; border:1px dashed rgba(201,162,39,.45); background:none; color:var(--gold-light); font-family:'Rajdhani',sans-serif; font-size:16px; cursor:pointer; }
+  .wz-go { display:grid; gap:10px; margin:4px 0 14px; } .wz-go:empty { display:none; }
+  .wz-go button { min-height:56px; padding:6px 14px; border-radius:10px; border:1.5px solid rgba(201,162,39,.6); background:rgba(201,162,39,.14); color:#fff; font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:600; cursor:pointer; overflow-wrap:anywhere; }
+  #duelWizard .wizard-progress { display:none; }
+  #duelWizard .wizard-section-title { font-size:18px; } #duelWizard .wizard-nav .btn { min-height:48px; font-size:14px; } #duelWizard .wizard-close { min-width:44px; min-height:44px; }
+  body:has(#duelWizard.open) .radial-fab, body:has(#tutorialOverlay.open) .radial-fab { display:none; }
   .wizard-wrap {
     background: rgba(8,8,20,0.98); border: 1px solid rgba(201,162,39,0.35);
     border-radius: 10px; width: min(480px, 94vw); max-height: 90vh;
@@ -4223,12 +4243,16 @@
     transition:all 0.2s; cursor:pointer;
   }
   .tutorial-dot.active { background:var(--gold); transform:scale(1.3); }
+  .tutorial-foot { position:sticky; bottom:0; z-index:2; width:100%; padding:14px 0 12px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(transparent, #04040a 16px); }
+  .tutorial-foot .tutorial-dots { margin:6px 0 10px; }
+  .tut-start { display:block; width:100%; max-width:380px; min-height:60px; margin:16px auto; border-radius:12px; border:2px solid var(--gold); background:rgba(201,162,39,.2); color:#fff; font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; cursor:pointer; }
+  .tut-whats { margin-top:14px; font-size:17px; } .tut-whats summary { min-height:44px; line-height:44px; cursor:pointer; color:var(--gold); }
   .tutorial-nav {
     display:flex; gap:14px; align-items:center;
   }
   .tutorial-nav-btn {
     font-family:'Cinzel',serif; font-size:14px; letter-spacing:2px;
-    padding:12px 28px; border-radius:6px; cursor:pointer; transition:all 0.15s;
+    padding:12px 28px; min-height:44px; border-radius:6px; cursor:pointer; transition:all 0.15s;
     border:1px solid rgba(201,162,39,0.4); background:rgba(201,162,39,0.08); color:var(--gold);
   }
   .tutorial-nav-btn:hover { background:rgba(201,162,39,0.18); }
@@ -4660,10 +4684,10 @@
 <button class="duel-start-btn" id="duelStartBtn" title="Start a new duel">⚔️ DUEL</button>
 <div class="duel-radial-backdrop" id="duelRadialBackdrop" onclick="closeDuelRadial()"></div>
 <div class="duel-radial-ring" id="duelRadialRing">
-  <div class="duel-radial-item" data-accent="blue" onclick="duelRadialPick('bestof')"><span class="dri-icon">🎮</span><span class="dri-label">Best of X</span></div>
+  <div class="duel-radial-item" data-accent="blue" onclick="duelRadialPick('bestof')"><span class="dri-icon">🎮</span><span class="dri-label">Best of<br>3 or 5</span></div>
   <div class="duel-radial-item" data-accent="gold" onclick="duelRadialPick('tournament')"><span class="dri-icon">🏆</span><span class="dri-label">Tournament</span></div>
-  <div class="duel-radial-item" data-accent="green" onclick="duelRadialPick('team')"><span class="dri-icon">🤝</span><span class="dri-label">Team Battle</span></div>
-  <div class="duel-radial-item" data-accent="purple" onclick="duelRadialPick('koth')"><span class="dri-icon">👑</span><span class="dri-label">King of Hill</span></div>
+  <div class="duel-radial-item" data-accent="green" onclick="duelRadialPick('team')"><span class="dri-icon">🤝</span><span class="dri-label">Team<br>Battle</span></div>
+  <div class="duel-radial-item" data-accent="purple" onclick="duelRadialPick('koth')"><span class="dri-icon">👑</span><span class="dri-label">King of<br>the Hill</span></div>
 </div>
 
 <div id="matchBanner">
@@ -4774,20 +4798,10 @@
 
     <!-- Step 1: Choose Players -->
     <div class="wizard-panel active" id="wstep-1">
-      <div class="wizard-section-title">Who's Dueling?</div>
-      <div style="display:flex;align-items:center;gap:10px;padding:4px 0 10px;">
-        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--dim);white-space:nowrap;">PLAYERS</span>
-        <select class="assign-select" id="wizPlayerCount" onchange="wizRenderSlots()" style="flex:1;max-width:80px;">
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-        </select>
-      </div>
-      <div class="assign-slots" id="wizSlots"></div>
+      <div class="wizard-section-title">Who's playing?</div>
+      <div class="wz-help">Type a name, or tap one from the list.</div>
+      <div id="wizSlots"></div>
+      <button class="wz-add" id="wizAdd" onclick="wizCount(1)">+ Add another player</button>
       <div class="wizard-nav">
         <button class="btn btn-dim" onclick="closeWizard()">Cancel</button>
         <button class="btn btn-gold" onclick="wizStep2()">Next ▶</button>
@@ -4798,11 +4812,13 @@
     <div class="wizard-panel" id="wstep-2">
       <div class="wizard-section-title">Who goes first?</div>
       <div id="wizLoser"></div>
+      <div class="wz-go" id="wizGo"></div>
+      <div class="wz-help" id="wizChance">Or let luck decide:</div>
       <div class="wz-methods" id="wizMethods">
         <button class="cd-btn coin" id="wizCoinBtn" onclick="wizFlipCoin()">🪙<span>Coin flip</span></button>
         <button class="cd-btn dice" id="wizDiceBtn" onclick="wizRollDice()">🎲<span>Dice roll</span></button>
         <button class="cd-btn dice" onclick="wizRandom()">🔀<span>Random</span></button>
-        <button class="cd-btn coin" onclick="wizManual()">✋<span>Choose</span></button>
+        <button class="cd-btn coin" id="wizManualBtn" onclick="wizManual()">✋<span>Choose</span></button>
       </div>
       <div id="wizCoinCall" class="wz-call"></div>
       <details class="wz-opts">
@@ -5077,7 +5093,7 @@
     <!-- Tournament -->
     <div class="mode-panel" id="mpanel-tournament">
       <div class="mode-section-title">Single Elimination Tournament</div>
-      <p class="mode-info">Choose how many participants, then select each one from the roster. Byes are assigned automatically for non-power-of-2 counts. The bracket posts to Discord as you play.</p>
+      <p class="mode-info">Choose how many participants, then type or tap each name. Byes are assigned automatically for non-power-of-2 counts. The bracket posts to Discord as you play.</p>
       <div id="tourn-discord"></div>
       <details style="margin:0 0 8px;font-size:12px;opacity:.9;">
         <summary style="cursor:pointer;">&#x1F511; Owner key <span id="tourn-key-state" style="opacity:.7;"></span></summary>
@@ -5109,7 +5125,7 @@
           <option value="bo3">Best of 3 — First to 2 wins advances</option>
         </select>
       </div>
-      <div id="tourn-slots" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;max-height:240px;overflow-y:auto;padding-right:4px;"></div>
+      <div id="tourn-slots" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;max-height:55vh;overflow-y:auto;padding-right:4px;"></div>
       <div class="mode-actions">
         <button class="btn btn-dim" onclick="closeModeModal()">Cancel</button>
         <button class="mode-start-btn" onclick="startTournament()">&#x1F3C6; Generate Bracket</button>
@@ -6307,6 +6323,20 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (cl.contains('bg-covered') !== cov) cl.toggle('bg-covered', cov);
     if (cl.contains('bg-hidden') !== hid) cl.toggle('bg-hidden', hid);
   }
+  /** Nothing has been played on this board yet. Read from the board itself, so the big button can't outlive the start of a duel. */
+  function _boardFresh() {
+    return !dueling && !timerRunning && !gameSeconds && globalTurnNum <= 1 && !gameLog.length
+      && players.every(function(p) { return !p.eliminated && p.lp === MAX_LP; }) && panelState.every(function(x) { return !x; });
+  }
+  /** Where the button belongs right now: hub of the type picker, big in the middle before a duel, otherwise in the bottom bar. */
+  function _duelBtnPlace() {
+    var b = document.getElementById('duelStartBtn'), bar = document.querySelector('.turn-controls'); if (!b || !bar) return;
+    if (_duelRadialOpen) { if (b.classList.contains('big')) b.classList.remove('big'); if (b.parentNode !== document.body) document.body.appendChild(b); return; }
+    var big = _duelBtnShouldShow() && _boardFresh();
+    if (b.classList.contains('big') !== big) { b.classList.toggle('big', big); b.innerHTML = big ? '⚔️ DUEL<small>Tap to set up</small>' : '⚔️ DUEL'; }
+    if (big) { if (b.parentNode !== document.body) document.body.appendChild(b); }
+    else if (b.parentNode !== bar) bar.insertBefore(b, bar.firstChild);
+  }
   function _syncDuelBtn() {
     var b = document.getElementById('duelStartBtn');
     if (!b) return;
@@ -6314,6 +6344,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (b.style.display !== dsp) b.style.display = dsp;
     if (show && b.style.visibility) b.style.visibility = '';
     if (!show && _duelRadialOpen && typeof closeDuelRadial === 'function') closeDuelRadial();
+    _duelBtnPlace();
   }
   (function () {
     var pending = false;
@@ -6941,8 +6972,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (ladderOpts) html += '<optgroup label="🏆 Ladder">' + ladderOpts + '</optgroup>';
       html += '<option value="__new__">➕ New Player…</option>';
       sel.innerHTML = html;
-      if (current && current !== '__new__') sel.value = current;
+      if (current && current !== '__new__') { if (!Array.from(sel.options).some(function(o) { return o.value === current; })) sel.add(new Option(current, current)); sel.value = current; }
     });
+    _nbAll();
   }
 
   function refreshAssignSlots() {
@@ -7078,10 +7110,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     // Reset to step 1
     _wizGoToStep(1);
     _wizWinnerIdx = -1;
-    // Set player count selector to current
-    var cs = document.getElementById('wizPlayerCount');
-    if (cs) cs.value = players.length;
-    wizRenderSlots();
+    wizRenderSlots(players.map(function(p) { return _nbDefault(p.name) ? '' : p.name; }));
     wiz.classList.add('open');
     // Hide duel start button for the duration of the duel
     _duelBtnVisible = false;
@@ -7108,146 +7137,115 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     });
   }
 
-  function wizRenderSlots() {
-    var count = parseInt(document.getElementById('wizPlayerCount').value) || 2;
-    var slots = document.getElementById('wizSlots');
-    if (!slots) return;
-    var rosterNames = Object.values(roster).map(function(r) { return r.name; }).sort(function(a,b) { return a.localeCompare(b); });
-    var currentNames = players.map(function(p) { return p.name; });
-    var prev = Array.from(slots.querySelectorAll('select')).map(function(s) { return s.value; });
-    if (!prev.length) prev = currentNames;
-    slots.innerHTML = '';
-    for (var i = 0; i < count; i++) {
-      var row = document.createElement('div');
-      row.className = 'assign-slot';
-      var num = document.createElement('span');
-      num.className = 'assign-num';
-      num.textContent = i + 1;
-      var sel = document.createElement('select');
-      sel.className = 'assign-select';
-      sel.setAttribute('data-slot', i);
-      sel.setAttribute('onchange', '_wizHandleAssignChange(this)');
-      row.appendChild(num);
-      row.appendChild(sel);
-      slots.appendChild(row);
-    }
-    _wizFillOptions(prev.slice(0, count));
+  function _wizNames() { return Array.from(document.querySelectorAll('#wizSlots .nb')).map(function(e) { return _nbClean(e.value); }); }
+  function wizRenderSlots(names) {
+    document.getElementById('wizSlots').innerHTML = names.map(function(n, i) {
+      return '<div class="wz-p"><label for="wizNm' + i + '">Player ' + (i + 1) + '</label><div class="nb-row"><input class="nb" id="wizNm' + i + '" type="text" maxlength="18" placeholder="Type name here" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" value="' + escHtml(n) + '">'
+        + (names.length > 2 ? '<button class="wz-x" onclick="wizCount(-1,' + i + ')" aria-label="Remove player ' + (i + 1) + '">✕</button>' : '') + '</div><div class="nb-tips"></div></div>';
+    }).join('');
+    document.getElementById('wizAdd').style.display = names.length < 8 ? '' : 'none';
+    var e = Array.from(document.querySelectorAll('#wizSlots .nb')).find(function(x) { return !x.value; });
+    if (e) _nbTips(e);   // names to tap are there straight away, without opening the keyboard
   }
+  function wizCount(by, at) { var n = _wizNames(); if (by > 0) n.push(''); else n.splice(at, 1); wizRenderSlots(n); }
 
-  function _wizFillOptions(prev) {
-    var slots = document.getElementById('wizSlots');
-    if (!slots) return;
-    var rosterNames = Object.values(roster).map(function(r) { return r.name; }).sort(function(a,b) { return a.localeCompare(b); });
-    // Build ladder lookup from leaderboard.js data
-    var ladderData = (window.YGOLeaderboard && YGOLeaderboard.get()) || null;
-    var ladderMap = {};  // normalized name → player obj
-    var ladderOnly = []; // names on ladder but NOT in roster
-    if (ladderData && ladderData.players) {
-      ladderData.players.forEach(function(p) {
-        ladderMap[p.name.trim().toLowerCase()] = p;
-      });
-      // Find ladder names not already in roster
-      var rosterLower = rosterNames.map(function(n) { return n.trim().toLowerCase(); });
-      ladderData.players.forEach(function(p) {
-        if (rosterLower.indexOf(p.name.trim().toLowerCase()) === -1) {
-          ladderOnly.push(p.name);
-        }
-      });
-      ladderOnly.sort(function(a,b) { return a.localeCompare(b); });
+  /* ── Name boxes (v97) ──
+     One way to enter a player everywhere: type a name, or tap a suggestion (recent players first, then roster and ladder).
+     New Duel has plain boxes. In the other modes and the Players panel `_nbAll()` puts a box in front of each player <select>;
+     the select stays (hidden) as the stored value, so the start functions are unchanged. */
+  var _nbTyped = [];   // typed in this session: kept in the pick lists when a panel is drawn again
+  function _nbDefault(n) { return /^Player \d+$/.test(n || ''); }
+  function _nbClean(v) {
+    v = String(v || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    var k = v.toLowerCase(); return (v && _allPickNames().find(function(n) { return n.trim().toLowerCase() === k; })) || v;
+  }
+  function _nbRecent(add) {
+    var r = []; try { r = JSON.parse(localStorage.getItem('ygo_recent_names')) || []; } catch (e) {}
+    if (add) {
+      add = add.filter(function(n) { return n && !_nbDefault(n); });
+      var ks = add.map(rosterKey); r = add.concat(r.filter(function(n) { return ks.indexOf(rosterKey(n)) < 0; })).slice(0, 12);
+      try { localStorage.setItem('ygo_recent_names', JSON.stringify(r)); } catch (e) {}
     }
-    function _wizBadge(name) {
-      var lp = ladderMap[name.trim().toLowerCase()];
-      if (!lp) return '';
-      var parts = [];
-      if (lp.linked) parts.push('🔗');
-      if (lp.ranked) parts.push('⚔️');
-      else parts.push('🏁 ' + (lp.wins + lp.losses) + '/' + ((ladderData.rules && ladderData.rules.placementGames) || 5));
-      if (lp.tier) parts.push(lp.tier);
-      return parts.length ? '  (' + parts.join(' · ') + ')' : '';
-    }
-    var selects = Array.from(slots.querySelectorAll('select'));
-    selects.forEach(function(sel, idx) {
-      var chosen = selects.map(function(s, si) { return si !== idx ? s.value : ''; }).filter(Boolean);
-      var current = prev && prev[idx] ? prev[idx] : '';
-      var html = '<option value="">— Select —</option>';
-      // Roster names (with ladder badges if applicable)
-      var rosterOpts = rosterNames
-          .filter(function(n) { return chosen.indexOf(n) === -1 || n === current; })
-          .map(function(n) {
-            return '<option value="' + escHtml(n) + '"' + (n === current ? ' selected' : '') + '>' + escHtml(n) + escHtml(_wizBadge(n)) + '</option>';
-          }).join('');
-      if (rosterOpts) html += '<optgroup label="Roster">' + rosterOpts + '</optgroup>';
-      // Ladder-only names (not in roster)
-      var ladderOpts = ladderOnly
-          .filter(function(n) { return chosen.indexOf(n) === -1 || n === current; })
-          .map(function(n) {
-            return '<option value="' + escHtml(n) + '"' + (n === current ? ' selected' : '') + '>' + escHtml(n) + escHtml(_wizBadge(n)) + '</option>';
-          }).join('');
-      if (ladderOpts) html += '<optgroup label="🏆 Ladder">' + ladderOpts + '</optgroup>';
-      html += '<option value="__new__">➕ New…</option>';
-      sel.innerHTML = html;
-      if (current && current !== '__new__') sel.value = current;
+    return r;
+  }
+  function _nbGroup(el) { return Array.from((el.closest('#wizSlots, #assignSlots, .mode-panel') || document).querySelectorAll('.nb')).filter(function(e) { return e.offsetParent; }); }
+  function _nbTips(el) {
+    var q = el.value.trim().toLowerCase(), taken = _nbGroup(el).filter(function(e) { return e !== el; }).map(function(e) { return rosterKey(e.value); });
+    if (el.dataset.add) taken = _kothQueue.map(rosterKey);
+    document.querySelectorAll('.nb-tips').forEach(function(t) { t.innerHTML = ''; });
+    var box = (el.closest('.wz-p') || el.parentNode).querySelector('.nb-tips'); if (!box) return;
+    var games = function(n) { var r = roster[rosterKey(n)]; return r ? (r.w || 0) + (r.l || 0) : 0; };
+    var all = _nbRecent().concat(_allPickNames().sort(function(a, b) { return games(b) - games(a) || a.localeCompare(b); })), seen = {};
+    var list = all.filter(function(n) { var k = rosterKey(n); if (seen[k] || taken.indexOf(k) >= 0 || _nbDefault(n)) return false; seen[k] = 1; return q ? k !== q && k.indexOf(q) >= 0 : true; });
+    if (q) list.sort(function(a, b) { return (rosterKey(a).indexOf(q) ? 1 : 0) - (rosterKey(b).indexOf(q) ? 1 : 0); });
+    list.slice(0, 6).forEach(function(n) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+      b.addEventListener('mousedown', function(e) { e.preventDefault(); });   // keep the keyboard as it is
+      b.onclick = function() { var typing = document.activeElement === el; el.value = n; _nbSet(el); _nbNext(el, typing); };
+      box.appendChild(b);
     });
   }
-
-  function _wizHandleAssignChange(sel) {
-    if (sel.value === '__new__') {
-      var inp = document.createElement('input');
-      inp.type = 'text'; inp.placeholder = 'Enter name…';
-      inp.className = 'assign-select';
-      inp.setAttribute('data-slot', sel.getAttribute('data-slot'));
-      inp.setAttribute('data-newplayer', '1');
-      inp.style.flex = '1';
-      sel.parentNode.replaceChild(inp, sel);
-      inp.focus();
-      inp.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') { e.preventDefault(); }
-      });
-    } else {
-      // Refresh other dropdowns to remove this pick
-      var slots = document.getElementById('wizSlots');
-      var prev = Array.from(slots.querySelectorAll('select, input[data-newplayer]')).map(function(s) { return s.value; });
-      _wizFillOptions(prev);
-    }
+  /** The next empty box gets the suggestions (and the cursor, if the keyboard is already up). */
+  function _nbNext(el, focus) {
+    if (el.dataset.add) { kothAddFromSelect(); _nbTips(el); return; }
+    var g = _nbGroup(el), n = g.slice(g.indexOf(el) + 1).concat(g).find(function(e) { return !e.value.trim() && e !== el; });
+    if (!n) { el.blur(); document.querySelectorAll('.nb-tips').forEach(function(t) { t.innerHTML = ''; }); return; }
+    if (focus) n.focus(); else _nbTips(n);
   }
+  function _nbSet(el) {
+    var v = _nbClean(el.value), sel = el._sel, g = _nbGroup(el), keys = g.map(function(e) { return rosterKey(e.value); });
+    if (!el.dataset.add) g.forEach(function(e, i) { e.classList.toggle('dup', !!keys[i] && keys.indexOf(keys[i]) !== keys.lastIndexOf(keys[i])); });
+    if (!sel) return;
+    if (!v && el.dataset.def) v = el.dataset.def;
+    if (v && !Array.from(sel.options).some(function(o) { return o.value === v; })) sel.add(new Option(v, v));
+    sel.value = v;
+  }
+  function _nbAll() {
+    document.querySelectorAll('#bo-p1, #bo-p2, #tourn-slots select, [id^="team-a-slot-"] select, [id^="team-b-slot-"] select, #team-b-solo-slot select, #koth-add-select, #assignSlots select').forEach(function(sel) {
+      var el = sel._nb;
+      if (!el) {
+        el = sel._nb = document.createElement('input'); el._sel = sel; el.type = 'text'; el.className = 'nb'; el.maxLength = 18; el.autocomplete = 'off'; el.spellcheck = false; el.setAttribute('autocapitalize', 'words'); el.enterKeyHint = 'next';
+        el.setAttribute('aria-label', 'Player name');
+        if (sel.id === 'koth-add-select') el.dataset.add = '1';
+        sel.classList.add('nb-src'); sel.parentNode.insertBefore(el, sel);
+        var t = document.createElement('div'); t.className = 'nb-tips'; sel.parentNode.appendChild(t);
+        sel.parentNode.style.flexWrap = 'wrap'; el.style.flexBasis = '55%';
+      }
+      if (document.activeElement === el) { _nbSet(el); return; }
+      var v = sel.value === '__new__' ? '' : sel.value;
+      el.dataset.def = _nbDefault(v) ? v : ''; el.placeholder = 'Type name here';
+      el.value = _nbDefault(v) ? '' : v;
+    });
+  }
+  document.addEventListener('focusin', function(e) {
+    var t = e.target; if (!t.classList) return;
+    if (t.classList.contains('nb')) _nbTips(t);
+    else if (t.classList.contains('player-name') && _nbDefault(t.value)) setTimeout(function() { try { t.setSelectionRange(0, 99); } catch (x) {} }, 0);   // "Player 1" on the board: typing replaces it
+  });
+  document.addEventListener('input', function(e) { if (e.target.classList && e.target.classList.contains('nb')) { _nbSet(e.target); _nbTips(e.target); } });
+  document.addEventListener('change', function(e) {
+    var t = e.target; if (!t.classList || !t.classList.contains('nb')) return;
+    var v = _nbClean(t.value); t.value = v; if (v && _nbTyped.indexOf(v) < 0) _nbTyped.push(v); _nbSet(t);
+  });
+  document.addEventListener('keydown', function(e) { var t = e.target; if (e.key === 'Enter' && t.classList && t.classList.contains('nb')) { e.preventDefault(); t.value = _nbClean(t.value); _nbSet(t); if (t.value) _nbNext(t, true); } });
 
   function wizStep2() {
-    // Apply players from step 1
-    var slots = document.getElementById('wizSlots');
-    var count = parseInt(document.getElementById('wizPlayerCount').value) || 2;
-    var names = [];
-    var els = slots.querySelectorAll('select, input[data-newplayer]');
-    els.forEach(function(el) {
-      var v = el.value.trim();
-      if (v && v !== '__new__') names.push(v);
-      else names.push('');
-    });
-    // Validate — need at least 2 named players
-    var filled = names.filter(Boolean);
-    if (filled.length < 2) {
-      showToast('Name at least 2 players to continue', 'warning');
-      return;
-    }
-    // Apply to game
-    if (count !== players.length) setPlayerCount(count);
+    var names = _wizNames(), keys = names.map(rosterKey), d = keys.findIndex(function(k, i) { return k && keys.indexOf(k) !== i; });
+    if (d >= 0) { showToast(names[d] + ' is in there twice. Change one of them.', 'warning'); return; }
+    if (names.length !== players.length) setPlayerCount(names.length);
     names.forEach(function(n, i) {
-      if (n && players[i]) {
-        if (n !== players[i].name) {
-          var old = players[i].name;
-          players[i].name = n;
-          // Auto-add to roster
-          var rk = rosterKey(n);
-          if (!roster[rk]) {
-            roster[rk] = { name: n, w: 0, l: 0, f: 0, duels: 0 };
-            rosterSave();
-          }
-          rosterOnNameChange_silent(i, old, n);
-        }
-      }
+      n = n || 'Player ' + (i + 1);   // left empty: play without a name
+      if (n === players[i].name) return;
+      var old = players[i].name; players[i].name = n;
+      if (!_nbDefault(n)) rosterOnNameChange_silent(i, old, n);
     });
+    _nbRecent(names); rosterSave();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     render();
     _wizShowStep2(null);
   }
+  /** 2 players: tap who starts, and the duel begins. */
+  function wizGo(i) { _wizTok++; _wizOrder = [i, 1 - i]; wizStartDuel(); }
 
   /* ── Who goes first (v91) ──
      Used by the New Duel wizard (steps 2-3) and, on its own, at the start of every other duel: `askFirst()` is called by
@@ -7282,6 +7280,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     document.querySelector('#duelWizard .wizard-progress').style.display = _wizFirstOnly ? 'none' : '';
     document.getElementById('wizBack1').style.display = _wizFirstOnly ? 'none' : '';
     document.getElementById('wizCoinBtn').style.display = two ? '' : 'none';
+    document.getElementById('wizManualBtn').style.display = two ? 'none' : '';
+    document.getElementById('wizChance').style.display = two ? '' : 'none';
+    document.getElementById('wizGo').innerHTML = two ? [0, 1].map(function(i) { return '<button onclick="wizGo(' + i + ')">▶ ' + _wizNm(i) + ' goes first</button>'; }).join('') : '';
     document.getElementById('wizLoser').innerHTML = li < 0 ? '' : '<button class="wz-loser" onclick="wizLoserPick(' + li + ')">⚖️ <b>' + _wizNm(li) + '</b> lost the last duel and chooses</button>';
     document.getElementById('wizRollResults').innerHTML = '';
     _wizCall();
@@ -8963,15 +8964,15 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
     /* keep duel button visible on top as the center hub, relabel as Quick Duel (it lives in the bottom bar otherwise) */
     if (duelBtn) {
-      if (duelBtn.parentNode !== document.body) document.body.appendChild(duelBtn);
+      _duelBtnPlace();
       duelBtn.style.zIndex = '10002';
       duelBtn.style.animation = 'none';
-      duelBtn.textContent = '⚔️ QUICK DUEL';
+      duelBtn.innerHTML = '⚔️ QUICK DUEL<small>Tap to start</small>'; duelBtn.classList.add('hub');
     }
 
     /* position items in a circle centered on screen */
     var isMobile = window.innerWidth <= 480;
-    var radius = isMobile ? 130 : 170;
+    var radius = isMobile ? 150 : 190;
     /* 12 o'clock start; with 4 items use the diagonals so none sit beside the wide center pill */
     var startAngle = (count === 4) ? -135 : -90;
     var angleStep = 360 / count;
@@ -9004,10 +9005,10 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
     /* restore duel button z-index, label, and pulse animation, and put it back in the bottom bar */
     if (duelBtn) {
-      _duelBtnToBar();
       duelBtn.style.zIndex = '';
       duelBtn.style.animation = '';
-      duelBtn.textContent = '⚔️ DUEL';
+      duelBtn.textContent = '⚔️ DUEL'; duelBtn.classList.remove('hub');
+      _duelBtnPlace();
     }
   }
 
@@ -9256,15 +9257,11 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var newKey  = rosterKey(newName);
     players[i].name = newName;
     updateTurnLabel();
-    if (roster[oldKey] && oldKey !== newKey) {
-      if (roster[newKey]) {
-        roster[newKey].w     = (roster[newKey].w||0) + (roster[oldKey].w||0);
-        roster[newKey].l     = (roster[newKey].l||0) + (roster[oldKey].l||0);
-        roster[newKey].duels = roster[newKey].w + roster[newKey].l;
-      } else {
-        roster[newKey] = Object.assign({}, roster[oldKey], {name:newName.trim()});
-      }
-      delete roster[oldKey];
+    // Someone else sits down: their own record is used and nobody's is moved. (Renaming a person is done in the Roster.)
+    if (oldKey !== newKey && !roster[newKey]) {
+      var was = roster[oldKey];
+      if (was && !(was.w || was.l || was.f || was.duels)) delete roster[oldKey];   // a name nobody has played under yet: a typo being fixed
+      roster[newKey] = { name: newName.trim(), w: 0, l: 0, f: 0, duels: 0 };
     }
     matchRecord[i] = roster[newKey] ? {w:roster[newKey].w, l:roster[newKey].l} : {w:0, l:0};
     rosterSave();
@@ -9621,19 +9618,14 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
 
 
-  // silent version of rosterOnNameChange — migrates roster key without calling render()
+  // silent version of rosterOnNameChange (no render)
   function rosterOnNameChange_silent(i, oldName, newName) {
     var oldKey = rosterKey(oldName);
     var newKey = rosterKey(newName);
-    if (roster[oldKey] && oldKey !== newKey) {
-      if (roster[newKey]) {
-        roster[newKey].w     = (roster[newKey].w||0) + (roster[oldKey].w||0);
-        roster[newKey].l     = (roster[newKey].l||0) + (roster[oldKey].l||0);
-        roster[newKey].duels = roster[newKey].w + roster[newKey].l;
-      } else {
-        roster[newKey] = Object.assign({}, roster[oldKey], {name: newName.trim()});
-      }
-      delete roster[oldKey];
+    if (oldKey !== newKey && !roster[newKey]) {
+      var was = roster[oldKey];
+      if (was && !(was.w || was.l || was.f || was.duels)) delete roster[oldKey];   // a name nobody has played under yet: a typo being fixed
+      roster[newKey] = { name: newName.trim(), w: 0, l: 0, f: 0, duels: 0 };
     }
     matchRecord[i] = roster[newKey] ? {w:roster[newKey].w, l:roster[newKey].l} : {w:0, l:0};
   }
@@ -9882,8 +9874,9 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
      only exist on the ladder (they joined in Discord, or played at a tournament) are always in the list. */
   function _addLadderNames(list) {
     var d = window.YGOLeaderboard && YGOLeaderboard.get();
-    if (!d || !d.players) return list;
     var have = {}; list.forEach(function (n) { have[String(n).trim().toLowerCase()] = 1; });
+    _nbTyped.forEach(function (n) { var k = n.toLowerCase(); if (!have[k]) { have[k] = 1; list.push(n); } });
+    if (!d || !d.players) return list;
     d.players.forEach(function (p) { var k = String(p.name).trim().toLowerCase(); if (!have[k]) { have[k] = 1; list.push(p.name); } });
     return list;
   }
@@ -9984,6 +9977,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         solSel.onchange = function() { _handleNewPlayerSelect(this); };
       }
     }
+    _nbAll();
   }
 
   // ── Best of X ───────────────────────────────
@@ -10827,8 +10821,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ━━ BOTTOM BAR DOCKING (v70): the DUEL button and the ✦ menu live in the bottom bar instead of over the board ━━ */
   function _duelBtnToBar() {
-    var btn = document.getElementById('duelStartBtn'), bar = document.querySelector('.turn-controls');
-    if (btn && bar && btn.parentNode !== bar) bar.insertBefore(btn, bar.firstChild);
+    _duelBtnPlace();
   }
   var _fabKey = '';
   function _fabDock() {
@@ -10913,6 +10906,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       if (current) sel.value = current;
       sel.onchange = function() { _handleNewPlayerSelect(this); refreshTournamentSlots(); };
     });
+    _nbAll();
   }
 
   function refreshTournamentSlots() {
@@ -19433,7 +19427,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 96;
+  var APP_VERSION = 97;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
@@ -19487,7 +19481,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     var prev = document.getElementById('tutorialPrevBtn');
     var next = document.getElementById('tutorialNextBtn');
     if (prev) prev.style.display = n > 0 ? '' : 'none';
-    if (next) next.textContent = n >= _tutorialTotal - 1 ? 'Let\'s Duel! ▶' : 'Next ▶';
+    if (next) next.textContent = n >= _tutorialTotal - 1 ? 'Let\'s Duel! ▶' : n ? 'Next ▶' : 'Take the tour ▶';
   }
 
   function _renderTutorialDots() {
@@ -20503,6 +20497,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
         + '<option value="__new__">＋ New Player</option>';
       sel.onchange = function() { _handleNewPlayerSelect(this); };
     }
+    _nbAll();
     _renderKothQueue();
   }
 
@@ -20532,7 +20527,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     if (!name) return;
     if (_kothQueue.indexOf(name) >= 0) { showToast(name + ' is already in the queue', 'warning'); return; }
     _kothQueue.push(name);
-    if (sel) sel.value = '';
+    if (sel) { sel.value = ''; if (sel._nb) sel._nb.value = ''; }
     _renderKothQueue();
   }
 
@@ -20720,17 +20715,18 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
     <div class="tutorial-slide active" data-slide="0">
       <div class="tutorial-slide-title">WELCOME</div>
       <div class="tutorial-slide-body">
-        Welcome to <strong style="color:var(--gold);">Y.U.G.I.O.H.</strong> <span class="app-ver" style="color:var(--gold);font-weight:700;"></span> — the Yu-Gi-Oh Unified Gameplay Identifier and Operation Hub.<br><br>
-        Built by <strong>BishopKngSlayer</strong> for the community. Let's walk through the features.<br><br>
-        <strong style="color:var(--gold);">🆕 What's New</strong><br>
+        <strong style="color:var(--gold);">Y.U.G.I.O.H.</strong> <span class="app-ver" style="color:var(--gold);font-weight:700;"></span> keeps score for your Yu-Gi-Oh! duels.
+        <button class="tut-start" onclick="closeTutorial();openDuelWizard()">⚔️ Set up a duel</button>
+        <div style="font-size:16px;">New here? Tap that. You can take the tour later from the ✦ menu.<br>Built by <strong>BishopKngSlayer</strong> for the community.</div>
+        <details class="tut-whats"><summary>🆕 What's New</summary>
         <div class="tut-list" id="tutWhatsNew">
+          <div class="tut-new" data-since="97"><span class="tut-ver">v97</span>&#x2694;&#xFE0F; <strong>Easier setup</strong> — tap the big DUEL button, type each name or tap one, then tap who goes first. The name boxes work the same in every mode, and win records no longer move to whoever takes someone's seat</div>
           <div class="tut-new" data-since="94"><span class="tut-ver">v94</span>&#x1F3B4; <strong>My duel menu</strong> — one button for your room, sent results and whether Omega is online, plus timed effects, coin and dice. Tournament matches can be played on two phones, with match times and a judge call</div>
           <div class="tut-new" data-since="93"><span class="tut-ver">v93</span>&#x1F4BE; <strong>Duels survive a refresh</strong> — every mode picks up where it was. Undoing a knockout takes the result back, both players at 0 is a draw, and results show on both synced devices</div>
           <div class="tut-new" data-since="92"><span class="tut-ver">v92</span>&#x1F4E1; <strong>Synced rooms fixed</strong> — refreshing keeps you in the room, your opponent's changes reach the host, and a bar shows who is hosting, dueling or watching</div>
           <div class="tut-new" data-since="91"><span class="tut-ver">v91</span>&#x1FA99; <strong>Who goes first is back</strong> — every duel starts with a coin flip, dice roll, random order or your own pick. 🔍 card search sits in the top bar, phases get their own banner, and the screen stays on while the tracker is open</div>
-          <div class="tut-new" data-since="89"><span class="tut-ver">v89</span>&#x1F441; <strong>Hand Lab reveals &amp; single picks</strong> — reveal effects ask you to tap the revealed card first, “Deck or GY” and “1 X or 1 Y” searches take one card, and “add it or send it to the GY” lets you choose</div>
         </div>
-        <div class="tut-note">Shows changes from the last 30 versions.</div>
+        </details>
       </div>
     </div>
 
@@ -20935,11 +20931,13 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       </div>
     </div>
 
+    <div class="tutorial-foot">
     <div class="tutorial-dots" id="tutorialDots"></div>
     <div class="tutorial-nav">
       <button class="tutorial-nav-btn skip" onclick="closeTutorial()">Skip</button>
       <button class="tutorial-nav-btn" id="tutorialPrevBtn" onclick="tutorialPrev()" style="display:none;">◀ Back</button>
       <button class="tutorial-nav-btn" id="tutorialNextBtn" onclick="tutorialNext()">Next ▶</button>
+    </div>
     </div>
     <div class="tutorial-credit">A <a href="#">CHECKMATE GAMING</a> Production</div>
   </div>
