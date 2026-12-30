@@ -8539,10 +8539,18 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
       _problemOk('save');
     } catch (e) { console.warn('Autosave failed:', e); _problem('save', 'Autosave isn\'t working on this device, so don\'t refresh mid-duel.'); }
   }
+  /** (v98) A match that was set up but never played, and left alone (or never given names): don't bring it back. It hides the DUEL button, so it looked like the tracker was stuck. */
+  function _boardUnplayed(o) {
+    var c = o.matchCtx || {}, k = o.clock || {};
+    if (o.dueling || o.wagerDuel || c.troom || o.globalTurnNum > 1 || (o.x && o.x.log || []).length || o.timerRunning || o.gameSeconds || k.g || k.run) return false;
+    if ((c.duelNum || 1) > 1 || (c.scores || []).some(Boolean) || o.players.some(function(p) { return p.eliminated; })) return false;
+    return Date.now() - o.ts > 30 * 60000 || o.players.every(function(p) { return _nbDefault(p.name); });
+  }
   function _boardRestore() {
     var o = null; try { o = JSON.parse(localStorage.getItem(_BOARD) || 'null'); } catch (e) {}
     var t = null; try { t = localStorage.getItem('ygo_tourn_session'); } catch (e) {}
     if (!o || t || !o.players || o.players.length < 2 || Date.now() - o.ts > 12 * 3600 * 1000) { _boardOn = true; return; }
+    if (_boardUnplayed(o)) { try { localStorage.removeItem(_BOARD); } catch (e) {} _boardOn = true; return; }
     try {
       var x = o.x || {}, n = o.players.length, arr = function(v, f) { return Array.from({ length: n }, function(_, i) { return v && v[i] != null ? v[i] : f(i); }); };
       if (o.MAX_LP) MAX_LP = o.MAX_LP;
@@ -19427,7 +19435,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 97;
+  var APP_VERSION = 98;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.

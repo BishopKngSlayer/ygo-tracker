@@ -175,3 +175,4 @@ GamerXpress Accessories — affiliate link `gmxpressaccessory.com/discount/BISHO
   - **Taking a seat is not a rename:** `rosterOnNameChange` and `_silent` used to merge the old person's wins into the new one and delete them. They now never move a record; only a name with no games is dropped (typo fix). Renaming is done in the Roster.
   - Tutorial: first slide has "Set up a duel"; What's New is a closed `<details>`; the dots and buttons (`.tutorial-foot`) stick to the bottom.
   - Test t97 (5 sizes). The button pulses, so tap it by position in Playwright (`click` waits for it to stop moving).
+- (v98) `_boardUnplayed(o)`: autosave no longer restores a match that was set up but never played (no names, or left for 30+ minutes). Any open match mode hides the DUEL button, so a forgotten Best of 3 came back on every visit with no way to start.
