@@ -8542,7 +8542,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
   /** (v98) A match that was set up but never played, and left alone (or never given names): don't bring it back. It hides the DUEL button, so it looked like the tracker was stuck. */
   function _boardUnplayed(o) {
     var c = o.matchCtx || {}, k = o.clock || {};
-    if (o.dueling || o.wagerDuel || c.troom || o.globalTurnNum > 1 || (o.x && o.x.log || []).length || o.timerRunning || o.gameSeconds || k.g || k.run) return false;
+    if (o.dueling || o.wagerDuel || o.globalTurnNum > 1 || (o.x && o.x.log || []).length || o.timerRunning || o.gameSeconds || k.g || k.run) return false;
     if ((c.duelNum || 1) > 1 || (c.scores || []).some(Boolean) || o.players.some(function(p) { return p.eliminated; })) return false;
     return Date.now() - o.ts > 30 * 60000 || o.players.every(function(p) { return _nbDefault(p.name); });
   }
@@ -19435,7 +19435,7 @@ var _endT = null, _doneGid = null, _endInfo = null, _endRemote = false, _endSnap
 
   /* ── Tutorial System ── */
   // App version shown in the tutorial. Keep in sync with CACHE_NAME in service-worker.js (ygo-tracker-vNN).
-  var APP_VERSION = 98;
+  var APP_VERSION = 99;
   function _renderAppVersion() {
     document.querySelectorAll('.app-ver').forEach(function(el) { el.textContent = '(v' + APP_VERSION + ')'; });
     // What's New shows the 5 newest lines. Only big updates get a line; the list is newest first.
