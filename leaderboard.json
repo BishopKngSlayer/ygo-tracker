@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T23:57:17.654Z",
+  "updated": "2027-01-02T02:13:54.883Z",
   "month": "2027-01",
   "rules": {
     "cap": 3,
@@ -147,9 +147,9 @@
     {
       "rank": 11,
       "name": "BishopKngSlayer",
-      "rating": 1435,
-      "points": 300,
-      "wins": 29,
+      "rating": 1449,
+      "points": 310,
+      "wins": 30,
       "losses": 39,
       "tier": "Rookie",
       "ranked": true,
@@ -158,10 +158,10 @@
     {
       "rank": 12,
       "name": "MacMetaslayerUDC",
-      "rating": 1384,
+      "rating": 1370,
       "points": 320,
       "wins": 29,
-      "losses": 50,
+      "losses": 51,
       "tier": "Rookie",
       "ranked": true,
       "linked": true
@@ -423,6 +423,11 @@
   "recent": [
     {
       "kind": "rated",
+      "summary": "BishopKngSlayer defeated MacMetaslayerUDC. BishopKngSlayer +10 pts, rating ±14. BishopKngSlayer has earned from MacMetaslayerUDC 1/3 times this month.",
+      "at": "2027-01-02 02:07:54Z"
+    },
+    {
+      "kind": "rated",
       "summary": "Johnnymob defeated MacMetaslayerUDC. Johnnymob +10 pts, rating ±13. Johnnymob has earned from MacMetaslayerUDC 1/3 times this month.",
       "at": "2027-01-01 23:51:24Z"
     },
@@ -465,11 +470,6 @@
       "kind": "rated",
       "summary": "wolfmaster defeated MacMetaslayerUDC. wolfmaster +0 pts (monthly cap), rating ±10. wolfmaster has earned from MacMetaslayerUDC 3/3 times this month.",
       "at": "2026-12-28 22:47:40Z"
-    },
-    {
-      "kind": "rated",
-      "summary": "MacMetaslayerUDC defeated wolfmaster. MacMetaslayerUDC +10 pts, rating ±23. MacMetaslayerUDC has earned from wolfmaster 2/3 times this month.",
-      "at": "2026-12-28 22:45:36Z"
     }
   ]
 }
